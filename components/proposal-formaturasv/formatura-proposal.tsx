@@ -148,11 +148,8 @@ export function FormaturaProposal() {
       {/* ───────────────── 01 · CAPA ───────────────── */}
       <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden px-6 pb-20 pt-28 lg:px-12 lg:pb-28">
         <div className="mx-auto w-full max-w-[1400px]">
-          <Reveal>
-            <span className="font-mono text-xs uppercase tracking-[0.3em] text-white/50">18 de Novembro de 2026</span>
-          </Reveal>
           <Reveal delay={0.08}>
-            <h1 className="mt-4 font-display text-[clamp(2.75rem,10vw,8.5rem)] font-light leading-[0.95] tracking-tight">
+            <h1 className="font-display text-[clamp(2.75rem,10vw,8.5rem)] font-light leading-[0.95] tracking-tight">
               Proposta de
               <br />
               Cobertura.
@@ -296,14 +293,14 @@ export function FormaturaProposal() {
             <Reveal delay={0.1} className="flex lg:justify-end">
               <div className="flex w-full flex-col justify-center lg:items-end lg:text-right">
                 <span className="font-mono text-xs uppercase tracking-[0.25em] text-white/45">Valor por aluno</span>
-                <span className="mt-4 font-display text-[clamp(3.25rem,12vw,7.5rem)] font-light leading-none tracking-tight">
-                  {brl(PRICE_PER_ALUNO).replace(/\s/g, " ")}
+                <span className="mt-4 font-display text-[clamp(2.5rem,9vw,6.25rem)] font-light leading-[1.02] tracking-tight">
+                  em até {MAX_PARCELAS}x
+                  <br />
+                  no cartão
+                  <sup className="align-super font-mono text-[0.22em] text-white/50">*</sup>
                 </span>
-                <span className="mt-6 font-display text-3xl font-light leading-none tracking-tight text-white sm:text-4xl lg:text-5xl">
-                  Em até {MAX_PARCELAS}x
-                </span>
-                <span className="mt-2 font-mono text-[11px] uppercase tracking-[0.25em] text-white/50 lg:text-right">
-                  Condições e taxas sob consulta
+                <span className="mt-5 font-mono text-[11px] uppercase tracking-[0.25em] text-white/50 lg:text-right">
+                  * Condições e taxas sob consulta
                 </span>
                 <span className="mt-5 max-w-xs font-mono text-[10px] uppercase leading-relaxed tracking-[0.2em] text-white/35 lg:text-right">
                   Valor comercial preliminar · sujeito à definição de escopo
@@ -357,7 +354,7 @@ export function FormaturaProposal() {
               <span className="text-sm font-medium uppercase tracking-[0.3em]">Procreating Co.</span>
             </div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">
-              Proposta de Cobertura Audiovisual · Formatura Florianópolis/SC · 18.11.2026
+              Proposta de Cobertura Audiovisual · Formatura Florianópolis/SC
             </p>
           </div>
         </div>
