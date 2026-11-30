@@ -1,23 +1,24 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowUpRight, Check, Play } from "lucide-react";
 import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
 
 /**
  * `/proposta/nikoba` — Projeto Audiovisual da Procreating Co. para o Nikō Bā (Parte I).
  *
- * Conteúdo e vídeos: adaptação da apresentação do cliente (Canva "Projeto Audiovisual | Nikō
- * Ba"). Design/estrutura editorial: documento "NIKŌ BĀ · Parte I" (capa monumental, seções
- * numeradas, tipografia display + rótulos mono, alternância preto/claro) — a mesma linguagem das
- * outras propostas da Procreating (`urbancompany`, `formaturasv`): barra de progresso, `Reveal`
- * no scroll e player de vídeo inline com reprodução rápida.
+ * Conteúdo e vídeos: apresentação do cliente (Canva "Projeto Audiovisual | Nikō Ba"). Design/
+ * estrutura editorial: documento "NIKŌ BĀ · Parte I". Mesma linguagem das outras propostas da
+ * Procreating (`urbancompany`, `formaturasv`): barra de progresso, `Reveal` no scroll e player de
+ * vídeo que abre em tela cheia com som ao clicar.
  *
  * Os vídeos da seção "Referências Audiovisuais" são o REPERTÓRIO ENCAMINHADO (referências de
  * inspiração, imagens ilustrativas — não são registros do Nikō Bā), hospedados em
- * `public/videos/nikoba/` e servidos pela própria aplicação. Página one-off, não indexável.
+ * `public/videos/nikoba/`. Página one-off, não indexável.
  */
+
+const DATA_STORAGE_KEY = "nikoba-captacao-data";
 
 /** Revela o conteúdo ao entrar na viewport (uma vez), com leve subida. */
 function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
@@ -31,6 +32,20 @@ function Reveal({ children, delay = 0, className }: { children: ReactNode; delay
     >
       {children}
     </motion.div>
+  );
+}
+
+/** Rótulo de seção — maior e mais visual (linha de acento + mono em caixa alta). */
+function SectionLabel({ children, tone = "dark" }: { children: ReactNode; tone?: "dark" | "light" }) {
+  const line = tone === "dark" ? "bg-white/35" : "bg-black/35";
+  const text = tone === "dark" ? "text-white/80" : "text-black/70";
+  return (
+    <div className="flex items-center gap-3.5">
+      <span className={`h-px w-10 ${line} sm:w-14`} />
+      <span className={`font-mono text-[0.8rem] uppercase tracking-[0.32em] sm:text-base sm:tracking-[0.28em] ${text}`}>
+        {children}
+      </span>
+    </div>
   );
 }
 
@@ -78,53 +93,54 @@ const REFERENCIAS: { grupo: string; clips: { src: string; label: string }[] }[] 
   },
 ];
 
-/** Organização por ambientes (PDF · Planejamento da captação). */
-const AMBIENTES = [
-  "Ambientes da casa",
-  "Área destinada ao almoço",
-  "Área de preparação dos pratos",
-  "Área de apresentação dos produtos",
-  "Bar e captação dos drinks",
-];
-
-/** Mapa de ação — próximos passos (PDF · seção 09·10). */
-const PROXIMOS_PASSOS = [
-  "Escolher a data da captação",
-  "Definir horário de término",
-  "Validar as referências audiovisuais",
-  "Definir quantidade e perfil dos modelos",
-  "Definir figurinos e acessórios",
-  "Selecionar os pratos do almoço",
-  "Selecionar os demais pratos",
-  "Selecionar os drinks",
-  "Confirmar a participação dos profissionais",
-  "Alinhar o funcionamento da casa",
-  "Confirmar responsáveis pelo acompanhamento da produção",
-  "Aprovar o planejamento final",
-];
+/** Janela de disponibilidade da captação (Canva/PDF · 07 a 14 de dezembro de 2026). */
+const DIAS_DISPONIVEIS = [7, 8, 9, 10, 11, 12, 13, 14];
+const captacaoDate = (dia: number) => new Date(2026, 11, dia, 12, 0, 0);
+const weekdayShort = (dia: number) => captacaoDate(dia).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+const weekdayLong = (dia: number) => captacaoDate(dia).toLocaleDateString("pt-BR", { weekday: "long" });
+const dataPorExtenso = (dia: number) => captacaoDate(dia).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
 
 /**
- * Tile de referência (formato retrato, como as cartelas do repertório no documento). Primeiro
- * frame como capa + play; ao clicar, toca inline com controles e som. Reprodução rápida:
- * `preload="metadata"` e capa via `#t=0.5`, sem download do vídeo inteiro antes do play.
+ * Tile de referência (formato retrato, como as cartelas do repertório no documento). Mostra o
+ * primeiro frame como capa; ao clicar, abre o vídeo em TELA CHEIA e COM SOM (reprodução rápida:
+ * `preload="metadata"`, sem baixar o vídeo inteiro antes do play).
  */
 function RefVideo({ src, label }: { src: string; label: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+
+  const abrir = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    setPlaying(true);
+    v.muted = false;
+    v.currentTime = 0;
+    const p = v.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+    // Tela cheia (desktop: Fullscreen API no elemento; iOS: player nativo via webkitEnterFullscreen).
+    const anyV = v as HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+    if (typeof v.requestFullscreen === "function") {
+      v.requestFullscreen().catch(() => {});
+    } else if (typeof anyV.webkitEnterFullscreen === "function") {
+      anyV.webkitEnterFullscreen();
+    }
+  };
+
   return (
     <div className="relative aspect-[3/4] w-full overflow-hidden rounded-sm border border-white/10 bg-[#0c0c0c]">
       <video
-        src={playing ? src : `${src}#t=0.5`}
+        ref={videoRef}
+        src={`${src}#t=0.5`}
         className={`absolute inset-0 h-full w-full ${playing ? "object-contain" : "object-cover"}`}
         preload="metadata"
         playsInline
         controls={playing}
-        autoPlay={playing}
       />
       {!playing && (
         <button
           type="button"
-          onClick={() => setPlaying(true)}
-          aria-label={`Reproduzir referência: ${label}`}
+          onClick={abrir}
+          aria-label={`Reproduzir referência em tela cheia: ${label}`}
           className="group absolute inset-0 flex items-center justify-center bg-gradient-to-t from-black/65 via-transparent to-black/10 transition-colors hover:from-black/45"
         >
           <span className="flex size-14 items-center justify-center rounded-full border border-white/50 bg-black/30 text-white backdrop-blur-sm transition-colors group-hover:border-white group-hover:bg-black/50 sm:size-16">
@@ -139,6 +155,141 @@ function RefVideo({ src, label }: { src: string; label: string }) {
         </button>
       )}
     </div>
+  );
+}
+
+/** Uma etapa do mapa de ação (revela ao rolar; a próxima só aparece depois desta). */
+function PassoMapa({ n, titulo, children }: { n: string; titulo: string; children?: ReactNode }) {
+  return (
+    <Reveal>
+      <div className="border-t border-black/12 py-10 lg:py-14">
+        <div className="flex flex-col gap-4 sm:flex-row sm:gap-10">
+          <span className="font-display text-4xl font-light leading-none text-black/35 sm:w-28 sm:text-6xl">{n}</span>
+          <div className="sm:flex-1">
+            <h3 className="font-display text-2xl font-light tracking-tight sm:text-3xl lg:text-4xl">{titulo}</h3>
+            {children}
+          </div>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+/**
+ * Mapa de ação (seção 04). Interativo: no passo 01 o cliente escolhe a data no calendário da
+ * janela de disponibilidade (07–14/dez/2026, com o dia da semana à vista). A escolha fica salva
+ * (localStorage) e alimenta o passo 06 ("Captação no dia …"). A persistência é por navegador —
+ * ver nota ao enviar o link.
+ */
+function MapaDeAcao() {
+  const [diaSelecionado, setDiaSelecionado] = useState<number | null>(null);
+  const [hidratado, setHidratado] = useState(false);
+
+  useEffect(() => {
+    try {
+      const salvo = window.localStorage.getItem(DATA_STORAGE_KEY);
+      if (salvo && DIAS_DISPONIVEIS.includes(Number(salvo))) setDiaSelecionado(Number(salvo));
+    } catch {
+      /* localStorage indisponível (ex.: janela privada) — segue sem data salva. */
+    }
+    setHidratado(true);
+  }, []);
+
+  const escolher = (dia: number) => {
+    setDiaSelecionado(dia);
+    try {
+      window.localStorage.setItem(DATA_STORAGE_KEY, String(dia));
+    } catch {
+      /* ignora falha de escrita */
+    }
+  };
+
+  return (
+    <section className="bg-[#f4f3f1] px-6 py-24 text-[#0a0a0a] lg:px-12 lg:py-36">
+      <div className="mx-auto w-full max-w-[1400px]">
+        <Reveal>
+          <SectionLabel tone="light">04 · Mapa de ação</SectionLabel>
+        </Reveal>
+        <Reveal delay={0.06}>
+          <h2 className="mt-8 font-display text-[clamp(2rem,6vw,4.5rem)] font-light leading-[1] tracking-tight">
+            Próximos passos.
+          </h2>
+        </Reveal>
+
+        <div className="mt-12 lg:mt-16">
+          {/* 01 · Data — calendário */}
+          <PassoMapa n="01" titulo="Escolher a data da captação">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
+              Disponibilidade de <span className="text-black/80">07 a 14 de dezembro de 2026</span>. Escolha o dia — o
+              dia da semana aparece em cada data para facilitar a análise.
+            </p>
+
+            <div className="mt-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-8">
+              {DIAS_DISPONIVEIS.map((dia) => {
+                const ativo = diaSelecionado === dia;
+                return (
+                  <button
+                    key={dia}
+                    type="button"
+                    onClick={() => escolher(dia)}
+                    aria-pressed={ativo}
+                    className={`relative flex flex-col items-center gap-1 rounded-md border px-3 py-4 transition-colors ${
+                      ativo
+                        ? "border-black bg-[#0a0a0a] text-white"
+                        : "border-black/15 bg-white text-[#0a0a0a] hover:border-black/40"
+                    }`}
+                  >
+                    <span className={`font-mono text-[10px] uppercase tracking-[0.18em] ${ativo ? "text-white/60" : "text-black/45"}`}>
+                      {weekdayShort(dia)}
+                    </span>
+                    <span className="font-display text-3xl font-light leading-none sm:text-4xl">{dia}</span>
+                    <span className={`font-mono text-[10px] uppercase tracking-[0.18em] ${ativo ? "text-white/60" : "text-black/45"}`}>
+                      dez
+                    </span>
+                    {ativo && (
+                      <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-white text-[#0a0a0a]">
+                        <Check className="size-3" strokeWidth={3} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="mt-5 min-h-[1.25rem] font-mono text-xs uppercase tracking-[0.2em] text-black/55">
+              {hidratado && diaSelecionado
+                ? `Selecionado · ${weekdayLong(diaSelecionado)}, ${dataPorExtenso(diaSelecionado)}`
+                : "Nenhuma data selecionada ainda"}
+            </p>
+          </PassoMapa>
+
+          <PassoMapa n="02" titulo="Assinatura de contrato" />
+          <PassoMapa n="03" titulo="Definição dos pratos e drinks" />
+          <PassoMapa n="04" titulo="Alinhar o funcionamento da casa" />
+          <PassoMapa n="05" titulo="Alinhar possíveis modelos e atores" />
+
+          {/* 06 · Captação — reflete a data escolhida no passo 01 */}
+          <PassoMapa n="06" titulo="Captação">
+            <div className="mt-5">
+              {hidratado && diaSelecionado ? (
+                <p className="font-display text-[clamp(1.75rem,5vw,3.5rem)] font-light leading-[1.05] tracking-tight">
+                  No dia {diaSelecionado} de dezembro
+                  <span className="text-black/40"> · {weekdayLong(diaSelecionado)}</span>
+                </p>
+              ) : (
+                <p className="font-display text-[clamp(1.75rem,5vw,3.5rem)] font-light leading-[1.05] tracking-tight text-black/35">
+                  No dia a definir
+                </p>
+              )}
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-black/55">
+                A data da captação acompanha a escolha feita no passo 01.
+              </p>
+            </div>
+          </PassoMapa>
+          <div className="border-t border-black/12" />
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -165,9 +316,7 @@ export function NikobaProposal() {
       <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden px-6 pb-20 pt-28 lg:px-12 lg:pb-28">
         <div className="mx-auto w-full max-w-[1400px]">
           <Reveal delay={0.05}>
-            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/45">
-              Projeto Audiovisual
-            </span>
+            <SectionLabel>Projeto Audiovisual</SectionLabel>
           </Reveal>
           <Reveal delay={0.12}>
             <h1 className="mt-6 font-display text-[clamp(3.5rem,16vw,13rem)] font-light leading-[0.9] tracking-tight">
@@ -189,28 +338,21 @@ export function NikobaProposal() {
       <section className="bg-black px-6 py-24 lg:px-12 lg:py-36">
         <div className="mx-auto w-full max-w-[1400px]">
           <Reveal>
-            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/40">01 · Proposta de captação</span>
+            <SectionLabel>01 · Proposta de captação</SectionLabel>
           </Reveal>
+
           <Reveal delay={0.06}>
-            <h2 className="mt-8 max-w-5xl font-display text-[clamp(2rem,5.5vw,4.5rem)] font-light leading-[1.02] tracking-tight">
+            <h2 className="mt-10 max-w-5xl font-display text-[clamp(2rem,5.5vw,4.5rem)] font-light leading-[1.04] tracking-tight">
               Uma captação audiovisual onde gravaremos o máximo de material inspirado nas referências escolhidas.
             </h2>
           </Reveal>
 
-          <div className="mt-16 grid gap-10 border-t border-white/12 pt-14 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-16 lg:mt-20 lg:pt-20">
+          <div className="mt-14 border-t border-white/15 pt-14 lg:mt-20 lg:pt-20">
             <Reveal>
-              <span className="block font-display text-[clamp(6rem,18vw,13rem)] font-light leading-[0.8] tracking-tight text-white/90">
-                3
-              </span>
-            </Reveal>
-            <Reveal delay={0.08} className="flex flex-col justify-center">
-              <p className="max-w-xl text-lg leading-relaxed text-white/70 sm:text-xl">
-                A partir desse material, serão selecionados <span className="text-white">três vídeos</span> para divulgação
-                e postagens, além da construção de um acervo audiovisual para futuras produções.
-              </p>
-              <p className="mt-8 max-w-xl font-mono text-[11px] uppercase leading-relaxed tracking-[0.2em] text-white/40">
-                Seleção · os vídeos finais não partem de roteiros definidos previamente. A captação é uma exploração
-                ampla de ambientes, produtos e situações; os melhores momentos definem as peças.
+              <p className="max-w-5xl font-display text-[clamp(2rem,5.5vw,4.5rem)] font-light leading-[1.04] tracking-tight text-white/70">
+                A partir desse material, serão selecionados <span className="text-white">três vídeos</span> para
+                divulgação e postagens, além da construção de um <span className="text-white">acervo audiovisual</span>{" "}
+                para futuras produções.
               </p>
             </Reveal>
           </div>
@@ -221,10 +363,10 @@ export function NikobaProposal() {
       <section className="bg-[#f4f3f1] px-6 py-24 text-[#0a0a0a] lg:px-12 lg:py-36">
         <div className="mx-auto w-full max-w-[1400px]">
           <Reveal>
-            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-black/40">02 · Frentes de captação</span>
+            <SectionLabel tone="light">02 · Frentes de captação</SectionLabel>
           </Reveal>
           <Reveal delay={0.06}>
-            <h2 className="mt-8 max-w-3xl font-display text-[clamp(2rem,5.5vw,4.25rem)] font-light leading-[1.02] tracking-tight">
+            <h2 className="mt-10 max-w-3xl font-display text-[clamp(2rem,5.5vw,4.25rem)] font-light leading-[1.02] tracking-tight">
               O que queremos evocar nos materiais.
             </h2>
           </Reveal>
@@ -242,11 +384,6 @@ export function NikobaProposal() {
               </Reveal>
             ))}
             <div className="border-t border-black/12" />
-            <Reveal delay={0.1}>
-              <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.2em] text-black/45">
-                Os drinks integram o planejamento da captação e a seleção de produtos.
-              </p>
-            </Reveal>
           </div>
         </div>
       </section>
@@ -255,17 +392,17 @@ export function NikobaProposal() {
       <section className="bg-black px-6 py-24 lg:px-12 lg:py-36">
         <div className="mx-auto w-full max-w-[1400px]">
           <Reveal>
-            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/40">03 · Referências audiovisuais</span>
+            <SectionLabel>03 · Referências audiovisuais</SectionLabel>
           </Reveal>
           <Reveal delay={0.06}>
-            <h2 className="mt-8 font-display text-[clamp(2rem,6vw,4.5rem)] font-light leading-[1] tracking-tight">
+            <h2 className="mt-10 font-display text-[clamp(2rem,6vw,4.5rem)] font-light leading-[1] tracking-tight">
               Repertório encaminhado.
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/50 sm:text-lg">
               As referências que orientam a direção visual da captação, organizadas pelas três frentes. Cada cartela
-              reproduz o vídeo correspondente.
+              abre o vídeo em tela cheia, com som.
             </p>
           </Reveal>
 
@@ -296,101 +433,8 @@ export function NikobaProposal() {
         </div>
       </section>
 
-      {/* ───────────────── 04 · PLANEJAMENTO DA CAPTAÇÃO (claro) ───────────────── */}
-      <section className="bg-[#f4f3f1] px-6 py-24 text-[#0a0a0a] lg:px-12 lg:py-36">
-        <div className="mx-auto w-full max-w-[1400px]">
-          <Reveal>
-            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-black/40">04 · Planejamento da captação</span>
-          </Reveal>
-          <Reveal delay={0.06}>
-            <span className="mt-8 block font-mono text-xs uppercase tracking-[0.25em] text-black/45">Disponibilidade de datas</span>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="mt-4 font-display text-[clamp(2.25rem,9vw,7rem)] font-light leading-[0.98] tracking-tight">
-              07/12/2026
-              <span className="px-3 text-black/40">a</span>
-              14/12/2026
-            </p>
-          </Reveal>
-
-          <div className="mt-16 grid gap-10 border-t border-black/12 pt-14 lg:mt-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-20 lg:pt-20">
-            <Reveal>
-              <h3 className="font-display text-[clamp(1.75rem,4vw,3rem)] font-light leading-[1.05] tracking-tight">
-                Organização
-                <br />
-                por ambientes.
-              </h3>
-              <p className="mt-5 max-w-sm text-base leading-relaxed text-black/55">
-                Sequência preliminar, ajustada conforme a operação da casa durante a captação.
-              </p>
-            </Reveal>
-
-            <div className="flex flex-col">
-              {AMBIENTES.map((amb, i) => (
-                <Reveal key={amb} delay={i * 0.05}>
-                  <div className="flex items-baseline gap-5 border-b border-black/10 py-5">
-                    <span className="font-mono text-xs tracking-[0.2em] text-black/40">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="font-display text-xl font-light tracking-tight sm:text-2xl">{amb}</span>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ───────────────── 05 · MAPA DE AÇÃO · PRÓXIMOS PASSOS (preto) ───────────────── */}
-      <section className="bg-black px-6 py-24 lg:px-12 lg:py-36">
-        <div className="mx-auto w-full max-w-[1400px]">
-          <Reveal>
-            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/40">05 · Mapa de ação</span>
-          </Reveal>
-          <Reveal delay={0.06}>
-            <h2 className="mt-8 font-display text-[clamp(2rem,6vw,4.5rem)] font-light leading-[1] tracking-tight">
-              Próximos passos.
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/50 sm:text-lg">
-              O caminho até a captação. Cada etapa validada em conjunto garante que o material final traduza a identidade
-              do Nikō Bā.
-            </p>
-          </Reveal>
-
-          <div className="mt-12 grid gap-x-16 gap-y-0 lg:mt-16 lg:grid-cols-2">
-            {PROXIMOS_PASSOS.map((passo, i) => (
-              <Reveal key={passo} delay={(i % 2) * 0.05}>
-                <div className="flex items-baseline gap-5 border-t border-white/12 py-5 lg:py-6">
-                  <span className="font-mono text-xs tracking-[0.2em] text-white/40">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="text-lg text-white/80 sm:text-xl">{passo}</span>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ───────────────── ENCERRAMENTO (preto) ───────────────── */}
-      <section className="bg-black px-6 pb-16 pt-24 lg:px-12 lg:pb-20 lg:pt-36">
-        <div className="mx-auto w-full max-w-[1400px]">
-          <Reveal>
-            <h2 className="font-display text-[clamp(2.25rem,7vw,5.5rem)] font-light leading-[1.02] tracking-tight">
-              Antes de virar prato,
-              <br />
-              é um gesto. Uma casa.
-            </h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-white/55 sm:text-xl">
-              A Procreating Co. transforma a atmosfera, os detalhes e a gastronomia do Nikō Bā em um acervo audiovisual
-              à altura da casa. Será um prazer construir essa primeira captação juntos.
-            </p>
-          </Reveal>
-          <Reveal delay={0.16}>
-            <p className="mt-10 font-display text-2xl font-light tracking-tight text-white/80 sm:text-3xl">Procreating Co.</p>
-          </Reveal>
-        </div>
-      </section>
+      {/* ───────────────── 04 · MAPA DE AÇÃO (claro, interativo) ───────────────── */}
+      <MapaDeAcao />
 
       {/* ───────────────── RODAPÉ ───────────────── */}
       <footer className="bg-black px-6 py-16 lg:px-12 lg:py-20">
