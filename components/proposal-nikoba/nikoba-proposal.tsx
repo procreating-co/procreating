@@ -347,8 +347,7 @@ export function NikobaProposal() {
           <Reveal delay={0.06}>
             <p className="max-w-[44rem] font-display text-[clamp(1.85rem,4.4vw,3.75rem)] font-light leading-[1.14] tracking-tight text-white/50 lg:ml-auto lg:text-right">
               A partir desse material, serão selecionados <span className="text-white">três vídeos</span> para divulgação
-              e postagens, além da construção de um <span className="text-white">acervo audiovisual</span> para futuras
-              produções.
+              e postagens.
             </p>
           </Reveal>
         </div>
