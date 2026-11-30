@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { ArrowUpRight, Check, Download, FileText, Play } from "lucide-react";
+import { ArrowUpRight, Check, Play } from "lucide-react";
 import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
 
 /**
@@ -19,6 +19,7 @@ import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
  */
 
 const DATA_STORAGE_KEY = "nikoba-captacao-data";
+const MINUTA_APROVADA_KEY = "nikoba-minuta-aprovada";
 
 /** Revela o conteúdo ao entrar na viewport (uma vez), com leve subida. */
 function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
@@ -73,12 +74,12 @@ const FRENTES = [
  * hospedadas localmente em `public/videos/nikoba`.
  */
 const REFERENCIAS: { src: string; label: string }[] = [
+  { src: "/videos/nikoba/ref-almoco-lunchdeal.mp4", label: "Almoço · lunch deal" },
+  { src: "/videos/nikoba/ref-cardapio-souffle.mp4", label: "O cardápio · sobremesa" },
+  { src: "/videos/nikoba/ref-cozinha-gesto.mp4", label: "Do gesto ao prato" },
   { src: "/videos/nikoba/ref-casa-ambiente.mp4", label: "Ambiente e atmosfera da casa" },
   { src: "/videos/nikoba/ref-casa-detalhes.mp4", label: "A casa, nos detalhes" },
   { src: "/videos/nikoba/ref-cardapio-avia.mp4", label: "O bar e os drinks" },
-  { src: "/videos/nikoba/ref-almoco-fachada.mp4", label: "A casa ao ar livre" },
-  { src: "/videos/nikoba/ref-cardapio-preparo.mp4", label: "O preparo dos pratos" },
-  { src: "/videos/nikoba/ref-cardapio-drink.mp4", label: "Os drinks em detalhe" },
 ];
 
 /** Checklist de pré-produção — visualizar e baixar (PDF em public/docs/nikoba). */
@@ -150,12 +151,34 @@ function RefVideo({ src, label }: { src: string; label: string }) {
 }
 
 /** Uma etapa do mapa de ação (revela ao rolar; a próxima só aparece depois desta). */
-function PassoMapa({ n, titulo, children }: { n: string; titulo: string; children?: ReactNode }) {
+function PassoMapa({
+  n,
+  titulo,
+  done = false,
+  children,
+}: {
+  n: string;
+  titulo: string;
+  done?: boolean;
+  children?: ReactNode;
+}) {
   return (
     <Reveal>
       <div className="border-t border-black/12 py-10 lg:py-14">
-        <div className="flex flex-col gap-4 sm:flex-row sm:gap-10">
-          <span className="font-display text-4xl font-light leading-none text-black/35 sm:w-28 sm:text-6xl">{n}</span>
+        <div className="flex flex-col gap-4 sm:flex-row sm:gap-8">
+          <div className="flex items-center gap-4 sm:w-36 sm:items-start">
+            <span
+              aria-hidden="true"
+              className={`flex size-6 shrink-0 items-center justify-center rounded border transition-colors sm:mt-2 ${
+                done ? "border-[#0a0a0a] bg-[#0a0a0a] text-white" : "border-black/25 bg-transparent"
+              }`}
+            >
+              {done && <Check className="size-4" strokeWidth={3} />}
+            </span>
+            <span className={`font-display text-4xl font-light leading-none sm:text-6xl ${done ? "text-black/55" : "text-black/30"}`}>
+              {n}
+            </span>
+          </div>
           <div className="sm:flex-1">
             <h3 className="font-display text-2xl font-light tracking-tight sm:text-3xl lg:text-4xl">{titulo}</h3>
             {children}
@@ -174,16 +197,29 @@ function PassoMapa({ n, titulo, children }: { n: string; titulo: string; childre
  */
 function MapaDeAcao() {
   const [diaSelecionado, setDiaSelecionado] = useState<number | null>(null);
+  const [minutaAprovada, setMinutaAprovada] = useState(false);
   const [hidratado, setHidratado] = useState(false);
 
+  // Lê o estado salvo (data escolhida + minuta aprovada). Reexecuta ao voltar o foco/abrir a aba
+  // (ex.: cliente aprova a minuta em /minuta e volta para cá) para refletir os passos concluídos.
   useEffect(() => {
-    try {
-      const salvo = window.localStorage.getItem(DATA_STORAGE_KEY);
-      if (salvo && DIAS_DISPONIVEIS.includes(Number(salvo))) setDiaSelecionado(Number(salvo));
-    } catch {
-      /* localStorage indisponível (ex.: janela privada) — segue sem data salva. */
-    }
-    setHidratado(true);
+    const sync = () => {
+      try {
+        const salvo = window.localStorage.getItem(DATA_STORAGE_KEY);
+        setDiaSelecionado(salvo && DIAS_DISPONIVEIS.includes(Number(salvo)) ? Number(salvo) : null);
+        setMinutaAprovada(window.localStorage.getItem(MINUTA_APROVADA_KEY) === "true");
+      } catch {
+        /* localStorage indisponível (ex.: janela privada) — segue sem estado salvo. */
+      }
+      setHidratado(true);
+    };
+    sync();
+    window.addEventListener("focus", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("focus", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   const escolher = (dia: number) => {
@@ -209,7 +245,7 @@ function MapaDeAcao() {
 
         <div className="mt-12 lg:mt-16">
           {/* 01 · Data — calendário */}
-          <PassoMapa n="01" titulo="Escolher a data da captação">
+          <PassoMapa n="01" titulo="Escolher a data da captação" done={hidratado && diaSelecionado !== null}>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
               Disponibilidade de <span className="text-black/80">07 a 14 de dezembro de 2026</span>. Escolha o dia — o
               dia da semana aparece em cada data para facilitar a análise.
@@ -254,7 +290,7 @@ function MapaDeAcao() {
             </p>
           </PassoMapa>
 
-          <PassoMapa n="02" titulo="Assinatura de contrato">
+          <PassoMapa n="02" titulo="Assinatura de contrato" done={minutaAprovada}>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
               Acesse a minuta{" "}
               <a
@@ -266,26 +302,40 @@ function MapaDeAcao() {
               .
             </p>
           </PassoMapa>
-          <PassoMapa n="03" titulo="Definição dos pratos e drinks">
+          <PassoMapa n="03" titulo="Checklist de captação">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
+              Baixe o checklist de pré-produção{" "}
+              <a
+                href={CHECKLIST_PDF}
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-black underline decoration-black/30 underline-offset-4 transition-colors hover:decoration-black"
+              >
+                clicando aqui
+              </a>
+              .
+            </p>
+          </PassoMapa>
+          <PassoMapa n="04" titulo="Definição dos pratos e drinks">
             <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
               Definimos juntos quais pratos e drinks serão protagonistas das gravações — garantindo que o cardápio
               apareça com destaque e fidelidade nas peças finais.
             </p>
           </PassoMapa>
-          <PassoMapa n="04" titulo="Alinhar o funcionamento da casa">
+          <PassoMapa n="05" titulo="Alinhar o funcionamento da casa">
             <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
               Equipe, horários de operação e logística da casa no dia, para a captação fluir sem interferir no serviço.
             </p>
           </PassoMapa>
-          <PassoMapa n="05" titulo="Alinhar possíveis modelos e atores">
+          <PassoMapa n="06" titulo="Alinhar possíveis modelos e atores">
             <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
               Caso o projeto peça figuração ou elenco, o casting pode ser alinhado em conjunto com a equipe de
               audiovisual, conforme a necessidade de cada cena.
             </p>
           </PassoMapa>
 
-          {/* 06 · Captação — reflete a data escolhida no passo 01 */}
-          <PassoMapa n="06" titulo="Captação">
+          {/* 07 · Captação — reflete a data escolhida no passo 01 */}
+          <PassoMapa n="07" titulo="Captação" done={hidratado && diaSelecionado !== null}>
             <div className="mt-5">
               {hidratado && diaSelecionado ? (
                 <p className="font-display text-[clamp(1.75rem,5vw,3.5rem)] font-light leading-[1.05] tracking-tight">
@@ -300,48 +350,6 @@ function MapaDeAcao() {
             </div>
           </PassoMapa>
           <div className="border-t border-black/12" />
-
-          {/* Card de download — Checklist para Captação */}
-          <div className="mt-14 lg:mt-20">
-            <div className="flex flex-col gap-6 rounded-xl border border-black/15 bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-              <div className="flex items-center gap-4">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-[#0a0a0a] text-white">
-                  <FileText className="size-6" />
-                </span>
-                <div>
-                  <h3 className="font-display text-xl font-light tracking-tight sm:text-2xl">Checklist para Captação</h3>
-                  <p className="mt-1 max-w-md text-sm leading-relaxed text-black/55">
-                    Visualize e baixe o checklist completo de pré-produção.
-                  </p>
-                </div>
-              </div>
-
-              {CHECKLIST_PDF ? (
-                <div className="flex items-center gap-3">
-                  <a
-                    href={CHECKLIST_PDF}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-md border border-black/20 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-black transition-colors hover:border-black"
-                  >
-                    Visualizar
-                  </a>
-                  <a
-                    href={CHECKLIST_PDF}
-                    download
-                    className="inline-flex items-center gap-2 rounded-md bg-[#0a0a0a] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-white transition-colors hover:bg-black"
-                  >
-                    <Download className="size-4" />
-                    Baixar
-                  </a>
-                </div>
-              ) : (
-                <span className="inline-flex shrink-0 items-center rounded-md border border-dashed border-black/25 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-black/45">
-                  Disponível em breve
-                </span>
-              )}
-            </div>
-          </div>
         </div>
       </div>
     </section>
