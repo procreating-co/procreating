@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { ArrowUpRight, Check, Play } from "lucide-react";
+import { ArrowUpRight, Check, Download, FileText, Play } from "lucide-react";
 import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
 
 /**
@@ -69,29 +69,17 @@ const FRENTES = [
 ];
 
 /**
- * Referências audiovisuais — repertório encaminhado, agrupado pelas três frentes. São
- * referências de inspiração (imagens ilustrativas), hospedadas localmente em `public/videos`.
+ * Referências audiovisuais — repertório encaminhado (referências de inspiração, com áudio),
+ * hospedadas localmente em `public/videos/nikoba`.
  */
-const REFERENCIAS: { grupo: string; clips: { src: string; label: string }[] }[] = [
-  {
-    grupo: "01 · Almoço",
-    clips: [{ src: "/videos/nikoba/ref-almoco-fachada.mp4", label: "Luz natural · a casa ao ar livre" }],
-  },
-  {
-    grupo: "02 · A Casa",
-    clips: [
-      { src: "/videos/nikoba/ref-casa-cadeiras.mp4", label: "Detalhes, superfícies e atmosfera" },
-      { src: "/videos/nikoba/ref-casa-cozinha.mp4", label: "O calor dos bastidores" },
-    ],
-  },
-  {
-    grupo: "03 · O Cardápio",
-    clips: [
-      { src: "/videos/nikoba/ref-cardapio-preparo.mp4", label: "O preparo, antes do prato" },
-      { src: "/videos/nikoba/ref-cardapio-drink.mp4", label: "Os drinks em detalhe" },
-    ],
-  },
+const REFERENCIAS: { src: string; label: string }[] = [
+  { src: "/videos/nikoba/ref-casa-ambiente.mp4", label: "Ambiente e atmosfera da casa" },
+  { src: "/videos/nikoba/ref-casa-detalhes.mp4", label: "A casa, nos detalhes" },
+  { src: "/videos/nikoba/ref-cardapio-avia.mp4", label: "O bar e os drinks" },
 ];
+
+/** Checklist de pré-produção — visualizar e baixar (PDF em public/docs/nikoba). */
+const CHECKLIST_PDF = "/docs/nikoba/checklist-captacao.pdf";
 
 /** Janela de disponibilidade da captação (Canva/PDF · 07 a 14 de dezembro de 2026). */
 const DIAS_DISPONIVEIS = [7, 8, 9, 10, 11, 12, 13, 14];
@@ -127,7 +115,7 @@ function RefVideo({ src, label }: { src: string; label: string }) {
   };
 
   return (
-    <div className="relative aspect-[3/4] w-full overflow-hidden rounded-sm border border-white/10 bg-[#0c0c0c]">
+    <div className="relative aspect-video w-full overflow-hidden rounded-sm border border-white/10 bg-[#0c0c0c]">
       <video
         ref={videoRef}
         src={`${src}#t=0.5`}
@@ -263,10 +251,35 @@ function MapaDeAcao() {
             </p>
           </PassoMapa>
 
-          <PassoMapa n="02" titulo="Assinatura de contrato" />
-          <PassoMapa n="03" titulo="Definição dos pratos e drinks" />
-          <PassoMapa n="04" titulo="Alinhar o funcionamento da casa" />
-          <PassoMapa n="05" titulo="Alinhar possíveis modelos e atores" />
+          <PassoMapa n="02" titulo="Assinatura de contrato">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
+              Acesse a minuta{" "}
+              <a
+                href="/proposta/nikoba/minuta"
+                className="font-medium text-black underline decoration-black/30 underline-offset-4 transition-colors hover:decoration-black"
+              >
+                clicando aqui
+              </a>
+              .
+            </p>
+          </PassoMapa>
+          <PassoMapa n="03" titulo="Definição dos pratos e drinks">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
+              Definimos juntos quais pratos e drinks serão protagonistas das gravações — garantindo que o cardápio
+              apareça com destaque e fidelidade nas peças finais.
+            </p>
+          </PassoMapa>
+          <PassoMapa n="04" titulo="Alinhar o funcionamento da casa">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
+              Equipe, horários de operação e logística da casa no dia, para a captação fluir sem interferir no serviço.
+            </p>
+          </PassoMapa>
+          <PassoMapa n="05" titulo="Alinhar possíveis modelos e atores">
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
+              Caso o projeto peça figuração ou elenco, o casting pode ser alinhado em conjunto com a equipe de
+              audiovisual, conforme a necessidade de cada cena.
+            </p>
+          </PassoMapa>
 
           {/* 06 · Captação — reflete a data escolhida no passo 01 */}
           <PassoMapa n="06" titulo="Captação">
@@ -284,6 +297,48 @@ function MapaDeAcao() {
             </div>
           </PassoMapa>
           <div className="border-t border-black/12" />
+
+          {/* Card de download — Checklist para Captação */}
+          <div className="mt-14 lg:mt-20">
+            <div className="flex flex-col gap-6 rounded-xl border border-black/15 bg-white p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+              <div className="flex items-center gap-4">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-[#0a0a0a] text-white">
+                  <FileText className="size-6" />
+                </span>
+                <div>
+                  <h3 className="font-display text-xl font-light tracking-tight sm:text-2xl">Checklist para Captação</h3>
+                  <p className="mt-1 max-w-md text-sm leading-relaxed text-black/55">
+                    Visualize e baixe o checklist completo de pré-produção.
+                  </p>
+                </div>
+              </div>
+
+              {CHECKLIST_PDF ? (
+                <div className="flex items-center gap-3">
+                  <a
+                    href={CHECKLIST_PDF}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-md border border-black/20 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-black transition-colors hover:border-black"
+                  >
+                    Visualizar
+                  </a>
+                  <a
+                    href={CHECKLIST_PDF}
+                    download
+                    className="inline-flex items-center gap-2 rounded-md bg-[#0a0a0a] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-white transition-colors hover:bg-black"
+                  >
+                    <Download className="size-4" />
+                    Baixar
+                  </a>
+                </div>
+              ) : (
+                <span className="inline-flex shrink-0 items-center rounded-md border border-dashed border-black/25 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-black/45">
+                  Disponível em breve
+                </span>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -400,22 +455,11 @@ export function NikobaProposal() {
             </p>
           </Reveal>
 
-          <div className="mt-12 flex flex-col gap-14 lg:mt-16 lg:gap-20">
-            {REFERENCIAS.map((grupo, gi) => (
-              <div key={grupo.grupo}>
-                <Reveal>
-                  <div className="flex items-center gap-3 border-b border-white/12 pb-4">
-                    <span className="font-mono text-xs uppercase tracking-[0.25em] text-white/55">{grupo.grupo}</span>
-                  </div>
-                </Reveal>
-                <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-                  {grupo.clips.map((clip, ci) => (
-                    <Reveal key={clip.src} delay={ci * 0.07 + gi * 0.02}>
-                      <RefVideo src={clip.src} label={clip.label} />
-                    </Reveal>
-                  ))}
-                </div>
-              </div>
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3 lg:mt-14 lg:gap-5">
+            {REFERENCIAS.map((clip, i) => (
+              <Reveal key={clip.src} delay={i * 0.07}>
+                <RefVideo src={clip.src} label={clip.label} />
+              </Reveal>
             ))}
           </div>
 
