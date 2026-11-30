@@ -76,6 +76,9 @@ const REFERENCIAS: { src: string; label: string }[] = [
   { src: "/videos/nikoba/ref-casa-ambiente.mp4", label: "Ambiente e atmosfera da casa" },
   { src: "/videos/nikoba/ref-casa-detalhes.mp4", label: "A casa, nos detalhes" },
   { src: "/videos/nikoba/ref-cardapio-avia.mp4", label: "O bar e os drinks" },
+  { src: "/videos/nikoba/ref-almoco-fachada.mp4", label: "A casa ao ar livre" },
+  { src: "/videos/nikoba/ref-cardapio-preparo.mp4", label: "O preparo dos pratos" },
+  { src: "/videos/nikoba/ref-cardapio-drink.mp4", label: "Os drinks em detalhe" },
 ];
 
 /** Checklist de pré-produção — visualizar e baixar (PDF em public/docs/nikoba). */
