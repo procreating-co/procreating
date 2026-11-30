@@ -2,8 +2,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
-import { ArrowUpRight, Check, Play } from "lucide-react";
+import { ArrowUpRight, Check, Download, Loader2, Play } from "lucide-react";
 import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
+import {
+  type MinutaDados,
+  MINUTA_APROVADA_KEY,
+  MINUTA_DADOS_KEY,
+  baixarMinutaPreenchida,
+} from "./minuta-fill";
 
 /**
  * `/proposta/nikoba` — Projeto Audiovisual da Procreating Co. para o Nikō Bā (Parte I).
@@ -18,8 +24,7 @@ import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
  * `public/videos/nikoba/`. Página one-off, não indexável.
  */
 
-const DATA_STORAGE_KEY = "nikoba-captacao-data";
-const MINUTA_APROVADA_KEY = "nikoba-minuta-aprovada";
+const DATA_STORAGE_KEY = "nikoba-captacao-data-v2";
 
 /** Revela o conteúdo ao entrar na viewport (uma vez), com leve subida. */
 function Reveal({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) {
@@ -166,21 +171,21 @@ function PassoMapa({
     <Reveal>
       <div className="border-t border-black/12 py-10 lg:py-14">
         <div className="flex flex-col gap-4 sm:flex-row sm:gap-8">
-          <div className="flex items-center gap-4 sm:w-36 sm:items-start">
-            <span
-              aria-hidden="true"
-              className={`flex size-6 shrink-0 items-center justify-center rounded border transition-colors sm:mt-2 ${
-                done ? "border-[#0a0a0a] bg-[#0a0a0a] text-white" : "border-black/25 bg-transparent"
-              }`}
-            >
-              {done && <Check className="size-4" strokeWidth={3} />}
-            </span>
-            <span className={`font-display text-4xl font-light leading-none sm:text-6xl ${done ? "text-black/55" : "text-black/30"}`}>
-              {n}
-            </span>
-          </div>
+          <span className={`font-display text-4xl font-light leading-none sm:w-36 sm:text-6xl ${done ? "text-black/55" : "text-black/30"}`}>
+            {n}
+          </span>
           <div className="sm:flex-1">
-            <h3 className="font-display text-2xl font-light tracking-tight sm:text-3xl lg:text-4xl">{titulo}</h3>
+            <h3 className="flex items-center gap-3 font-display text-2xl font-light tracking-tight sm:text-3xl lg:text-4xl">
+              <span
+                aria-hidden="true"
+                className={`flex size-6 shrink-0 items-center justify-center rounded border transition-colors sm:size-7 ${
+                  done ? "border-[#0a0a0a] bg-[#0a0a0a] text-white" : "border-black/25 bg-transparent"
+                }`}
+              >
+                {done && <Check className="size-4" strokeWidth={3} />}
+              </span>
+              {titulo}
+            </h3>
             {children}
           </div>
         </div>
@@ -198,16 +203,21 @@ function PassoMapa({
 function MapaDeAcao() {
   const [diaSelecionado, setDiaSelecionado] = useState<number | null>(null);
   const [minutaAprovada, setMinutaAprovada] = useState(false);
+  const [minutaDados, setMinutaDados] = useState<MinutaDados | null>(null);
+  const [baixandoContrato, setBaixandoContrato] = useState(false);
   const [hidratado, setHidratado] = useState(false);
 
-  // Lê o estado salvo (data escolhida + minuta aprovada). Reexecuta ao voltar o foco/abrir a aba
-  // (ex.: cliente aprova a minuta em /minuta e volta para cá) para refletir os passos concluídos.
+  // Lê o estado salvo (data escolhida + minuta aprovada + dados). Reexecuta ao voltar o foco/abrir
+  // a aba (ex.: cliente aprova a minuta em /minuta e volta para cá) para refletir os passos
+  // concluídos e liberar o download do contrato preenchido.
   useEffect(() => {
     const sync = () => {
       try {
         const salvo = window.localStorage.getItem(DATA_STORAGE_KEY);
         setDiaSelecionado(salvo && DIAS_DISPONIVEIS.includes(Number(salvo)) ? Number(salvo) : null);
         setMinutaAprovada(window.localStorage.getItem(MINUTA_APROVADA_KEY) === "true");
+        const d = window.localStorage.getItem(MINUTA_DADOS_KEY);
+        setMinutaDados(d ? (JSON.parse(d) as MinutaDados) : null);
       } catch {
         /* localStorage indisponível (ex.: janela privada) — segue sem estado salvo. */
       }
@@ -221,6 +231,18 @@ function MapaDeAcao() {
       window.removeEventListener("storage", sync);
     };
   }, []);
+
+  const baixarContrato = async () => {
+    if (!minutaDados) return;
+    setBaixandoContrato(true);
+    try {
+      await baixarMinutaPreenchida(minutaDados);
+    } catch {
+      /* falha ao gerar — silencioso; o cliente pode refazer pela página da minuta */
+    } finally {
+      setBaixandoContrato(false);
+    }
+  };
 
   const escolher = (dia: number) => {
     setDiaSelecionado(dia);
@@ -301,6 +323,17 @@ function MapaDeAcao() {
               </a>
               .
             </p>
+            {hidratado && minutaAprovada && minutaDados && (
+              <button
+                type="button"
+                onClick={baixarContrato}
+                disabled={baixandoContrato}
+                className="mt-5 inline-flex items-center gap-2 rounded-md bg-[#0a0a0a] px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-white transition-colors hover:bg-black disabled:opacity-60"
+              >
+                {baixandoContrato ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+                Baixar contrato preenchido
+              </button>
+            )}
           </PassoMapa>
           <PassoMapa n="03" titulo="Checklist de captação">
             <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
@@ -316,35 +349,17 @@ function MapaDeAcao() {
               .
             </p>
           </PassoMapa>
-          <PassoMapa n="04" titulo="Definição dos pratos e drinks">
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
-              Definimos juntos quais pratos e drinks serão protagonistas das gravações — garantindo que o cardápio
-              apareça com destaque e fidelidade nas peças finais.
-            </p>
-          </PassoMapa>
-          <PassoMapa n="05" titulo="Alinhar o funcionamento da casa">
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
-              Equipe, horários de operação e logística da casa no dia, para a captação fluir sem interferir no serviço.
-            </p>
-          </PassoMapa>
-          <PassoMapa n="06" titulo="Alinhar possíveis modelos e atores">
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-black/55 sm:text-lg">
-              Caso o projeto peça figuração ou elenco, o casting pode ser alinhado em conjunto com a equipe de
-              audiovisual, conforme a necessidade de cada cena.
-            </p>
-          </PassoMapa>
-
-          {/* 07 · Captação — reflete a data escolhida no passo 01 */}
-          <PassoMapa n="07" titulo="Captação" done={hidratado && diaSelecionado !== null}>
+          {/* 04 · Data de Captação — reflete a data escolhida no passo 01 */}
+          <PassoMapa n="04" titulo="Data de Captação" done={hidratado && diaSelecionado !== null}>
             <div className="mt-5">
               {hidratado && diaSelecionado ? (
                 <p className="font-display text-[clamp(1.75rem,5vw,3.5rem)] font-light leading-[1.05] tracking-tight">
-                  No dia {diaSelecionado} de dezembro
+                  Dia {diaSelecionado} de dezembro
                   <span className="text-black/40"> · {weekdayLong(diaSelecionado)}</span>
                 </p>
               ) : (
                 <p className="font-display text-[clamp(1.75rem,5vw,3.5rem)] font-light leading-[1.05] tracking-tight text-black/35">
-                  No dia a definir
+                  Dia a definir
                 </p>
               )}
             </div>

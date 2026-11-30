@@ -4,25 +4,28 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, Loader2, X } from "lucide-react";
 import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
+import {
+  type MinutaDados,
+  MINUTA_APROVADA_KEY,
+  MINUTA_DADOS_KEY,
+  MINUTA_DADOS_VAZIO,
+  MINUTA_PDF_URL,
+  baixarMinutaPreenchida,
+  isCNPJ,
+} from "./minuta-fill";
 
 /**
  * Leitor da minuta de contrato do Nikō Bā — páginas passáveis (flip) renderizadas no navegador
  * com PDF.js. Além de ler e baixar, o cliente pode "Aprovar Minuta": informa seus dados e baixa a
- * minuta já preenchida (cláusula do CONTRATANTE), via pdf-lib. A aprovação fica salva
- * (localStorage) e marca o passo "Assinatura de contrato" como concluído no mapa de ação.
+ * minuta já preenchida (ver `minuta-fill.ts`). A aprovação fica salva (localStorage) e marca o
+ * passo "Assinatura de contrato" como concluído no mapa de ação.
  */
-const PDF_URL = "/docs/nikoba/minuta-niko-ba.pdf";
 const PDFJS_VERSION = "3.11.174";
 const PDFJS_SRC = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
 const PDFJS_WORKER = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
-const MINUTA_APROVADA_KEY = "nikoba-minuta-aprovada";
-const MINUTA_DADOS_KEY = "nikoba-minuta-dados";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type PdfDoc = { numPages: number; getPage: (n: number) => Promise<any> };
-
-type Dados = { nome: string; doc: string; endereco: string; email: string; repNome: string; repCpf: string };
-const DADOS_VAZIO: Dados = { nome: "", doc: "", endereco: "", email: "", repNome: "", repCpf: "" };
 
 function loadPdfJs(): Promise<any> {
   const w = window as any;
@@ -49,72 +52,6 @@ function loadPdfJs(): Promise<any> {
   });
 }
 
-// Só o alfabeto Latin-1 (WinAnsi) é suportado pela fonte padrão do PDF; macra (ō/ā) viram o/a.
-function sanitize(s: string): string {
-  return String(s)
-    .normalize("NFC")
-    .replace(/[ŌŎ]/g, "O")
-    .replace(/[ōŏ]/g, "o")
-    .replace(/[ĀĂ]/g, "A")
-    .replace(/[āă]/g, "a")
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/…/g, "...")
-    .replace(/[^\x00-\xFF–—]/g, "?");
-}
-
-/** Gera a minuta preenchida: cobre a cláusula do CONTRATANTE e reescreve com os dados. */
-async function gerarMinutaPreenchida(d: Dados): Promise<Uint8Array> {
-  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
-  const buf = await (await fetch(PDF_URL)).arrayBuffer();
-  const pdf = await PDFDocument.load(buf);
-  const page = pdf.getPages()[0];
-  const { width } = page.getSize();
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const marginX = 40;
-  const maxW = width - 2 * marginX;
-
-  const wrap = (text: string, size: number): string[] => {
-    const words = sanitize(text).split(" ");
-    const lines: string[] = [];
-    let cur = "";
-    for (const w of words) {
-      const t = cur ? `${cur} ${w}` : w;
-      if (font.widthOfTextAtSize(t, size) > maxW && cur) {
-        lines.push(cur);
-        cur = w;
-      } else cur = t;
-    }
-    if (cur) lines.push(cur);
-    return lines;
-  };
-
-  const digits = (d.doc || "").replace(/\D/g, "");
-  const pj = digits.length > 11;
-  let frase = `CONTRATANTE — ${d.nome}, ${pj ? "CNPJ" : "CPF"} nº ${d.doc}, com endereço em ${d.endereco}, responsável pelo estabelecimento Nikō Bā`;
-  if (pj && d.repNome.trim()) frase += `, representada por ${d.repNome}, CPF nº ${d.repCpf}`;
-  frase += `. E-mail para assinatura: ${d.email}.`;
-
-  let size = 10.5;
-  let lines = wrap(frase, size);
-  for (; size >= 8; size -= 0.5) {
-    lines = wrap(frase, size);
-    if (lines.length <= 4) break;
-  }
-  const lineH = size * 1.42;
-  page.drawRectangle({ x: 24, y: 652, width: width - 48, height: 80, color: rgb(1, 1, 1) });
-  let y = 724;
-  for (const ln of lines) {
-    page.drawText(ln, { x: marginX, y: y - size, size, font, color: rgb(0.05, 0.05, 0.05) });
-    y -= lineH;
-  }
-  return pdf.save();
-}
-
-function onlyDigits(s: string) {
-  return s.replace(/\D/g, "");
-}
-
 export function MinutaReader() {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -129,19 +66,18 @@ export function MinutaReader() {
   const [rendering, setRendering] = useState(true);
 
   const [painelAberto, setPainelAberto] = useState(false);
-  const [dados, setDados] = useState<Dados>(DADOS_VAZIO);
+  const [dados, setDados] = useState<MinutaDados>(MINUTA_DADOS_VAZIO);
   const [gerando, setGerando] = useState(false);
   const [aprovada, setAprovada] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  const isCNPJ = onlyDigits(dados.doc).length > 11;
+  const pj = isCNPJ(dados.doc);
 
-  // Estado salvo da aprovação.
   useEffect(() => {
     try {
       setAprovada(window.localStorage.getItem(MINUTA_APROVADA_KEY) === "true");
       const salvo = window.localStorage.getItem(MINUTA_DADOS_KEY);
-      if (salvo) setDados({ ...DADOS_VAZIO, ...JSON.parse(salvo) });
+      if (salvo) setDados({ ...MINUTA_DADOS_VAZIO, ...JSON.parse(salvo) });
     } catch {
       /* ignora */
     }
@@ -189,7 +125,7 @@ export function MinutaReader() {
     (async () => {
       try {
         const pdfjsLib = await loadPdfJs();
-        const doc: PdfDoc = await pdfjsLib.getDocument(PDF_URL).promise;
+        const doc: PdfDoc = await pdfjsLib.getDocument(MINUTA_PDF_URL).promise;
         if (cancelled) return;
         pdfRef.current = doc;
         setNumPages(doc.numPages);
@@ -236,7 +172,7 @@ export function MinutaReader() {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, painelAberto]);
 
-  const setCampo = (k: keyof Dados, v: string) => setDados((d) => ({ ...d, [k]: v }));
+  const setCampo = (k: keyof MinutaDados, v: string) => setDados((d) => ({ ...d, [k]: v }));
 
   const aprovar = async (e: FormEvent) => {
     e.preventDefault();
@@ -245,23 +181,13 @@ export function MinutaReader() {
       setErro("Preencha nome, CPF/CNPJ, endereço e e-mail.");
       return;
     }
-    if (isCNPJ && (!dados.repNome.trim() || !dados.repCpf.trim())) {
+    if (pj && (!dados.repNome.trim() || !dados.repCpf.trim())) {
       setErro("Para CNPJ, informe nome e CPF de quem vai assinar pela empresa.");
       return;
     }
     setGerando(true);
     try {
-      const bytes = await gerarMinutaPreenchida(dados);
-      const blob = new Blob([bytes as BlobPart], { type: "application/pdf" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      const slug = sanitize(dados.nome).replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 40) || "contratante";
-      a.href = url;
-      a.download = `Minuta-Niko-Ba-${slug}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      await baixarMinutaPreenchida(dados);
       try {
         window.localStorage.setItem(MINUTA_APROVADA_KEY, "true");
         window.localStorage.setItem(MINUTA_DADOS_KEY, JSON.stringify(dados));
@@ -313,7 +239,7 @@ export function MinutaReader() {
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-3">
             <a
-              href={PDF_URL}
+              href={MINUTA_PDF_URL}
               download
               className="inline-flex items-center gap-2 rounded-md border border-white/20 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-white transition-colors hover:border-white"
             >
@@ -339,7 +265,7 @@ export function MinutaReader() {
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/15 px-6 py-20 text-center">
               <p className="max-w-md text-base leading-relaxed text-white/60">
                 Não foi possível carregar o visualizador. Você ainda pode{" "}
-                <a href={PDF_URL} target="_blank" rel="noreferrer" className="text-white underline underline-offset-4">
+                <a href={MINUTA_PDF_URL} target="_blank" rel="noreferrer" className="text-white underline underline-offset-4">
                   abrir a minuta em PDF
                 </a>
                 .
@@ -455,7 +381,7 @@ export function MinutaReader() {
                 <input id="m-end" className={inputCls} value={dados.endereco} onChange={(e) => setCampo("endereco", e.target.value)} placeholder="Rua, nº, bairro, cidade/UF, CEP" />
               </div>
 
-              {isCNPJ && (
+              {pj && (
                 <div className="grid gap-4 rounded-lg border border-black/10 bg-white/60 p-4 sm:grid-cols-2">
                   <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-black/50 sm:col-span-2">
                     Assinatura pela empresa (CNPJ)
