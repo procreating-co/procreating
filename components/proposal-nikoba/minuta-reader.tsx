@@ -1,35 +1,141 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, Loader2 } from "lucide-react";
 import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
 
 /**
  * Leitor da minuta de contrato do Nikō Bā — páginas passáveis (flip), teclado e toque.
- * `PAGES` recebe as imagens das páginas da minuta (ex.: `/images/nikoba/minuta/pagina-01.png`).
- * Enquanto o documento oficial não é enviado, o leitor mostra um estado de "em preparação".
+ * O PDF (hospedado em `public/docs/nikoba`) é renderizado página a página no navegador com
+ * PDF.js (canvas), sem depender de rasterização prévia. Permite também baixar o documento.
  */
-const PAGES: string[] = [];
+const PDF_URL = "/docs/nikoba/minuta-niko-ba.pdf";
+const PDFJS_VERSION = "3.11.174";
+const PDFJS_SRC = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
+const PDFJS_WORKER = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
 
-const slide = {
-  enter: (dir: number) => ({ opacity: 0, x: dir >= 0 ? 60 : -60 }),
-  center: { opacity: 1, x: 0 },
-  exit: (dir: number) => ({ opacity: 0, x: dir >= 0 ? -60 : 60 }),
-};
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type PdfDoc = { numPages: number; getPage: (n: number) => Promise<any> };
+
+function loadPdfJs(): Promise<any> {
+  const w = window as any;
+  if (w.pdfjsLib) return Promise.resolve(w.pdfjsLib);
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(`script[src="${PDFJS_SRC}"]`);
+    const onReady = () => {
+      if (w.pdfjsLib) {
+        w.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+        resolve(w.pdfjsLib);
+      } else {
+        reject(new Error("pdfjsLib indisponível"));
+      }
+    };
+    if (existing) {
+      existing.addEventListener("load", onReady);
+      existing.addEventListener("error", () => reject(new Error("falha ao carregar PDF.js")));
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = PDFJS_SRC;
+    s.async = true;
+    s.onload = onReady;
+    s.onerror = () => reject(new Error("falha ao carregar PDF.js"));
+    document.head.appendChild(s);
+  });
+}
 
 export function MinutaReader() {
-  const total = PAGES.length;
-  const [index, setIndex] = useState(0);
-  const [dir, setDir] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pdfRef = useRef<PdfDoc | null>(null);
+  const renderTaskRef = useRef<any>(null);
+  const seqRef = useRef(0);
+  const touchX = useRef<number | null>(null);
+
+  const [numPages, setNumPages] = useState(0);
+  const [page, setPage] = useState(1);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [rendering, setRendering] = useState(true);
+
+  const renderPage = useCallback(async (n: number) => {
+    const pdf = pdfRef.current;
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!pdf || !canvas || !container) return;
+    const mySeq = ++seqRef.current;
+    setRendering(true);
+    try {
+      if (renderTaskRef.current) {
+        try {
+          renderTaskRef.current.cancel();
+        } catch {
+          /* noop */
+        }
+      }
+      const pageObj = await pdf.getPage(n);
+      if (mySeq !== seqRef.current) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const base = pageObj.getViewport({ scale: 1 });
+      const targetWidth = Math.min(container.clientWidth, 760);
+      const scale = targetWidth / base.width;
+      const viewport = pageObj.getViewport({ scale: scale * dpr });
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      canvas.style.width = `${targetWidth}px`;
+      canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const task = pageObj.render({ canvasContext: ctx, viewport });
+      renderTaskRef.current = task;
+      await task.promise;
+      if (mySeq === seqRef.current) setRendering(false);
+    } catch (err: any) {
+      if (err?.name !== "RenderingCancelledException" && mySeq === seqRef.current) {
+        setRendering(false);
+      }
+    }
+  }, []);
+
+  // Carrega o PDF uma vez.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const pdfjsLib = await loadPdfJs();
+        const doc: PdfDoc = await pdfjsLib.getDocument(PDF_URL).promise;
+        if (cancelled) return;
+        pdfRef.current = doc;
+        setNumPages(doc.numPages);
+        setStatus("ready");
+      } catch {
+        if (!cancelled) setStatus("error");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Renderiza ao ficar pronto, ao trocar de página e ao redimensionar.
+  useEffect(() => {
+    if (status !== "ready") return;
+    renderPage(page);
+    let t: ReturnType<typeof setTimeout>;
+    const onResize = () => {
+      clearTimeout(t);
+      t = setTimeout(() => renderPage(page), 180);
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [status, page, renderPage]);
 
   const go = useCallback(
-    (d: number) => {
-      setDir(d);
-      setIndex((i) => Math.min(Math.max(i + d, 0), Math.max(total - 1, 0)));
-    },
-    [total],
+    (d: number) => setPage((p) => Math.min(Math.max(p + d, 1), Math.max(numPages, 1))),
+    [numPages],
   );
 
   useEffect(() => {
@@ -43,7 +149,6 @@ export function MinutaReader() {
 
   return (
     <div className="flex min-h-[100svh] flex-col bg-[#0a0a0a] font-sans text-white">
-      {/* Topo */}
       <header className="flex items-center justify-between px-6 py-5 lg:px-10">
         <Link
           href="/proposta/nikoba"
@@ -58,79 +163,89 @@ export function MinutaReader() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col px-6 pb-16 pt-6 lg:px-10">
-        <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/45">Minuta de Contrato</span>
-        <h1 className="mt-4 font-display text-[clamp(2rem,6vw,3.75rem)] font-light leading-[1.02] tracking-tight">
-          Nikō Bā · Projeto Audiovisual
-        </h1>
+      <main className="mx-auto flex w-full max-w-[900px] flex-1 flex-col px-6 pb-16 pt-6 lg:px-10">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-white/45">Minuta de Contrato</span>
+            <h1 className="mt-3 font-display text-[clamp(1.75rem,5vw,3rem)] font-light leading-[1.02] tracking-tight">
+              Nikō Bā · Projeto Audiovisual
+            </h1>
+          </div>
+          <a
+            href={PDF_URL}
+            download
+            className="inline-flex shrink-0 items-center gap-2 rounded-md border border-white/20 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-white transition-colors hover:border-white"
+          >
+            <Download className="size-4" />
+            Baixar PDF
+          </a>
+        </div>
 
-        {total > 0 ? (
-          <>
-            {/* Leitor de páginas */}
-            <div className="relative mt-10 flex-1">
-              <div className="relative mx-auto aspect-[1/1.414] w-full max-w-[720px] overflow-hidden rounded-lg border border-white/10 bg-white">
-                <AnimatePresence custom={dir} initial={false} mode="popLayout">
-                  <motion.img
-                    key={index}
-                    src={PAGES[index]}
-                    alt={`Minuta — página ${index + 1}`}
-                    custom={dir}
-                    variants={slide}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 h-full w-full object-contain"
-                  />
-                </AnimatePresence>
+        {/* Área do documento */}
+        <div ref={containerRef} className="relative mt-8 flex-1">
+          {status === "error" ? (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-white/15 px-6 py-20 text-center">
+              <p className="max-w-md text-base leading-relaxed text-white/60">
+                Não foi possível carregar o visualizador. Você ainda pode{" "}
+                <a href={PDF_URL} target="_blank" rel="noreferrer" className="text-white underline underline-offset-4">
+                  abrir a minuta em PDF
+                </a>
+                .
+              </p>
+            </div>
+          ) : (
+            <>
+              <div
+                className="relative mx-auto flex w-full max-w-[760px] items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-white"
+                onTouchStart={(e) => {
+                  touchX.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(e) => {
+                  if (touchX.current === null) return;
+                  const dx = (e.changedTouches[0]?.clientX ?? touchX.current) - touchX.current;
+                  if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+                  touchX.current = null;
+                }}
+              >
+                <canvas
+                  ref={canvasRef}
+                  className="block h-auto w-full transition-opacity duration-200"
+                  style={{ opacity: rendering ? 0.35 : 1 }}
+                />
+                {(status === "loading" || rendering) && (
+                  <span className="absolute inset-0 flex items-center justify-center text-[#0a0a0a]/50">
+                    <Loader2 className="size-7 animate-spin" />
+                  </span>
+                )}
               </div>
 
               {/* Controles */}
-              <div className="mx-auto mt-6 flex max-w-[720px] items-center justify-between">
+              <div className="mx-auto mt-6 flex max-w-[760px] items-center justify-between">
                 <button
                   type="button"
                   onClick={() => go(-1)}
-                  disabled={index === 0}
+                  disabled={page <= 1}
                   className="inline-flex size-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors enabled:hover:border-white disabled:opacity-30"
                   aria-label="Página anterior"
                 >
                   <ChevronLeft className="size-5" />
                 </button>
                 <span className="font-mono text-xs uppercase tracking-[0.25em] text-white/55">
-                  {index + 1} / {total}
+                  {numPages ? `${page} / ${numPages}` : "—"}
                 </span>
                 <button
                   type="button"
                   onClick={() => go(1)}
-                  disabled={index === total - 1}
+                  disabled={numPages > 0 && page >= numPages}
                   className="inline-flex size-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors enabled:hover:border-white disabled:opacity-30"
                   aria-label="Próxima página"
                 >
                   <ChevronRight className="size-5" />
                 </button>
               </div>
-            </div>
-          </>
-        ) : (
-          /* Estado "em preparação" — enquanto a minuta oficial não é enviada */
-          <div className="mt-12 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-white/15 px-6 py-20 text-center">
-            <span className="flex size-14 items-center justify-center rounded-xl bg-white/10 text-white/80">
-              <FileText className="size-7" />
-            </span>
-            <h2 className="mt-6 font-display text-2xl font-light tracking-tight sm:text-3xl">Minuta em preparação</h2>
-            <p className="mt-4 max-w-md text-base leading-relaxed text-white/55">
-              O documento para leitura e assinatura estará disponível aqui em breve. Assim que a minuta for liberada,
-              você poderá folhear as páginas e seguir para a assinatura.
-            </p>
-            <Link
-              href="/proposta/nikoba"
-              className="mt-8 inline-flex items-center gap-2 rounded-md border border-white/20 px-5 py-3 font-mono text-xs uppercase tracking-[0.2em] text-white transition-colors hover:border-white"
-            >
-              <ArrowLeft className="size-4" />
-              Voltar à proposta
-            </Link>
-          </div>
-        )}
+            </>
+          )}
+        </div>
       </main>
     </div>
   );
