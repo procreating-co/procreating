@@ -281,9 +281,6 @@ function MapaDeAcao() {
                   No dia a definir
                 </p>
               )}
-              <p className="mt-4 max-w-xl text-base leading-relaxed text-black/55">
-                A data da captação acompanha a escolha feita no passo 01.
-              </p>
             </div>
           </PassoMapa>
           <div className="border-t border-black/12" />
@@ -325,13 +322,9 @@ export function NikobaProposal() {
           </Reveal>
           <Reveal delay={0.28} className="mt-10 flex items-center gap-3 text-white/40">
             <span className="h-px w-8 bg-white/30" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.25em]">Role para ver o projeto</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.25em]">Role para entender</span>
           </Reveal>
         </div>
-        <Reveal delay={0.2} className="mx-auto mt-16 flex w-full max-w-[1400px] items-center justify-between border-t border-white/12 pt-6">
-          <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-white/45">Parte I — Dezembro de 2026</span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-white/45">Procreating Co.</span>
-        </Reveal>
       </section>
 
       {/* ───────────────── 01 · PROPOSTA DE CAPTAÇÃO (preto) ───────────────── */}
@@ -342,20 +335,22 @@ export function NikobaProposal() {
           </Reveal>
 
           <Reveal delay={0.06}>
-            <h2 className="mt-10 max-w-5xl font-display text-[clamp(2rem,5.5vw,4.5rem)] font-light leading-[1.04] tracking-tight">
+            <h2 className="mt-12 max-w-[48rem] font-display text-[clamp(1.85rem,4.4vw,3.75rem)] font-light leading-[1.14] tracking-tight lg:mt-16">
               Uma captação audiovisual onde gravaremos o máximo de material inspirado nas referências escolhidas.
             </h2>
           </Reveal>
 
-          <div className="mt-14 border-t border-white/15 pt-14 lg:mt-20 lg:pt-20">
-            <Reveal>
-              <p className="max-w-5xl font-display text-[clamp(2rem,5.5vw,4.5rem)] font-light leading-[1.04] tracking-tight text-white/70">
-                A partir desse material, serão selecionados <span className="text-white">três vídeos</span> para
-                divulgação e postagens, além da construção de um <span className="text-white">acervo audiovisual</span>{" "}
-                para futuras produções.
-              </p>
-            </Reveal>
-          </div>
+          <Reveal delay={0.12} className="my-14 lg:my-20">
+            <span className="block h-px w-16 bg-white/25" />
+          </Reveal>
+
+          <Reveal delay={0.06}>
+            <p className="max-w-[44rem] font-display text-[clamp(1.85rem,4.4vw,3.75rem)] font-light leading-[1.14] tracking-tight text-white/50 lg:ml-auto lg:text-right">
+              A partir desse material, serão selecionados <span className="text-white">três vídeos</span> para divulgação
+              e postagens, além da construção de um <span className="text-white">acervo audiovisual</span> para futuras
+              produções.
+            </p>
+          </Reveal>
         </div>
       </section>
 
