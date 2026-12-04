@@ -33,11 +33,12 @@ export function SobreVideo({ src, poster }: { src: string; poster: string }) {
     <video
       ref={ref}
       poster={poster}
+      autoPlay
       muted
       loop
       playsInline
-      preload="metadata"
-      className="size-full object-cover"
+      preload="auto"
+      className="absolute inset-0 size-full object-cover"
     >
       <source src={src} type="video/mp4" />
     </video>

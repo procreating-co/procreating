@@ -276,10 +276,10 @@ export function BrunaMontenegroLp() {
 
         {/* ───────────── 07 · PERGUNTAS FREQUENTES ───────────── */}
         <section id="faq" className="bg-[#10100F] px-5 py-16 text-[#F2EFE6] lg:px-8 lg:py-24">
-          <div className="mx-auto max-w-[760px]">
+          <div className="mx-auto max-w-[1200px]">
             <Eyebrow>Dúvidas Frequentes</Eyebrow>
             <h2 className="mt-3 text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold tracking-[-0.01em] text-[#F2EFE6]">Perguntas comuns.</h2>
-            <div className="mt-8">
+            <div className="mt-8 max-w-[760px]">
               <Faq items={FAQ} tone="dark" />
             </div>
           </div>
