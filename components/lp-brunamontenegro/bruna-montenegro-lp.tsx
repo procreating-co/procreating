@@ -18,7 +18,9 @@ import { ContactForm } from "./contact-form";
 import { Faq } from "./faq";
 import { MobileCta } from "./mobile-cta";
 import { LpAnalytics } from "./lp-analytics";
+import { LpHeader } from "./lp-header";
 import { SobreVideo } from "./sobre-video";
+import { ReelsCarousel, type Reel } from "./reels-carousel";
 import { WhatsappFab, WHATSAPP_URL } from "./whatsapp-fab";
 
 /**
@@ -51,6 +53,12 @@ const STEPS: { n: string; title: string; desc: string; icon: ReactNode }[] = [
   { n: "03", title: "Orientação jurídica", desc: "Conheça seus direitos e os possíveis encaminhamentos.", icon: <Scale className="size-6" aria-hidden="true" /> },
 ];
 
+const REELS: Reel[] = [
+  { src: "/videos/bruna/04-4-bater-ponto.mp4", poster: "/lp/reels/04-4-bater-ponto.jpg", title: "Bater ponto" },
+  { src: "/videos/bruna/05-5-diarista.mp4", poster: "/lp/reels/05-5-diarista.jpg", title: "Diarista" },
+  { src: "/videos/bruna/05-7-anuncio.mp4", poster: "/lp/reels/05-7-anuncio.jpg", title: "Anúncio" },
+];
+
 const FAQ: { q: string; a: string }[] = [
   { q: "Como funciona o primeiro atendimento?", a: "O primeiro contato é realizado por meio do formulário. Após o recebimento das informações, entraremos em contato para compreender sua situação e informar os próximos passos." },
   { q: "Preciso estar trabalhando para buscar orientação jurídica?", a: "Não necessariamente. É possível buscar orientação durante ou após uma relação de trabalho, observados os prazos legais aplicáveis." },
@@ -60,12 +68,16 @@ const FAQ: { q: string; a: string }[] = [
   { q: "Minhas informações serão mantidas em sigilo?", a: "As informações recebidas são tratadas de acordo com os deveres profissionais de sigilo e a legislação aplicável à proteção de dados." },
 ];
 
-function CtaGold({ href, location, children }: { href: string; location: string; children: ReactNode }) {
+function CtaGold({ href, location, children, size = "md" }: { href: string; location: string; children: ReactNode; size?: "md" | "lg" }) {
+  const sizing =
+    size === "lg"
+      ? "min-h-[60px] w-full px-12 text-[17px] sm:w-auto sm:text-[18px]"
+      : "min-h-[52px] px-7 text-[15px]";
   return (
     <a
       href={href}
       data-cta={location}
-      className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg px-7 text-[15px] font-semibold transition-[filter] hover:brightness-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6A781]"
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[filter] hover:brightness-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6A781] ${sizing}`}
       style={{ backgroundColor: GOLD, color: INK }}
     >
       {children}
@@ -94,24 +106,7 @@ export function BrunaMontenegroLp() {
       <LpAnalytics />
 
       {/* ───────────── 01 · HEADER ───────────── */}
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#10100F]/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-5 lg:px-8">
-          <a href="#inicio" aria-label="Bruna Montenegro — início" className="inline-flex">
-            <Image src="/lp/bruna-logo.png" alt="Bruna Montenegro" width={1667} height={258} priority className="h-8 w-auto" />
-          </a>
-          <div className="flex items-center gap-5">
-            <span className="hidden text-[13px] tracking-wide text-[#F2EFE6]/55 sm:inline">OAB/RS 100.993</span>
-            <a
-              href="#contato"
-              data-cta="header"
-              className="inline-flex min-h-[40px] items-center rounded-lg px-4 text-[14px] font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C6A781]"
-              style={{ backgroundColor: GOLD, color: INK }}
-            >
-              Entrar em contato
-            </a>
-          </div>
-        </div>
-      </header>
+      <LpHeader />
 
       <main>
         {/* ───────────── 02 · HERO ───────────── */}
@@ -134,18 +129,13 @@ export function BrunaMontenegroLp() {
           </div>
           <div className="relative mx-auto max-w-[1200px] px-5 py-20 lg:px-8 lg:py-28">
             <div className="max-w-[600px]">
-              <Eyebrow>Advocacia Trabalhista</Eyebrow>
+              <Eyebrow>Advogada Trabalhista · OAB/RS 100.993</Eyebrow>
               <h1 className="mt-5 text-[clamp(2rem,5vw,4rem)] font-semibold leading-[1.08] tracking-[-0.02em]">
                 Seus direitos no trabalho merecem ser respeitados.
               </h1>
               <p className="mt-5 max-w-[520px] text-[clamp(1rem,1.3vw,1.125rem)] leading-relaxed text-[#F2EFE6]/80">
                 Orientação jurídica para compreender seus direitos e esclarecer dúvidas sobre sua relação de trabalho.
               </p>
-              <div className="mt-8">
-                <CtaGold href="#contato" location="hero">
-                  Entrar em contato
-                </CtaGold>
-              </div>
               <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-[#F2EFE6]/75">
                 <li className="flex items-center gap-2">
                   <span className="size-1.5 rounded-full" style={{ backgroundColor: GOLD }} aria-hidden="true" />
@@ -156,7 +146,11 @@ export function BrunaMontenegroLp() {
                   Sigilo profissional
                 </li>
               </ul>
-              <p className="mt-6 text-[13px] uppercase tracking-[0.18em] text-[#F2EFE6]/45">OAB/RS 100.993</p>
+              <div className="mt-8">
+                <CtaGold href="#contato" location="hero" size="lg">
+                  Entrar em contato
+                </CtaGold>
+              </div>
             </div>
           </div>
         </section>
@@ -244,28 +238,14 @@ export function BrunaMontenegroLp() {
               <p className="mt-4 max-w-[460px] text-[16px] leading-[1.6] text-[#2B2925]/80">
                 Preencha as informações abaixo para que possamos entrar em contato com você.
               </p>
-              <div className="mt-8 max-w-[440px] space-y-4">
-                <a
-                  href={MAPS_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-start gap-3 text-[14px] leading-relaxed text-[#2B2925]/80 transition-colors hover:text-[#2B2925]"
-                >
-                  <MapPin className="mt-0.5 size-5 shrink-0 text-[#B08E62]" aria-hidden="true" />
-                  <span>{ADDRESS}</span>
-                </a>
-                <div className="space-y-3 text-[14px] leading-relaxed text-[#2B2925]/70">
-                  <p>
-                    Seus dados são utilizados apenas para o retorno deste contato, conforme o{" "}
-                    <a href="/lp/brunamontenegro/privacidade" target="_blank" rel="noreferrer" className="font-medium underline decoration-[#C6A781] underline-offset-2">
-                      aviso de privacidade
-                    </a>
-                    . O retorno é feito pelo WhatsApp informado.
-                  </p>
-                  <p className="text-[13px] uppercase tracking-[0.12em] text-[#2B2925]/55">
-                    Bruna Montenegro — Advocacia Trabalhista · OAB/RS 100.993
-                  </p>
-                </div>
+              <div className="mt-8 max-w-[440px] space-y-3 text-[14px] leading-relaxed text-[#2B2925]/70">
+                <p>
+                  Seus dados são utilizados apenas para o retorno deste contato, conforme o{" "}
+                  <a href="/lp/brunamontenegro/privacidade" target="_blank" rel="noreferrer" className="font-medium underline decoration-[#C6A781] underline-offset-2">
+                    aviso de privacidade
+                  </a>
+                  . O retorno é feito pelo WhatsApp informado.
+                </p>
               </div>
             </div>
             <div className="rounded-2xl border border-[#10100F]/10 bg-white p-6 shadow-[0_1px_0_rgba(16,16,15,0.04)] sm:p-8">
@@ -276,18 +256,24 @@ export function BrunaMontenegroLp() {
 
         {/* ───────────── 07 · PERGUNTAS FREQUENTES ───────────── */}
         <section id="faq" className="bg-[#10100F] px-5 py-16 text-[#F2EFE6] lg:px-8 lg:py-24">
-          <div className="mx-auto max-w-[1200px]">
-            <Eyebrow>Dúvidas Frequentes</Eyebrow>
-            <h2 className="mt-3 text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold tracking-[-0.01em] text-[#F2EFE6]">Perguntas comuns.</h2>
-            <div className="mt-8 max-w-[760px]">
-              <Faq items={FAQ} tone="dark" />
+          <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[1fr_340px] lg:items-start lg:gap-16">
+            <div>
+              <Eyebrow>Dúvidas Frequentes</Eyebrow>
+              <h2 className="mt-3 text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold tracking-[-0.01em] text-[#F2EFE6]">Perguntas comuns.</h2>
+              <div className="mt-8 max-w-[760px]">
+                <Faq items={FAQ} tone="dark" />
+              </div>
+            </div>
+            <div className="lg:pt-2">
+              <p className="mb-5 text-[13px] font-semibold uppercase tracking-[0.2em] text-[#C6A781]">No Instagram</p>
+              <ReelsCarousel items={REELS} />
             </div>
           </div>
         </section>
       </main>
 
       {/* ───────────── 08 · RODAPÉ ───────────── */}
-      <footer className="bg-[#10100F] px-5 py-12 text-[#F2EFE6]/70 lg:px-8">
+      <footer className="bg-[#0A0908] px-5 py-12 text-[#F2EFE6]/70 lg:px-8">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <Image src="/lp/bruna-logo.png" alt="Bruna Montenegro" width={1667} height={258} className="h-8 w-auto" />
@@ -313,7 +299,7 @@ export function BrunaMontenegroLp() {
           </nav>
         </div>
         <div className="mx-auto mt-10 max-w-[1200px] border-t border-white/10 pt-6 text-[13px] text-[#F2EFE6]/40">
-          © {year} Bruna Montenegro · Advocacia Trabalhista. Todos os direitos reservados.
+          © {year} Bruna Montenegro · Advogada Trabalhista. Todos os direitos reservados.
         </div>
       </footer>
 
