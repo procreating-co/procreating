@@ -49,19 +49,19 @@ export function ReelsCarousel({ items }: { items: Reel[] }) {
         className="flex snap-x snap-mandatory gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {items.map((r) => (
-          <figure key={r.src} className="w-full shrink-0 snap-center">
+          <div key={r.src} className="w-full shrink-0 snap-center">
             <div className="aspect-[9/16] overflow-hidden rounded-2xl border border-white/10 bg-black">
               <video
                 src={r.src}
                 poster={r.poster}
+                aria-label={r.title}
                 controls
                 playsInline
                 preload="none"
                 className="size-full object-cover"
               />
             </div>
-            <figcaption className="mt-3 text-[13px] text-[#F2EFE6]/70">{r.title}</figcaption>
-          </figure>
+          </div>
         ))}
       </div>
 
