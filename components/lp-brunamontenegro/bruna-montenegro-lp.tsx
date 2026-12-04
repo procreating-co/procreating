@@ -115,10 +115,14 @@ export function BrunaMontenegroLp() {
               fill
               priority
               sizes="100vw"
-              className="object-cover object-[75%_22%]"
+              className="object-cover object-[75%_34%] [filter:saturate(1.14)_brightness(1.08)_contrast(1.03)]"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#10100F] via-[#10100F]/90 to-[#10100F]/55 lg:via-[#10100F]/75 lg:to-[#10100F]/10" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#10100F]/85 to-transparent lg:hidden" />
+            {/* Overlays mais leves — a foto aparece mais viva e menos escurecida; o lado esquerdo
+                mantém contraste só o necessário para o texto. */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#10100F]/95 via-[#10100F]/70 to-[#10100F]/25 lg:via-[#10100F]/55 lg:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#10100F]/75 to-transparent lg:hidden" />
+            {/* Fadeout do hero para o bloco preto de Áreas de atuação (transição suave). */}
+            <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#10100F]" />
           </div>
           <div className="relative mx-auto max-w-[1200px] px-5 py-20 lg:px-8 lg:py-28">
             <div className="max-w-[600px]">
@@ -150,16 +154,18 @@ export function BrunaMontenegroLp() {
         </section>
 
         {/* ───────────── 03 · ÁREAS DE ATUAÇÃO ───────────── */}
-        <section id="areas" className="bg-[#F2EFE6] px-5 py-16 lg:px-8 lg:py-24">
+        {/* Bloco preto: continua o preto do hero (o fadeout do hero funde os dois) e segue
+            para o fundo claro do "Sobre". Cards no mesmo padrão escuro de "Como funciona". */}
+        <section id="areas" className="bg-[#10100F] px-5 py-16 text-[#F2EFE6] lg:px-8 lg:py-24">
           <div className="mx-auto max-w-[1200px]">
             <Eyebrow>Direito do Trabalho</Eyebrow>
-            <h2 className="mt-3 text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold tracking-[-0.01em] text-[#10100F]">Áreas de atuação.</h2>
+            <h2 className="mt-3 text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold tracking-[-0.01em] text-[#F2EFE6]">Áreas de atuação.</h2>
             <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {AREAS.map((a) => (
-                <div key={a.title} className="rounded-xl border border-[#10100F]/10 bg-white/60 p-6">
-                  <span className="flex size-10 items-center justify-center rounded-lg bg-[#10100F]/[0.045] text-[#B08E62]">{a.icon}</span>
-                  <h3 className="mt-4 text-[19px] font-semibold text-[#10100F]">{a.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#2B2925]/75">{a.desc}</p>
+                <div key={a.title} className="rounded-xl border border-white/10 bg-white/[0.03] p-6">
+                  <span className="flex size-10 items-center justify-center rounded-lg bg-white/[0.05] text-[#C6A781]">{a.icon}</span>
+                  <h3 className="mt-4 text-[19px] font-semibold text-[#F2EFE6]">{a.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#F2EFE6]/65">{a.desc}</p>
                 </div>
               ))}
             </div>
