@@ -37,6 +37,8 @@ export function SobreVideo({ src, poster }: { src: string; poster: string }) {
       muted
       loop
       playsInline
+      controls
+      controlsList="nodownload"
       preload="auto"
       className="absolute inset-0 size-full object-cover"
     >
