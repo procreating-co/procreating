@@ -42,6 +42,14 @@ const nextConfig = {
         destination: "/propostas/elenita-luzardo",
         permanent: true,
       },
+      // LP da Bruna: URL antiga (/lp/brunamachado) → nova URL oficial (/lp/brunamontenegro). As UTMs
+      // da query string são preservadas automaticamente pelo Next. Temporário (307) durante a
+      // fase de preview/aprovação; trocar para `permanent: true` (308) na publicação em produção.
+      {
+        source: "/lp/brunamachado",
+        destination: "/lp/brunamontenegro",
+        permanent: false,
+      },
     ];
   },
   async rewrites() {
