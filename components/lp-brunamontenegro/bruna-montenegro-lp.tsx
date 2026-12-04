@@ -282,12 +282,15 @@ export function BrunaMontenegroLp() {
 
       {/* ───────────── 08 · RODAPÉ ───────────── */}
       <footer className="bg-[#0A0908] px-5 py-12 text-[#F2EFE6]/70 lg:px-8">
-        <div className="mx-auto max-w-[1200px]">
-          <Image src="/lp/bruna-logo.png" alt="Bruna Montenegro" width={1667} height={258} className="h-8 w-auto" />
-          <p className="mt-4 text-[15px] font-medium text-[#F2EFE6]">Bruna Montenegro</p>
-          <p className="mt-1 text-[14px]">Advogada com atuação em Direito do Trabalho</p>
-          <p className="mt-1 text-[13px] uppercase tracking-[0.14em] text-[#C6A781]">OAB/RS 100.993</p>
-          <nav className="mt-6 flex flex-col gap-3 text-[14px]" aria-label="Rodapé">
+        <div className="mx-auto grid max-w-[1200px] gap-8 sm:grid-cols-3 sm:gap-12">
+          {/* Coluna 1 */}
+          <div>
+            <Image src="/lp/bruna-logo.png" alt="Bruna Montenegro" width={1667} height={258} className="h-8 w-auto" />
+            <p className="mt-4 text-[14px]">Advogada com atuação em Direito do Trabalho</p>
+            <p className="mt-2 text-[13px] uppercase tracking-[0.14em] text-[#C6A781]">OAB/RS 100.993</p>
+          </div>
+          {/* Coluna 2 */}
+          <nav className="flex flex-col gap-3 text-[14px]" aria-label="Contato">
             <a href={MAPS_URL} target="_blank" rel="noreferrer" className="flex items-start gap-2.5 hover:text-[#F2EFE6]">
               <MapPin className="mt-0.5 size-4 shrink-0 text-[#C6A781]" aria-hidden="true" />
               <span className="max-w-[260px]">{ADDRESS}</span>
@@ -298,6 +301,9 @@ export function BrunaMontenegroLp() {
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 hover:text-[#F2EFE6]">
               <WhatsappGlyph /> +55 51 9742-6063
             </a>
+          </nav>
+          {/* Coluna 3 */}
+          <nav className="flex flex-col gap-3 text-[14px]" aria-label="Links">
             <a href="/lp/brunamontenegro/privacidade" className="hover:text-[#F2EFE6]">Política de privacidade</a>
             <a href="#contato" data-cta="footer" className="hover:text-[#F2EFE6]">Entrar em contato</a>
           </nav>
