@@ -15,6 +15,9 @@ public/videos/*
 # Referências da proposta /proposta/nikoba (5 clips, ~29MB, <12MB cada) — mesma exceção.
 !public/videos/nikoba/
 !public/videos/nikoba/*.mp4
+# Vídeo "Quem sou eu" da LP /lp/brunamontenegro (bloco Sobre, ~9.6MB) — mesma exceção.
+!public/videos/bruna/
+!public/videos/bruna/*.mp4
 
 # Apresentação offline (offline/, ver OFFLINE_PRESENTATION.md) — app separado, nunca vai pro deploy.
 offline/
