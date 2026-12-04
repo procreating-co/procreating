@@ -50,6 +50,10 @@ public/videos/*
 !public/videos/fundo-wish-carol.mp4
 !public/videos/nikoba/
 !public/videos/nikoba/*.mp4
+# public/videos/bruna/ (LP /lp/brunamontenegro — vídeo "Quem sou eu" do bloco Sobre,
+# comprimido para ~9.6MB 720p) — mesma exceção: sem upload pro R2, fica direto no git.
+!public/videos/bruna/
+!public/videos/bruna/*.mp4
 .vercel
 .env*
 supabase/.temp
