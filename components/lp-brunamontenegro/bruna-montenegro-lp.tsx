@@ -7,6 +7,8 @@ import {
   FileCheck2,
   Handshake,
   HeartPulse,
+  Instagram,
+  MapPin,
   MessagesSquare,
   ReceiptText,
   Scale,
@@ -16,6 +18,8 @@ import { ContactForm } from "./contact-form";
 import { Faq } from "./faq";
 import { MobileCta } from "./mobile-cta";
 import { LpAnalytics } from "./lp-analytics";
+import { SobreVideo } from "./sobre-video";
+import { WhatsappFab, WHATSAPP_URL } from "./whatsapp-fab";
 
 /**
  * `/lp/brunamontenegro` — Landing page da advogada Bruna Montenegro (Direito do Trabalho).
@@ -27,6 +31,10 @@ import { LpAnalytics } from "./lp-analytics";
 
 const INK = "#10100F";
 const GOLD = "#C6A781";
+
+const ADDRESS = "R. Vig. José Inácio, 566 — Centro Histórico, Porto Alegre - RS, 90020-100";
+const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("R. Vig. José Inácio, 566 - Centro Histórico, Porto Alegre - RS, 90020-100")}`;
+const INSTAGRAM_URL = "https://www.instagram.com/";
 
 const AREAS: { title: string; desc: string; icon: ReactNode }[] = [
   { title: "Assédio moral no trabalho", desc: "Humilhações, perseguições e situações de constrangimento no ambiente profissional.", icon: <ShieldAlert className="size-5" aria-hidden="true" /> },
@@ -75,7 +83,7 @@ export function BrunaMontenegroLp() {
 
   return (
     <div
-      className="min-h-screen antialiased"
+      className="min-h-screen overflow-x-clip antialiased"
       style={{
         fontFamily: "var(--bruna-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
         backgroundColor: "#F2EFE6",
@@ -175,8 +183,8 @@ export function BrunaMontenegroLp() {
         {/* ───────────── 04 · SOBRE ───────────── */}
         <section id="sobre" className="bg-[#FBFAF6] px-5 py-16 lg:px-8 lg:py-24">
           <div className="mx-auto grid max-w-[1200px] items-center gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-            <div className="relative mx-auto aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-2xl border border-[#10100F]/10">
-              <Image src="/lp/bruna.jpg" alt="Bruna Montenegro" fill sizes="(max-width:1024px) 80vw, 340px" className="object-cover object-[center_36%]" />
+            <div className="relative mx-auto aspect-[4/5] w-full max-w-[340px] overflow-hidden rounded-2xl border border-[#10100F]/10 bg-[#10100F]">
+              <SobreVideo src="/videos/bruna/04-quem-sou-eu.mp4" poster="/lp/bruna.jpg" />
             </div>
             <div>
               <Eyebrow>Sobre</Eyebrow>
@@ -185,9 +193,6 @@ export function BrunaMontenegroLp() {
                 Advogada com atuação em Direito do Trabalho · OAB/RS 100.993
               </p>
               <p className="mt-6 max-w-[560px] text-[16px] leading-[1.65] text-[#2B2925]/85">
-                Sou Bruna Montenegro, advogada com atuação em Direito do Trabalho.
-              </p>
-              <p className="mt-4 max-w-[560px] text-[16px] leading-[1.65] text-[#2B2925]/85">
                 Meu trabalho é orientar trabalhadores na compreensão de seus direitos, oferecendo uma análise
                 individualizada de cada situação e uma comunicação clara durante todas as etapas do atendimento.
               </p>
@@ -239,17 +244,28 @@ export function BrunaMontenegroLp() {
               <p className="mt-4 max-w-[460px] text-[16px] leading-[1.6] text-[#2B2925]/80">
                 Preencha as informações abaixo para que possamos entrar em contato com você.
               </p>
-              <div className="mt-8 max-w-[440px] space-y-3 text-[14px] leading-relaxed text-[#2B2925]/70">
-                <p>
-                  Seus dados são utilizados apenas para o retorno deste contato, conforme o{" "}
-                  <a href="/lp/brunamontenegro/privacidade" target="_blank" rel="noreferrer" className="font-medium underline decoration-[#C6A781] underline-offset-2">
-                    aviso de privacidade
-                  </a>
-                  . O retorno é feito pelo WhatsApp informado.
-                </p>
-                <p className="text-[13px] uppercase tracking-[0.12em] text-[#2B2925]/55">
-                  Bruna Montenegro — Advocacia Trabalhista · OAB/RS 100.993
-                </p>
+              <div className="mt-8 max-w-[440px] space-y-4">
+                <a
+                  href={MAPS_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-start gap-3 text-[14px] leading-relaxed text-[#2B2925]/80 transition-colors hover:text-[#2B2925]"
+                >
+                  <MapPin className="mt-0.5 size-5 shrink-0 text-[#B08E62]" aria-hidden="true" />
+                  <span>{ADDRESS}</span>
+                </a>
+                <div className="space-y-3 text-[14px] leading-relaxed text-[#2B2925]/70">
+                  <p>
+                    Seus dados são utilizados apenas para o retorno deste contato, conforme o{" "}
+                    <a href="/lp/brunamontenegro/privacidade" target="_blank" rel="noreferrer" className="font-medium underline decoration-[#C6A781] underline-offset-2">
+                      aviso de privacidade
+                    </a>
+                    . O retorno é feito pelo WhatsApp informado.
+                  </p>
+                  <p className="text-[13px] uppercase tracking-[0.12em] text-[#2B2925]/55">
+                    Bruna Montenegro — Advocacia Trabalhista · OAB/RS 100.993
+                  </p>
+                </div>
               </div>
             </div>
             <div className="rounded-2xl border border-[#10100F]/10 bg-white p-6 shadow-[0_1px_0_rgba(16,16,15,0.04)] sm:p-8">
@@ -259,12 +275,12 @@ export function BrunaMontenegroLp() {
         </section>
 
         {/* ───────────── 07 · PERGUNTAS FREQUENTES ───────────── */}
-        <section id="faq" className="bg-[#FBFAF6] px-5 py-16 lg:px-8 lg:py-24">
+        <section id="faq" className="bg-[#10100F] px-5 py-16 text-[#F2EFE6] lg:px-8 lg:py-24">
           <div className="mx-auto max-w-[760px]">
             <Eyebrow>Dúvidas Frequentes</Eyebrow>
-            <h2 className="mt-3 text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold tracking-[-0.01em] text-[#10100F]">Perguntas comuns.</h2>
+            <h2 className="mt-3 text-[clamp(1.75rem,3.5vw,2.75rem)] font-semibold tracking-[-0.01em] text-[#F2EFE6]">Perguntas comuns.</h2>
             <div className="mt-8">
-              <Faq items={FAQ} />
+              <Faq items={FAQ} tone="dark" />
             </div>
           </div>
         </section>
@@ -279,7 +295,19 @@ export function BrunaMontenegroLp() {
             <p className="mt-1 text-[14px]">Advogada com atuação em Direito do Trabalho</p>
             <p className="mt-1 text-[13px] uppercase tracking-[0.14em] text-[#C6A781]">OAB/RS 100.993</p>
           </div>
+          <div className="flex flex-col gap-3 text-[14px]">
+            <a href={MAPS_URL} target="_blank" rel="noreferrer" className="flex items-start gap-2.5 hover:text-[#F2EFE6]">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-[#C6A781]" aria-hidden="true" />
+              <span className="max-w-[260px]">{ADDRESS}</span>
+            </a>
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2.5 hover:text-[#F2EFE6]">
+              <span className="text-[#C6A781]">WhatsApp</span> +55 51 9742-6063
+            </a>
+          </div>
           <nav className="flex flex-col gap-2 text-[14px]" aria-label="Rodapé">
+            <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-[#F2EFE6]">
+              <Instagram className="size-4 text-[#C6A781]" aria-hidden="true" /> Instagram
+            </a>
             <a href="/lp/brunamontenegro/privacidade" className="hover:text-[#F2EFE6]">Política de privacidade</a>
             <a href="#contato" data-cta="footer" className="hover:text-[#F2EFE6]">Entrar em contato</a>
           </nav>
@@ -290,6 +318,7 @@ export function BrunaMontenegroLp() {
       </footer>
 
       <MobileCta />
+      <WhatsappFab />
     </div>
   );
 }
