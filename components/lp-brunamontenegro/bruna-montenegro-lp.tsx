@@ -177,7 +177,7 @@ export function BrunaMontenegroLp() {
         {/* ───────────── 04 · SOBRE ───────────── */}
         <section id="sobre" className="bg-[#FBFAF6] px-5 py-16 lg:px-8 lg:py-24">
           <div className="mx-auto grid max-w-[1200px] items-center gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-            <div className="relative mx-auto aspect-video w-full max-w-[520px] overflow-hidden rounded-2xl border border-[#10100F]/10 bg-[#10100F] lg:mx-0">
+            <div className="relative mx-auto aspect-[9/16] w-full max-w-[340px] overflow-hidden rounded-2xl border border-[#10100F]/10 bg-[#10100F] lg:mx-0">
               <SobreVideo src="/videos/bruna/04-quem-sou-eu.mp4" poster="/lp/bruna.jpg" />
             </div>
             <div>
