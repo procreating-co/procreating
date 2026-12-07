@@ -308,7 +308,9 @@ export type GalleryExperienceProps = {
 };
 
 export function GalleryExperience({ folders, videos, accessCodes, lockScreenTitle, logo, brandName, driveUrl, homeHref, allowDownload }: GalleryExperienceProps) {
-  const [unlocked, setUnlocked] = useState(false);
+  // Sem códigos de acesso (ex.: entrega-presente aberta, como o Lançamento) a galeria já começa
+  // destravada. Clientes com `accessCodes` preenchidos continuam exigindo a senha, como sempre.
+  const [unlocked, setUnlocked] = useState(accessCodes.length === 0);
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [videoIndex, setVideoIndex] = useState<number | null>(null);

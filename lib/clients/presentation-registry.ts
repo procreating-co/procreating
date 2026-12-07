@@ -2,6 +2,7 @@ import { pascoalPresentationEntry } from "@/content/clients/pascoal/public";
 import { elenitaPresentationEntry } from "@/content/clients/elenita/public";
 import { drasandragomboskiPresentationEntry } from "@/content/clients/drasandragomboski/public";
 import { drapamelaPresentationEntry } from "@/content/clients/drapamela/public";
+import { lancamentoleandraPresentationEntry } from "@/content/clients/lancamentoleandra/public";
 import type { PresentationContent } from "@/lib/clients/presentation-types";
 
 export type { PresentationContent, PresentationSection, PresentationSectionType } from "@/lib/clients/presentation-types";
@@ -31,6 +32,7 @@ const PRESENTATION_REGISTRY: Record<string, PresentationEntry> = {
   elenita: elenitaPresentationEntry,
   drasandragomboski: drasandragomboskiPresentationEntry,
   drapamela: drapamelaPresentationEntry,
+  lancamentoleandra: lancamentoleandraPresentationEntry,
 };
 
 export function getClientPresentation(slug: string): PresentationEntry | null {

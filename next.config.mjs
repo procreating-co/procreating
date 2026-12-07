@@ -69,6 +69,18 @@ const nextConfig = {
           source: "/clients/pascoal/public/proposta",
           destination: "/pascoal-proposta",
         },
+        // Lançamento (Leandra e Bibiana): URL curta /lancamentoleandra → página pública do cliente
+        // (sistema legado em app/clients/[client]/public). O slug "lancamentoleandra" é pré-gerado
+        // por generateStaticParams, então o rewrite resolve para uma página existente. O wildcard
+        // cobre /lancamentoleandra/galeria etc.
+        {
+          source: "/lancamentoleandra",
+          destination: "/clients/lancamentoleandra/public",
+        },
+        {
+          source: "/lancamentoleandra/:path*",
+          destination: "/clients/lancamentoleandra/public/:path*",
+        },
       ],
     };
   },

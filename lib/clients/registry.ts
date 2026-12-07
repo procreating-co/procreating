@@ -14,6 +14,9 @@ import { galleryFolderDefs as pros02GalleryDefs } from "@/data/pros-02/gallery";
 import { clientConfig as pamelaConfig } from "@/data/drapamela/config";
 import { clientVideos as pamelaVideos } from "@/data/drapamela/videos";
 import { galleryFolderDefs as pamelaGalleryDefs } from "@/data/drapamela/gallery";
+import { clientConfig as leandraConfig } from "@/data/lancamentoleandra/config";
+import { clientVideos as leandraVideos } from "@/data/lancamentoleandra/videos";
+import { galleryFolderDefs as leandraGalleryDefs } from "@/data/lancamentoleandra/gallery";
 
 export type ClientEntry = {
   config: ClientConfig;
@@ -31,6 +34,7 @@ const REGISTRY: Record<string, ClientEntry> = {
   elenita: { config: elenitaConfig, videos: elenitaVideos, galleryFolderDefs: elenitaGalleryDefs },
   drasandragomboski: { config: sandraConfig, videos: sandraVideos, galleryFolderDefs: sandraGalleryDefs },
   drapamela: { config: pamelaConfig, videos: pamelaVideos, galleryFolderDefs: pamelaGalleryDefs },
+  lancamentoleandra: { config: leandraConfig, videos: leandraVideos, galleryFolderDefs: leandraGalleryDefs },
   "pros-02": { config: pros02Config, videos: pros02Videos, galleryFolderDefs: pros02GalleryDefs },
 };
 

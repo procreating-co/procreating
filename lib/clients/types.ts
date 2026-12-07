@@ -130,6 +130,9 @@ export type ClientConfig = {
      *  Usado quando o cliente não tem vídeo de fundo. Ausente (padrão) = vídeo (ou preto) como sempre. */
     atmosphere?: boolean;
     paragraph: string;
+    /** Opcional — botão de ação no Hero (ex.: "Acessar todas as fotos" → Google Drive). Renderiza
+     *  só quando presente e com `href` não-vazio. Abre em nova aba. */
+    ctaButton?: { label: string; href: string };
     /** Opcional — as métricas numéricas do Hero (vídeos/fotos). Ausente (padrão: presente) =
      *  Hero mostra só o parágrafo, sem os números (ex.: cliente cujos números ainda não existem). */
     stats?: {

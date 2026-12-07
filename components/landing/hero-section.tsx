@@ -112,9 +112,11 @@ export type HeroSectionProps = {
    *  no layout (a grade de stats passa de 2 colunas pra 1). `stats` inteiro é opcional — ausente,
    *  o Hero mostra só o parágrafo, sem nenhum número. */
   stats?: { videos: Metric; photos?: Metric };
+  /** Opcional — botão de ação abaixo do título (ex.: "Acessar todas as fotos" → Drive). */
+  ctaButton?: { label: string; href: string };
 };
 
-export function HeroSection({ welcomeLines, backgroundVideo, atmosphere, atmosphereAccent, paragraph, stats }: HeroSectionProps) {
+export function HeroSection({ welcomeLines, backgroundVideo, atmosphere, atmosphereAccent, paragraph, stats, ctaButton }: HeroSectionProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [statsVisible, setStatsVisible] = useState(false);
   const statsRef = useRef<HTMLDivElement>(null);
@@ -171,6 +173,19 @@ export function HeroSection({ welcomeLines, backgroundVideo, atmosphere, atmosph
       <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-[1400px] flex-col justify-center px-6 lg:px-12">
         <div className={`max-w-6xl transition-all duration-1000 ${isVisible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"}`}>
           <h1 className="text-balance font-display text-[clamp(2.25rem,5vw,5rem)] leading-[1.02] tracking-tight"><AnimatedTitle lines={welcomeLines} /></h1>
+          {ctaButton?.href && (
+            <div className="mt-8 sm:mt-10">
+              <a
+                href={ctaButton.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[52px] items-center justify-center rounded-full px-8 text-sm font-semibold uppercase tracking-wide text-black shadow-lg transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-base"
+                style={{ backgroundColor: "var(--client-accent)" }}
+              >
+                {ctaButton.label}
+              </a>
+            </div>
+          )}
         </div>
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-44 bg-gradient-to-b from-transparent via-black/55 to-background" />
