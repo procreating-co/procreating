@@ -18,6 +18,7 @@ function hiRes(src: string) {
 
 export function PhotoLightbox({
   photo,
+  enhance,
   prevSrc,
   nextSrc,
   hasPrev,
@@ -27,6 +28,8 @@ export function PhotoLightbox({
   onClose,
 }: {
   photo: GalleryPhoto;
+  /** `true` aplica o mesmo realce visual sutil da grade na foto em tela cheia. */
+  enhance?: boolean;
   /** URLs (R2) das fotos anterior/próxima — pré-carregadas pra navegação instantânea. */
   prevSrc?: string;
   nextSrc?: string;
@@ -136,6 +139,7 @@ export function PhotoLightbox({
           {...hiRes(photo.src)}
           alt={photo.alt}
           onLoad={() => setLoaded(true)}
+          style={enhance ? { filter: "saturate(1.1) contrast(1.06) brightness(1.02)" } : undefined}
           className={`absolute inset-0 m-auto max-h-[90vh] max-w-[92vw] object-contain transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
         />
         {!loaded && (

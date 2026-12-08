@@ -129,6 +129,10 @@ export type ClientConfig = {
      *  grid sutil + glows + trajetória SVG na cor do cliente) no lugar do vídeo/preto sólido.
      *  Usado quando o cliente não tem vídeo de fundo. Ausente (padrão) = vídeo (ou preto) como sempre. */
     atmosphere?: boolean;
+    /** Opcional — fotos (URLs) de um slideshow em crossfade no fundo do Hero, em opacidade baixa.
+     *  Quando presente e não-vazio, tem prioridade sobre `atmosphere`/vídeo. Usado na entrega de
+     *  fotos (ex.: Lançamento Leandra), onde o próprio ensaio é o fundo. */
+    slideshow?: string[];
     paragraph: string;
     /** Opcional — botão de ação no Hero (ex.: "Acessar todas as fotos" → Google Drive). Renderiza
      *  só quando presente e com `href` não-vazio. Abre em nova aba. */
@@ -199,6 +203,9 @@ export type ClientConfig = {
     /** Opcional — `true` mostra um botão de download em cada foto da grade (além do botão no
      *  lightbox). Ausente (padrão) = sem botão por foto, como sempre foi nas outras galerias. */
     allowDownload?: boolean;
+    /** Opcional — `true` aplica um realce visual sutil (saturação/contraste/brilho) nas fotos da
+     *  grade e do lightbox, via filtro CSS. Ausente (padrão) = sem filtro, como nas outras galerias. */
+    enhance?: boolean;
   };
   /** Módulo opcional. `null` desativa a rota `/clients/<slug>/prospeccao`, a seção na Home e o CTA no menu. */
   prospeccao: ProspeccaoConfig | null;

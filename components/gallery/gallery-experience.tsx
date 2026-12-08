@@ -13,6 +13,9 @@ const VideoLightbox = dynamic(() => import("@/components/gallery/video-lightbox"
 
 const COVER_PHOTO_LIMIT = 6;
 
+/** Realce visual sutil (pedido do Lançamento Leandra): mais cor/contraste/brilho, sem exagero. */
+const ENHANCE_FILTER = "saturate(1.1) contrast(1.06) brightness(1.02)";
+
 function shuffle<T>(items: T[]) {
   const array = [...items];
   for (let i = array.length - 1; i > 0; i--) {
@@ -210,7 +213,7 @@ function FolderCarousel({ folders, onSelect }: { folders: GalleryFolder[]; onSel
 /** Grade de fotos (mesma usada no modo "pasta" e no modo "plano"). Cada foto abre o lightbox;
  *  com `allowDownload`, ganha um botão de download que passa pelo proxy `/api/download` — o
  *  atributo `download` sozinho não funciona em URL de outra origem (R2). */
-function PhotoGrid({ photos, onOpen, allowDownload }: { photos: GalleryPhoto[]; onOpen: (index: number) => void; allowDownload?: boolean }) {
+function PhotoGrid({ photos, onOpen, allowDownload, enhance }: { photos: GalleryPhoto[]; onOpen: (index: number) => void; allowDownload?: boolean; enhance?: boolean }) {
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
       {photos.map((photo, index) => (
@@ -226,6 +229,7 @@ function PhotoGrid({ photos, onOpen, allowDownload }: { photos: GalleryPhoto[]; 
               alt={photo.alt}
               loading="lazy"
               decoding="async"
+              style={enhance ? { filter: ENHANCE_FILTER } : undefined}
               className="h-auto w-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
           </button>
@@ -305,9 +309,11 @@ export type GalleryExperienceProps = {
   homeHref: string;
   /** `true` mostra botão de download em cada foto (ver `ClientConfig.gallery.allowDownload`). */
   allowDownload?: boolean;
+  /** `true` aplica realce visual sutil nas fotos (grade + lightbox). */
+  enhance?: boolean;
 };
 
-export function GalleryExperience({ folders, videos, accessCodes, lockScreenTitle, logo, brandName, driveUrl, homeHref, allowDownload }: GalleryExperienceProps) {
+export function GalleryExperience({ folders, videos, accessCodes, lockScreenTitle, logo, brandName, driveUrl, homeHref, allowDownload, enhance }: GalleryExperienceProps) {
   // Sem códigos de acesso (ex.: entrega-presente aberta, como o Lançamento) a galeria já começa
   // destravada. Clientes com `accessCodes` preenchidos continuam exigindo a senha, como sempre.
   const [unlocked, setUnlocked] = useState(accessCodes.length === 0);
@@ -351,7 +357,7 @@ export function GalleryExperience({ folders, videos, accessCodes, lockScreenTitl
               {activeFolder.photos.length === 0 ? (
                 <p className="border border-white/10 bg-background px-6 py-10 text-center text-muted-foreground">Nenhuma foto ainda.</p>
               ) : (
-                <PhotoGrid photos={activeFolder.photos} onOpen={setLightboxIndex} allowDownload={allowDownload} />
+                <PhotoGrid photos={activeFolder.photos} onOpen={setLightboxIndex} allowDownload={allowDownload} enhance={enhance} />
               )}
 
               {videos && videos.length > 0 && (
@@ -396,7 +402,7 @@ export function GalleryExperience({ folders, videos, accessCodes, lockScreenTitl
               {activeFolder.photos.length === 0 ? (
                 <p className="border border-white/10 bg-background px-6 py-10 text-center text-muted-foreground">Nenhuma foto nesta pasta ainda.</p>
               ) : (
-                <PhotoGrid photos={activeFolder.photos} onOpen={setLightboxIndex} allowDownload={allowDownload} />
+                <PhotoGrid photos={activeFolder.photos} onOpen={setLightboxIndex} allowDownload={allowDownload} enhance={enhance} />
               )}
             </>
           )}
@@ -406,6 +412,7 @@ export function GalleryExperience({ folders, videos, accessCodes, lockScreenTitl
       {activeFolder && lightboxIndex !== null && activeFolder.photos[lightboxIndex] && (
         <PhotoLightbox
           photo={activeFolder.photos[lightboxIndex]}
+          enhance={enhance}
           prevSrc={lightboxIndex > 0 ? activeFolder.photos[lightboxIndex - 1].src : undefined}
           nextSrc={lightboxIndex < activeFolder.photos.length - 1 ? activeFolder.photos[lightboxIndex + 1].src : undefined}
           hasPrev={lightboxIndex > 0}

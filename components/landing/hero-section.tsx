@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Metric } from "@/lib/clients/types";
 import { ProposalHeroAtmosphere } from "@/components/proposal/proposal-hero-atmosphere";
+import { HeroPhotoSlideshow } from "@/components/landing/hero-photo-slideshow";
 
 const WELCOME_TYPE_MS = 40;
 
@@ -114,9 +115,12 @@ export type HeroSectionProps = {
   stats?: { videos: Metric; photos?: Metric };
   /** Opcional — botão de ação abaixo do título (ex.: "Acessar todas as fotos" → Drive). */
   ctaButton?: { label: string; href: string };
+  /** Opcional — slideshow de fotos em opacidade baixa no fundo do Hero. Tem prioridade sobre
+   *  `atmosphere`/vídeo quando presente e não-vazio. */
+  slideshow?: string[];
 };
 
-export function HeroSection({ welcomeLines, backgroundVideo, atmosphere, atmosphereAccent, paragraph, stats, ctaButton }: HeroSectionProps) {
+export function HeroSection({ welcomeLines, backgroundVideo, atmosphere, atmosphereAccent, paragraph, stats, ctaButton, slideshow }: HeroSectionProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [statsVisible, setStatsVisible] = useState(false);
   const statsRef = useRef<HTMLDivElement>(null);
@@ -153,7 +157,10 @@ export function HeroSection({ welcomeLines, backgroundVideo, atmosphere, atmosph
   return (
     <section className="relative min-h-screen overflow-hidden bg-black text-white">
       <div className="absolute inset-0 z-0">
-        {atmosphere && atmosphereAccent ? (
+        {slideshow && slideshow.length > 0 ? (
+          // Fundo = slideshow de fotos (horizontais) em opacidade baixa (ex.: Lançamento Leandra).
+          <HeroPhotoSlideshow srcs={slideshow} />
+        ) : atmosphere && atmosphereAccent ? (
           // Fundo atmosférico animado das propostas (grid + glows + trajetória), na cor do cliente —
           // usado quando não há vídeo de fundo. Já é escuro por natureza, sem overlay extra.
           <ProposalHeroAtmosphere accent={atmosphereAccent} />

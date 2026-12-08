@@ -24,6 +24,7 @@ export default async function ClientGaleriaPage({ params }: { params: Promise<{ 
       brandName={config.brandName}
       driveUrl={config.gallery.driveUrl}
       allowDownload={config.gallery.allowDownload}
+      enhance={config.gallery.enhance}
       homeHref={`/clients/${client}/public`}
     />
   );

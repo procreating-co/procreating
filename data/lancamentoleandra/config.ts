@@ -1,5 +1,5 @@
 import type { ClientConfig, FeaturedPhoto } from "@/lib/clients/types";
-import { DRIVE_URL, TOTAL_PHOTOS } from "./gallery";
+import { DRIVE_URL, TOTAL_PHOTOS, featuredPhotoSrcs, heroSlideshowSrcs } from "./gallery";
 
 /**
  * Lançamento — Leandra e Bibiana. Duplicata da arquitetura da Dra. Pâmela
@@ -12,9 +12,9 @@ import { DRIVE_URL, TOTAL_PHOTOS } from "./gallery";
  *   - Sem senha (`accessCodes: []` e sem `siteLock`): a página é uma entrega-presente, abre direto.
  */
 
-// Carrossel-teaser da Home: 6 slots "Em breve" (src null) até as fotos editadas chegarem.
-const TEASER_SLOTS: FeaturedPhoto[] = Array.from({ length: 6 }, (): FeaturedPhoto => ({
-  src: null,
+// Carrossel-teaser da Home: 6 fotos horizontais em destaque (fonte única em gallery.ts).
+const TEASER_SLOTS: FeaturedPhoto[] = featuredPhotoSrcs.map((src): FeaturedPhoto => ({
+  src,
   alt: "Foto do lançamento — Leandra e Bibiana",
   category: "",
 }));
@@ -41,7 +41,8 @@ export const clientConfig: ClientConfig = {
   hero: {
     welcomeLines: ["Bem vindas,", "Leandra e Bibiana."],
     backgroundVideo: "",
-    atmosphere: true,
+    // Fundo do Hero: slideshow de fotos horizontais em opacidade baixa (pedido).
+    slideshow: heroSlideshowSrcs,
     paragraph: `As fotos do lançamento estão aqui... ${TOTAL_PHOTOS} fotos ao todo.`,
     // Botão principal → Google Drive (todas as 926, alta qualidade). Some enquanto DRIVE_URL vazio.
     ctaButton: { label: "Acessar todas as fotos", href: DRIVE_URL },
@@ -69,6 +70,8 @@ export const clientConfig: ClientConfig = {
     driveUrl: DRIVE_URL,
     // Botão de download em cada foto editada da grade.
     allowDownload: true,
+    // Realce visual (saturação/contraste suaves) na grade e no lightbox — pedido.
+    enhance: true,
   },
 
   prospeccao: null,

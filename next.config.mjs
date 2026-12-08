@@ -13,6 +13,8 @@ const nextConfig = {
       { protocol: "https", hostname: "pub-267cc906483e43b1ab879e0a55228575.r2.dev" },
       { protocol: "https", hostname: "pub-efdfecafe11a4cb4aacac47948335da3.r2.dev" },
       { protocol: "https", hostname: "pub-8eeaba32ed6d495293e15b112eb0184b.r2.dev" },
+      // Lançamento Leandra e Bibiana — galeria + slideshow do hero servidos deste bucket.
+      { protocol: "https", hostname: "pub-e1f1feb1d17045dba5366dd25640d1a1.r2.dev" },
     ],
   },
   async headers() {
