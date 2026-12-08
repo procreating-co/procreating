@@ -49,7 +49,7 @@ export function PosicionamentoProTemplate({
         showGalleryCta={showGallery}
         galleryHrefExternal={galleryHrefExternal}
       />
-      <HeroSection welcomeLines={config.hero.welcomeLines} backgroundVideo={config.hero.backgroundVideo} atmosphere={config.hero.atmosphere} atmosphereAccent={config.theme.accentColor} paragraph={config.hero.paragraph} stats={config.hero.stats} ctaButton={config.hero.ctaButton} slideshow={config.hero.slideshow} />
+      <HeroSection welcomeLines={config.hero.welcomeLines} backgroundVideo={config.hero.backgroundVideo} atmosphere={config.hero.atmosphere} atmosphereAccent={config.theme.accentColor} paragraph={config.hero.paragraph} stats={config.hero.stats} ctaButton={config.hero.ctaButton} slideshow={config.hero.slideshow} scrollCue={config.hero.scrollCue} />
       {config.homeGallery ? (
         // Entrega de fotos (Lançamento): a galeria completa fica embutida logo abaixo do Hero,
         // no lugar do bloco de features (carrossel-teaser + botão).
@@ -57,6 +57,7 @@ export function PosicionamentoProTemplate({
           photos={config.homeGallery.photos}
           allowDownload={config.homeGallery.allowDownload}
           enhance={config.homeGallery.enhance}
+          downloadAllUrl={config.homeGallery.downloadAllUrl}
         />
       ) : (
         <FeaturesSection

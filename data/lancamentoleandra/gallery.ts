@@ -79,16 +79,39 @@ function spread<T>(arr: T[], n: number): T[] {
   return Array.from({ length: n }, (_v, i) => arr[Math.floor(i * step)]);
 }
 
+/** Intercala dois arrays proporcionalmente ao tamanho de cada um, sem embolar (ex.: 78 H + 33 V
+ *  → ~2 horizontais a cada vertical, distribuídas por igual). Usado pra a grade da galeria ficar
+ *  MISTA (horizontal + vertical) e o masonry não deixar buracos. */
+function interleave<T>(a: T[], b: T[]): T[] {
+  const out: T[] = [];
+  let ai = 0;
+  let bi = 0;
+  while (ai < a.length || bi < b.length) {
+    if (bi >= b.length) { out.push(a[ai++]); continue; }
+    if (ai >= a.length) { out.push(b[bi++]); continue; }
+    if ((ai + 1) / a.length <= (bi + 1) / b.length) out.push(a[ai++]);
+    else out.push(b[bi++]);
+  }
+  return out;
+}
+
 const HORIZONTAL_FILES = PHOTO_FILES.slice(0, HORIZONTAL_COUNT);
+const VERTICAL_FILES = PHOTO_FILES.slice(HORIZONTAL_COUNT);
 
-/** Todas as fotos editadas da galeria (horizontais primeiro). */
-export const galleryPhotos: GalleryPhoto[] = toPhotos(PHOTO_FILES);
+/** Ordem MISTA (horizontal + vertical intercalados) pra grade masonry sem espaços vazios. */
+const MIXED_FILES = interleave(HORIZONTAL_FILES, VERTICAL_FILES);
 
-/** Fundo do Hero: slideshow de fotos HORIZONTAIS em opacidade baixa (~12 espalhadas). */
+/** Todas as fotos editadas da galeria, em ordem mista (horizontal/vertical intercalados). */
+export const galleryPhotos: GalleryPhoto[] = toPhotos(MIXED_FILES);
+
+/** Fundo do Hero: slideshow de fotos HORIZONTAIS em crossfade (~12 espalhadas). */
 export const heroSlideshowSrcs: string[] = spread(HORIZONTAL_FILES, 12).map(toUrl);
 
-/** 6 fotos horizontais em destaque pro carrossel-teaser da Home. */
-export const featuredPhotoSrcs: string[] = spread(HORIZONTAL_FILES, 6).map(toUrl);
+/** ZIP (store, sem recompressão) com TODAS as fotos editadas, hospedado no bucket R2. Botão
+ *  "Baixar todas as fotos" aponta direto pra cá (o navegador baixa o .zip; abrir cria a pasta).
+ *  O arquivo precisa ser subido pro bucket com ESTE nome. */
+export const ALL_PHOTOS_ZIP_NAME = "fotos-lancamento-leandra.zip";
+export const ALL_PHOTOS_ZIP_URL = toUrl(ALL_PHOTOS_ZIP_NAME);
 
 export const galleryFolderDefs: GalleryFolderDef[] = [
   {

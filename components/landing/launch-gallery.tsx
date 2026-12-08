@@ -12,20 +12,46 @@ const ENHANCE_FILTER = "saturate(1.1) contrast(1.06) brightness(1.02)";
 
 /**
  * Galeria COMPLETA embutida na Home (logo abaixo do Hero) — entrega de fotos (Lançamento).
- * Mostra todas as fotos do R2 numa grade; clicar abre o mesmo lightbox da galeria (centralizado,
- * alta qualidade q90 + original, com botão "Baixar"). Fonte das fotos: `config.homeGallery`.
+ * Layout MASONRY (colunas CSS): fotos horizontais e verticais se encaixam sem deixar espaços
+ * vazios, mantendo o aspecto natural (sem corte). Clicar abre o mesmo lightbox da galeria
+ * (centralizado, alta qualidade até 4K + original, com botão "Baixar"). Opcionalmente, um botão
+ * "Baixar todas as fotos" no topo baixa um .zip com todas (`downloadAllUrl`).
  */
-export function LaunchGallery({ photos, allowDownload, enhance }: { photos: GalleryPhoto[]; allowDownload?: boolean; enhance?: boolean }) {
+export function LaunchGallery({
+  photos,
+  allowDownload,
+  enhance,
+  downloadAllUrl,
+}: {
+  photos: GalleryPhoto[];
+  allowDownload?: boolean;
+  enhance?: boolean;
+  downloadAllUrl?: string;
+}) {
   const [index, setIndex] = useState<number | null>(null);
 
   return (
-    <section id="galeria" className="relative bg-background py-16 text-foreground lg:py-24">
+    <section id="galeria" className="relative bg-background py-12 text-foreground lg:py-16">
       <div className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-10">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        {downloadAllUrl && (
+          <div className="mb-8 flex justify-center lg:mb-10">
+            <a
+              href={downloadAllUrl}
+              download
+              className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-8 text-sm font-semibold uppercase tracking-wide text-black shadow-lg transition-transform hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-base"
+              style={{ backgroundColor: "var(--client-accent)" }}
+            >
+              <Download className="size-4 sm:size-5" />
+              Baixar todas as fotos
+            </a>
+          </div>
+        )}
+
+        <div className="columns-2 gap-3 sm:columns-3 sm:gap-4 lg:columns-4">
           {photos.map((photo, i) => (
             <div
               key={photo.src}
-              className="group relative overflow-hidden border border-white/10 bg-background transition-colors hover:border-[var(--client-accent)]/70"
+              className="group relative mb-3 break-inside-avoid overflow-hidden border border-white/10 bg-background transition-colors hover:border-[var(--client-accent)]/70 sm:mb-4"
             >
               <button type="button" onClick={() => setIndex(i)} className="block w-full" aria-label={`Abrir foto ${i + 1}`}>
                 <img
@@ -36,7 +62,7 @@ export function LaunchGallery({ photos, allowDownload, enhance }: { photos: Gall
                   loading="lazy"
                   decoding="async"
                   style={enhance ? { filter: ENHANCE_FILTER } : undefined}
-                  className="h-auto w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  className="h-auto w-full transition-transform duration-700 group-hover:scale-[1.03]"
                 />
               </button>
               {allowDownload && (

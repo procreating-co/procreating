@@ -1,5 +1,5 @@
 import type { ClientConfig } from "@/lib/clients/types";
-import { DRIVE_URL, galleryPhotos, heroSlideshowSrcs } from "./gallery";
+import { ALL_PHOTOS_ZIP_URL, DRIVE_URL, galleryPhotos, heroSlideshowSrcs } from "./gallery";
 
 /**
  * Lançamento — Leandra e Bibiana. Duplicata da arquitetura da Dra. Pâmela
@@ -28,8 +28,8 @@ export const clientConfig: ClientConfig = {
   },
 
   nav: {
-    galleryLabel: "Acessar Todas as Fotos",
-    // Botão do menu leva ao acervo completo no Google Drive (URL absoluta → abre em nova aba).
+    galleryLabel: "Acessar Fotos Brutas",
+    // Botão do menu leva ao acervo completo (brutas) no Google Drive (URL absoluta → nova aba).
     galleryHref: DRIVE_URL,
     prospeccaoCtaLabel: "",
   },
@@ -37,10 +37,12 @@ export const clientConfig: ClientConfig = {
   hero: {
     welcomeLines: ["Bem vindas,", "Leandra e Bibiana."],
     backgroundVideo: "",
-    // Fundo do Hero: slideshow de fotos horizontais em opacidade baixa, crossfade (fade in/out).
+    // Fundo do Hero: slideshow de fotos horizontais em crossfade (fade in/out).
     slideshow: heroSlideshowSrcs,
     paragraph: "As fotos do lançamento estão aqui...",
-    // Sem botão no Hero (pedido) — o acervo completo fica no botão do menu.
+    // Parágrafo centralizado, menor, piscando + seta convidando a rolar pra baixo (galeria).
+    scrollCue: true,
+    // Sem botão no Hero (pedido) — as brutas ficam no botão do menu; as editadas, logo abaixo.
   },
 
   // Bloco de features não é usado (a Home mostra `homeGallery` no lugar), mas o tipo exige o campo.
@@ -59,6 +61,8 @@ export const clientConfig: ClientConfig = {
     photos: galleryPhotos,
     allowDownload: true,
     enhance: true,
+    // Botão "Baixar todas as fotos" → .zip (precisa estar subido no bucket com este nome).
+    downloadAllUrl: ALL_PHOTOS_ZIP_URL,
   },
 
   footer: {

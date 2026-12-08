@@ -137,6 +137,10 @@ export type ClientConfig = {
      *  fotos (ex.: Lançamento Leandra), onde o próprio ensaio é o fundo. */
     slideshow?: string[];
     paragraph: string;
+    /** Opcional — `true` mostra o parágrafo centralizado, menor, piscando, com uma seta que
+     *  "pula" convidando a rolar a página pra baixo (em vez do bloco de parágrafo + números).
+     *  Usado na entrega de fotos (Lançamento). Ausente (padrão) = parágrafo normal. */
+    scrollCue?: boolean;
     /** Opcional — botão de ação no Hero (ex.: "Acessar todas as fotos" → Google Drive). Renderiza
      *  só quando presente e com `href` não-vazio. Abre em nova aba. */
     ctaButton?: { label: string; href: string };
@@ -218,6 +222,9 @@ export type ClientConfig = {
     photos: GalleryPhoto[];
     allowDownload?: boolean;
     enhance?: boolean;
+    /** Opcional — URL de um .zip com TODAS as fotos. Presente = mostra um botão "Baixar todas as
+     *  fotos" no topo da galeria embutida que baixa o arquivo direto. Ausente = sem o botão. */
+    downloadAllUrl?: string;
   };
   /** Módulo opcional. `null` desativa a rota `/clients/<slug>/prospeccao`, a seção na Home e o CTA no menu. */
   prospeccao: ProspeccaoConfig | null;

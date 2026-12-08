@@ -122,13 +122,14 @@ export function PhotoLightbox({
       )}
 
       <div className="relative flex items-center justify-center" onClick={(event) => event.stopPropagation()}>
-        {/* Prévia instantânea: a mesma miniatura q75/640 já carregada na grade (cache hit) —
-            aparece na hora enquanto a versão grande chega. */}
+        {/* Prévia instantânea enquanto a versão grande chega. Usa uma largura maior (1200) com um
+            leve desfoque — some assim que a de alta qualidade carrega, então a prévia NUNCA
+            aparece pixelada/serrilhada (o desfoque disfarça o upscale em telas grandes/4K). */}
         <img
-          src={optimizedGallerySrc(photo.src, 640)}
+          src={optimizedGallerySrc(photo.src, 1200, 75)}
           alt=""
           aria-hidden="true"
-          className={`max-h-[90vh] max-w-[92vw] object-contain transition-opacity duration-300 ${loaded ? "opacity-0" : "opacity-100"}`}
+          className={`max-h-[90vh] max-w-[92vw] object-contain blur-sm transition-opacity duration-300 ${loaded ? "opacity-0" : "opacity-100"}`}
         />
         {/* Versão de alta qualidade servida pelo otimizador (AVIF/WebP, q90): abre bem mais rápido
             que o JPEG original de 3-5MB e, na tela, é visualmente idêntica ao original. O navegador

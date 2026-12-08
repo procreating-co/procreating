@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import type { Metric } from "@/lib/clients/types";
 import { ProposalHeroAtmosphere } from "@/components/proposal/proposal-hero-atmosphere";
 import { HeroPhotoSlideshow } from "@/components/landing/hero-photo-slideshow";
@@ -118,9 +119,11 @@ export type HeroSectionProps = {
   /** Opcional — slideshow de fotos em opacidade baixa no fundo do Hero. Tem prioridade sobre
    *  `atmosphere`/vídeo quando presente e não-vazio. */
   slideshow?: string[];
+  /** Opcional — mostra o parágrafo centralizado/menor/piscando + seta de "role pra baixo". */
+  scrollCue?: boolean;
 };
 
-export function HeroSection({ welcomeLines, backgroundVideo, atmosphere, atmosphereAccent, paragraph, stats, ctaButton, slideshow }: HeroSectionProps) {
+export function HeroSection({ welcomeLines, backgroundVideo, atmosphere, atmosphereAccent, paragraph, stats, ctaButton, slideshow, scrollCue }: HeroSectionProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [statsVisible, setStatsVisible] = useState(false);
   const statsRef = useRef<HTMLDivElement>(null);
@@ -196,9 +199,14 @@ export function HeroSection({ welcomeLines, backgroundVideo, atmosphere, atmosph
         </div>
       </div>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-44 bg-gradient-to-b from-transparent via-black/55 to-background" />
-      {/* Bloco inferior (parágrafo + números) — some por completo quando não há nem parágrafo nem
-          métricas (ex.: página-vitrine só com o título do Hero). */}
-      {(paragraph || stats) && (
+      {/* Modo "scroll cue" (entrega de fotos): parágrafo centralizado, menor, piscando, com uma
+          seta que pula convidando a rolar pra baixo (onde está a galeria). */}
+      {scrollCue ? (
+        <div className={`absolute inset-x-0 bottom-9 z-10 flex flex-col items-center gap-2 px-6 text-center transition-all delay-500 duration-1000 sm:bottom-12 ${isVisible ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}>
+          <p className="animate-pulse text-balance font-display text-base font-light tracking-tight text-white/85 sm:text-lg md:text-xl">{paragraph}</p>
+          <ChevronDown className="size-6 animate-bounce text-white/70 sm:size-7" />
+        </div>
+      ) : (paragraph || stats) ? (
       <div ref={statsRef} className={`absolute bottom-10 left-0 right-0 z-10 transition-all delay-500 duration-1000 sm:bottom-[57px] ${isVisible ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"}`}>
         <div
           className={`mx-auto flex max-w-[1400px] flex-col gap-4 px-6 transition-all ease-out ${stats ? `sm:grid ${stats.photos ? "sm:grid-cols-[minmax(0,1fr)_auto_auto]" : "sm:grid-cols-[minmax(0,1fr)_auto]"}` : ""} sm:items-baseline sm:gap-x-8 sm:gap-y-0 lg:gap-x-12 lg:pl-12 lg:pr-[88px] ${statsVisible ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"}`}
@@ -221,7 +229,7 @@ export function HeroSection({ welcomeLines, backgroundVideo, atmosphere, atmosph
           )}
         </div>
       </div>
-      )}
+      ) : null}
     </section>
   );
 }
