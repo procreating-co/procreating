@@ -13,9 +13,7 @@ import { r2Url } from "@/lib/r2";
  * (sem prefixo). Ordem: HORIZONTAIS primeiro (pedido), depois verticais — como as horizontais
  * vêm no começo de `PHOTO_FILES`, `HORIZONTAL_FILES` é só o `slice` inicial.
  *
- * Obs.: a pasta local tinha 111 fotos (índices 1–111); os índices 1–11 ainda NÃO estavam no
- * bucket nesta sincronização, então entram as 100 confirmadas. Subindo as 11 que faltam, reavise
- * pra re-sincronizar.
+ * 111 fotos (índices 1–111), TODAS confirmadas no bucket: 78 horizontais + 33 verticais.
  */
 
 /** Link do Google Drive com as 926 fotos (download em alta). Vazio = botão/convite escondidos. */
@@ -29,10 +27,11 @@ export const R2_LEANDRA_BASE = "https://pub-e1f1feb1d17045dba5366dd25640d1a1.r2.
 
 /**
  * Nomes dos arquivos no bucket (raiz), HORIZONTAIS primeiro e depois verticais; dentro de cada
- * grupo, em ordem numérica. 100 fotos confirmadas (73 horizontais + 27 verticais).
+ * grupo, em ordem numérica. 111 fotos confirmadas (78 horizontais + 33 verticais).
  */
 const PHOTO_FILES = [
-  // --- 73 horizontais ---
+  // --- 78 horizontais ---
+  "7-_MG_1621.jpg", "8-_MG_1615.jpg", "9-_MG_1607.jpg", "10-_MG_1578.jpg", "11-_MG_1576.jpg",
   "12-_MG_1575.jpg", "18-_MG_1545.jpg", "20-_MG_1532.jpg", "21-_MG_1530.jpg", "22-_MG_1529.jpg",
   "23-_MG_1521.jpg", "24-_MG_1520.jpg", "26-_MG_1514.jpg", "27-_MG_1511.jpg", "28-_MG_1510.jpg",
   "29-_MG_1507.jpg", "30-_MG_1486.jpg", "31-_MG_1482.jpg", "32-_MG_1481.jpg", "33-_MG_1476.jpg",
@@ -48,7 +47,9 @@ const PHOTO_FILES = [
   "97-_MG_0847.jpg", "98-_MG_0843.jpg", "99-_MG_0839.jpg", "100-_MG_0833.jpg", "101-_MG_0832.jpg",
   "103-_MG_0805.jpg", "104-_MG_0795.jpg", "105-_MG_0792.jpg", "106-_MG_0791.jpg", "107-_MG_0787.jpg",
   "108-_MG_0785.jpg", "110-_MG_0751.jpg", "111-_MG_0741.jpg",
-  // --- 27 verticais ---
+  // --- 33 verticais ---
+  "1-_MG_1658.jpg", "2-_MG_1642.jpg", "3-_MG_1636.jpg", "4-_MG_1633.jpg", "5-_MG_1630.jpg",
+  "6-_MG_1626.jpg",
   "13-_MG_1561.jpg", "14-_MG_1551.jpg", "15-_MG_1550.jpg", "16-_MG_1547.jpg", "17-_MG_1547.jpg",
   "19-_MG_1536.jpg", "25-_MG_1515.jpg", "39-_MG_1442.jpg", "52-_MG_1344.jpg", "53-_MG_1343.jpg",
   "54-_MG_1342.jpg", "55-_MG_1340.jpg", "56-_MG_1334.jpg", "57-_MG_1332.jpg", "64-_MG_1271.jpg",
@@ -58,7 +59,7 @@ const PHOTO_FILES = [
 ];
 
 /** Quantas, no começo de `PHOTO_FILES`, são horizontais (paisagem). */
-const HORIZONTAL_COUNT = 73;
+const HORIZONTAL_COUNT = 78;
 
 function toUrl(file: string): string {
   return r2Url(R2_LEANDRA_BASE, file);

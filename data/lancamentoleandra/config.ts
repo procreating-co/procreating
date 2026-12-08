@@ -1,32 +1,26 @@
-import type { ClientConfig, FeaturedPhoto } from "@/lib/clients/types";
-import { DRIVE_URL, TOTAL_PHOTOS, featuredPhotoSrcs, heroSlideshowSrcs } from "./gallery";
+import type { ClientConfig } from "@/lib/clients/types";
+import { DRIVE_URL, galleryPhotos, heroSlideshowSrcs } from "./gallery";
 
 /**
  * Lançamento — Leandra e Bibiana. Duplicata da arquitetura da Dra. Pâmela
  * (`data/drapamela/config.ts`), pipeline legado via `lib/clients/registry.ts`, SEM vídeos.
  *
- *   - Hero: boas-vindas às duas + "926 fotos ao todo" + botão "Acessar todas as fotos" que
- *     leva ao Google Drive (acervo completo em alta). Fundo atmosférico (sem vídeo).
- *   - Abaixo: bloco "Fotos do Lançamento" com carrossel-teaser + botão para a galeria das
- *     EDITADAS (bem menos que 926), onde dá pra ver todas e baixar.
- *   - Sem senha (`accessCodes: []` e sem `siteLock`): a página é uma entrega-presente, abre direto.
+ *   - Hero: boas-vindas + parágrafo "As fotos do lançamento estão aqui...". Fundo = slideshow de
+ *     fotos horizontais em opacidade baixa (crossfade). Sem botão no Hero.
+ *   - Logo abaixo, na própria Home: a GALERIA COMPLETA embutida (`homeGallery`) — todas as fotos
+ *     do R2, cada uma abre no lightbox em alta, com download.
+ *   - Menu: botão "Acessar Todas as Fotos" → Google Drive (acervo completo em alta).
+ *   - Sem senha (`accessCodes: []`, sem `siteLock`): entrega-presente, abre direto.
  */
-
-// Carrossel-teaser da Home: 6 fotos horizontais em destaque (fonte única em gallery.ts).
-const TEASER_SLOTS: FeaturedPhoto[] = featuredPhotoSrcs.map((src): FeaturedPhoto => ({
-  src,
-  alt: "Foto do lançamento — Leandra e Bibiana",
-  category: "",
-}));
 
 export const clientConfig: ClientConfig = {
   slug: "lancamentoleandra",
-  brandName: "Leandra & Bibiana",
+  brandName: "Fotos do Lançamento",
   logo: "/placeholder-logo.svg",
 
   metadata: {
-    title: "Lançamento | Leandra e Bibiana",
-    description: "Galeria do lançamento — as fotos de Leandra e Bibiana para ver e baixar em alta.",
+    title: "Fotos do Lançamento | Leandra e Bibiana",
+    description: "As fotos do lançamento de Leandra e Bibiana para ver e baixar em alta.",
   },
 
   theme: {
@@ -34,28 +28,37 @@ export const clientConfig: ClientConfig = {
   },
 
   nav: {
-    galleryLabel: "Ver Fotos Editadas",
+    galleryLabel: "Acessar Todas as Fotos",
+    // Botão do menu leva ao acervo completo no Google Drive (URL absoluta → abre em nova aba).
+    galleryHref: DRIVE_URL,
     prospeccaoCtaLabel: "",
   },
 
   hero: {
     welcomeLines: ["Bem vindas,", "Leandra e Bibiana."],
     backgroundVideo: "",
-    // Fundo do Hero: slideshow de fotos horizontais em opacidade baixa (pedido).
+    // Fundo do Hero: slideshow de fotos horizontais em opacidade baixa, crossfade (fade in/out).
     slideshow: heroSlideshowSrcs,
-    paragraph: `As fotos do lançamento estão aqui... ${TOTAL_PHOTOS} fotos ao todo.`,
-    // Botão principal → Google Drive (todas as 926, alta qualidade). Some enquanto DRIVE_URL vazio.
-    ctaButton: { label: "Acessar todas as fotos", href: DRIVE_URL },
+    paragraph: "As fotos do lançamento estão aqui...",
+    // Sem botão no Hero (pedido) — o acervo completo fica no botão do menu.
   },
 
+  // Bloco de features não é usado (a Home mostra `homeGallery` no lugar), mas o tipo exige o campo.
   features: {
     eyebrow: "",
     heading: "",
-    blockNumber: "01.",
-    blockTitle: "Fotos do Lançamento",
-    subtitle: "Uma seleção editada do lançamento — veja todas aqui e baixe as que quiser em alta.",
-    galleryButtonLabel: "Ver todas as fotos editadas",
-    photos: TEASER_SLOTS,
+    blockNumber: "",
+    blockTitle: "",
+    subtitle: "",
+    galleryButtonLabel: "",
+    photos: [],
+  },
+
+  // Galeria completa embutida na Home, logo abaixo do Hero (todas as fotos do R2, alta qualidade).
+  homeGallery: {
+    photos: galleryPhotos,
+    allowDownload: true,
+    enhance: true,
   },
 
   footer: {
@@ -63,14 +66,11 @@ export const clientConfig: ClientConfig = {
   },
 
   gallery: {
-    // Sem senha: galeria abre direto (ver GalleryExperience — accessCodes vazio começa destravado).
+    // Rota /galeria segue existindo (destravada), mas o menu agora aponta pro Drive.
     accessCodes: [],
     lockScreenTitle: "Galeria do Lançamento",
-    // Acervo completo (926) no Drive, para baixar em alta. Some enquanto vazio.
     driveUrl: DRIVE_URL,
-    // Botão de download em cada foto editada da grade.
     allowDownload: true,
-    // Realce visual (saturação/contraste suaves) na grade e no lightbox — pedido.
     enhance: true,
   },
 

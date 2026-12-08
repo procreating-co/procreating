@@ -107,6 +107,9 @@ export type ClientConfig = {
   };
   nav: {
     galleryLabel: string;
+    /** Opcional — destino do botão de galeria do menu. Ausente (padrão) = rota `/galeria` do
+     *  cliente. Uma URL absoluta (http…) abre em nova aba (ex.: Lançamento aponta pro Drive). */
+    galleryHref?: string;
     prospeccaoCtaLabel: string;
     /** Opcional — `false` esconde os botões "Acessar Galeria" (no menu e no bloco de fotos).
      *  Ausente (padrão) = galeria visível, como sempre foi. Usado em páginas-vitrine (ex.: `/pros`)
@@ -205,6 +208,15 @@ export type ClientConfig = {
     allowDownload?: boolean;
     /** Opcional — `true` aplica um realce visual sutil (saturação/contraste/brilho) nas fotos da
      *  grade e do lightbox, via filtro CSS. Ausente (padrão) = sem filtro, como nas outras galerias. */
+    enhance?: boolean;
+  };
+  /** Opcional — galeria COMPLETA embutida logo abaixo do Hero na própria Home, no lugar do
+   *  carrossel-teaser + botão "ver galeria" do bloco de features. Usado na entrega de fotos
+   *  (ex.: Lançamento): todas as fotos aparecem direto na Home, cada uma abre no lightbox em alta.
+   *  Ausente (padrão) = Home mostra o bloco de features normal, como sempre foi. */
+  homeGallery?: {
+    photos: GalleryPhoto[];
+    allowDownload?: boolean;
     enhance?: boolean;
   };
   /** Módulo opcional. `null` desativa a rota `/clients/<slug>/prospeccao`, a seção na Home e o CTA no menu. */

@@ -19,9 +19,12 @@ export type NavigationProps = {
   extraLink?: { label: string; href: string; delayMs?: number };
   /** Opcional — `false` esconde o botão "Acessar Galeria" (desktop e mobile). Padrão: visível. */
   showGalleryCta?: boolean;
+  /** Opcional — `true` faz o botão de galeria abrir em nova aba (ex.: destino externo = Drive). */
+  galleryHrefExternal?: boolean;
 };
 
-export function Navigation({ brandName, homeHref, galleryHref, galleryLabel, prospeccaoCtaLabel, showProspeccaoCta, galleryIcon = "gallery", extraLink, showGalleryCta = true }: NavigationProps) {
+export function Navigation({ brandName, homeHref, galleryHref, galleryLabel, prospeccaoCtaLabel, showProspeccaoCta, galleryIcon = "gallery", extraLink, showGalleryCta = true, galleryHrefExternal = false }: NavigationProps) {
+  const galleryTargetProps = galleryHrefExternal ? { target: "_blank", rel: "noopener noreferrer" } : {};
   const GalleryIcon = galleryIcon === "project" ? FolderOpen : Images;
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false);
@@ -106,7 +109,7 @@ export function Navigation({ brandName, homeHref, galleryHref, galleryLabel, pro
                   size="sm"
                   className={`rounded-full transition-all duration-500 ${isScrolled ? "bg-foreground hover:bg-foreground/90 text-background px-4 h-8 text-xs" : "bg-white hover:bg-white/90 text-black px-6"}`}
                 >
-                  <a href={galleryHref} className="inline-flex items-center gap-2">
+                  <a href={galleryHref} {...galleryTargetProps} className="inline-flex items-center gap-2">
                     <GalleryIcon className="size-3.5" />
                     {galleryLabel}
                   </a>
@@ -170,7 +173,7 @@ export function Navigation({ brandName, homeHref, galleryHref, galleryLabel, pro
                 asChild
                 className="bg-foreground text-background rounded-full h-14 text-base"
               >
-                <a href={galleryHref} onClick={() => setIsMobileMenuOpen(false)} className="inline-flex items-center justify-center gap-2">
+                <a href={galleryHref} {...galleryTargetProps} onClick={() => setIsMobileMenuOpen(false)} className="inline-flex items-center justify-center gap-2">
                   <GalleryIcon className="size-4" />
                   {galleryLabel}
                 </a>

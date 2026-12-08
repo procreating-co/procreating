@@ -1,6 +1,7 @@
 import { Navigation } from "@/components/landing/navigation";
 import { HeroSection } from "@/components/landing/hero-section";
 import { FeaturesSection } from "@/components/landing/features-section";
+import { LaunchGallery } from "@/components/landing/launch-gallery";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { InfrastructureSection } from "@/components/landing/infrastructure-section";
 import { FooterSection } from "@/components/landing/footer-section";
@@ -28,9 +29,11 @@ export function PosicionamentoProTemplate({
 }) {
   const homeHref = homeHrefOverride ?? `/clients/${slug}/public`;
   const showGallery = config.nav.showGallery ?? true;
-  // Com a galeria escondida, os links de galeria (carrossel/logo) ficam na própria página em vez
-  // de apontar pra uma rota de galeria que pode não existir.
-  const galleryHref = showGallery ? `${homeHref}/galeria` : homeHref;
+  // Destino do botão de galeria do menu: override explícito (ex.: Lançamento → Drive) tem
+  // prioridade; senão a rota `/galeria`; com a galeria escondida, fica na própria página.
+  const galleryHref = config.nav.galleryHref ?? (showGallery ? `${homeHref}/galeria` : homeHref);
+  // URL absoluta (http…) é externa → abre em nova aba.
+  const galleryHrefExternal = /^https?:\/\//.test(galleryHref);
   const prospeccaoHref = `${homeHref}/prospeccao`;
 
   return (
@@ -44,20 +47,31 @@ export function PosicionamentoProTemplate({
         showProspeccaoCta={config.prospeccao !== null}
         extraLink={config.nav.extraLink}
         showGalleryCta={showGallery}
+        galleryHrefExternal={galleryHrefExternal}
       />
       <HeroSection welcomeLines={config.hero.welcomeLines} backgroundVideo={config.hero.backgroundVideo} atmosphere={config.hero.atmosphere} atmosphereAccent={config.theme.accentColor} paragraph={config.hero.paragraph} stats={config.hero.stats} ctaButton={config.hero.ctaButton} slideshow={config.hero.slideshow} />
-      <FeaturesSection
-        eyebrow={config.features.eyebrow}
-        heading={config.features.heading}
-        blockNumber={config.features.blockNumber}
-        blockTitle={config.features.blockTitle}
-        subtitle={config.features.subtitle}
-        galleryButtonLabel={config.features.galleryButtonLabel}
-        galleryHref={galleryHref}
-        photos={config.features.photos}
-        backgroundVideo={config.features.backgroundVideo}
-        showGalleryButton={showGallery}
-      />
+      {config.homeGallery ? (
+        // Entrega de fotos (Lançamento): a galeria completa fica embutida logo abaixo do Hero,
+        // no lugar do bloco de features (carrossel-teaser + botão).
+        <LaunchGallery
+          photos={config.homeGallery.photos}
+          allowDownload={config.homeGallery.allowDownload}
+          enhance={config.homeGallery.enhance}
+        />
+      ) : (
+        <FeaturesSection
+          eyebrow={config.features.eyebrow}
+          heading={config.features.heading}
+          blockNumber={config.features.blockNumber}
+          blockTitle={config.features.blockTitle}
+          subtitle={config.features.subtitle}
+          galleryButtonLabel={config.features.galleryButtonLabel}
+          galleryHref={galleryHref}
+          photos={config.features.photos}
+          backgroundVideo={config.features.backgroundVideo}
+          showGalleryButton={showGallery}
+        />
+      )}
       {config.videosSection && (
         <HowItWorksSection
           videos={videos}
