@@ -5,29 +5,20 @@ import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Clapperboard, Copy, Play, X } from "lucide-react";
-import {
-  OFERTA,
-  PERFIL_SIMULADO,
-  PUBLICACOES,
-  ROTULO_FORMATO,
-  feedPublicacoes,
-  pad2,
-  tituloFrente,
-  type Formato,
-  type Publicacao,
-} from "./data";
-import { OrigemNota, Reveal, SectionLabel } from "./primitives";
+import { feedPublicacoes } from "./config";
+import { ROTULO_FORMATO, pad2, type Formato, type Publicacao } from "./data";
+import { OrigemNota, Reveal, SectionLabel, useProposta } from "./primitives";
 
 /**
  * 05 · Seu próximo mês — simulação ilustrativa de presença digital.
- * Feed e calendário leem a MESMA lista (`PUBLICACOES`): a capa de cada post no feed é a mesma
+ * Feed e calendário leem a MESMA lista (`proposta.feed.publicacoes`): a capa de cada post no feed é a mesma
  * publicação que aparece no dia correspondente do calendário.
  */
 
 const DIAS_SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 
 /** Marcador de formato — forma (não só cor) para ser distinguível sem depender de cor. */
-function MarcadorFormato({ formato, className = "" }: { formato: Formato; className?: string }) {
+export function MarcadorFormato({ formato, className = "" }: { formato: Formato; className?: string }) {
   if (formato === "reel") return <span aria-hidden="true" className={`inline-block size-2.5 bg-current ${className}`} />;
   if (formato === "carrossel")
     return (
@@ -60,7 +51,9 @@ function Legenda({ className = "" }: { className?: string }) {
  * Prévia de uma publicação: carrossel navegável, Reel reproduzível (inline, com controles) e
  * foto. Usada no calendário (inline) e no feed (dentro do modal).
  */
-function PreviaPublicacao({ pub, tone = "light" }: { pub: Publicacao; tone?: "light" | "dark" }) {
+export function PreviaPublicacao({ pub, tone = "light" }: { pub: Publicacao; tone?: "light" | "dark" }) {
+  const { proposta } = useProposta();
+  const tituloFrente = (id: string) => proposta.frentes.find((f) => f.id === id)?.titulo ?? "";
   const [slide, setSlide] = useState(0);
   const [tocando, setTocando] = useState(false);
   const total = pub.imagens.length;
@@ -161,7 +154,9 @@ function PreviaPublicacao({ pub, tone = "light" }: { pub: Publicacao; tone?: "li
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
 function Feed() {
-  const posts = feedPublicacoes();
+  const { proposta } = useProposta();
+  const posts = feedPublicacoes(proposta);
+  const iniciais = proposta.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
   const [aberta, setAberta] = useState<Publicacao | null>(null);
 
   return (
@@ -169,12 +164,12 @@ function Feed() {
       {/* Cabeçalho de perfil — sem seguidores, curtidas ou métricas (não inventamos números). */}
       <div className="flex items-center gap-4 px-4 py-5 sm:px-6">
         <span className="flex size-14 shrink-0 items-center justify-center rounded-full border border-black/15 font-display text-lg tracking-tight sm:size-16">
-          SR
+          {iniciais}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{PERFIL_SIMULADO.usuario}</p>
-          <p className="truncate text-sm text-black/75">{PERFIL_SIMULADO.nome}</p>
-          <p className="mt-0.5 text-sm leading-snug text-black/55">{PERFIL_SIMULADO.bio}</p>
+          <p className="truncate text-sm font-semibold">{proposta.feed.usuario}</p>
+          <p className="truncate text-sm text-black/75">{proposta.nome}</p>
+          <p className="mt-0.5 text-sm leading-snug text-black/55">{proposta.feed.bio}</p>
         </div>
       </div>
       <ul className="grid grid-cols-3 gap-[2px]" aria-label="Grade do feed simulado">
@@ -231,6 +226,9 @@ function Feed() {
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
 function Calendario() {
+  const { proposta } = useProposta();
+  const PUBLICACOES = proposta.feed.publicacoes;
+  const OFERTA = proposta.oferta;
   const porDia = new Map(PUBLICACOES.map((p) => [p.dia, p]));
   const [selecionado, setSelecionado] = useState<number>(PUBLICACOES[0].dia);
   const pub = porDia.get(selecionado) ?? PUBLICACOES[0];
@@ -308,6 +306,8 @@ const MODOS: { id: Modo; label: string }[] = [
 ];
 
 export function PresencaDigital() {
+  const { proposta } = useProposta();
+  const OFERTA = proposta.oferta;
   const [modo, setModo] = useState<Modo>("feed");
   const base = useId();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -326,7 +326,7 @@ export function PresencaDigital() {
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
             <Reveal>
-              <SectionLabel n="05" tone="light">
+              <SectionLabel n="02" tone="light">
                 Seu próximo mês
               </SectionLabel>
             </Reveal>
@@ -337,8 +337,7 @@ export function PresencaDigital() {
             </Reveal>
             <Reveal delay={0.1}>
               <p className="mt-6 max-w-md text-base leading-relaxed text-black/60 sm:text-lg">
-                Uma comunicação em que cada publicação faz parte de algo maior. Conteúdos que conversam entre si, preservam a
-                identidade da casa e constroem uma presença visual reconhecível.
+                Uma nova identidade visual. Uma comunicação consistente. Um mês inteiro de conteúdo.
               </p>
             </Reveal>
 
@@ -371,13 +370,13 @@ export function PresencaDigital() {
               </div>
               <p className="mt-5 max-w-sm text-sm leading-relaxed text-black/55">
                 {modo === "feed"
-                  ? "Toque em uma publicação para ver a prévia. Os ícones indicam Reels e carrosséis."
-                  : `${OFERTA.reels} Reels e ${OFERTA.publicacoesFotograficas} publicações fotográficas distribuídos ao longo de ${OFERTA.duracaoDias} dias. Selecione um dia para ver a publicação.`}
+                  ? "Toque em uma publicação para ver a prévia."
+                  : `${OFERTA.reels} Reels e ${OFERTA.postsCarrosseis} posts em ${OFERTA.duracaoDias} dias. Toque em um dia.`}
               </p>
               <p className="mt-6 font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] text-black/50">
-                Simulação ilustrativa de planejamento editorial.
+                Simulação criativa · imagens ilustrativas.
                 <br />
-                Imagens ilustrativas · não são trabalhos da Procreating.
+                Não são trabalhos realizados para {proposta.nomeEmFrase}.
               </p>
             </Reveal>
           </div>

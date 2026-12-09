@@ -1,10 +1,76 @@
 "use client";
 
-import { useCallback, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
+import type { PropostaRestaurante } from "./config";
 import { ROTULO_ORIGEM, type Origem, type Video } from "./data";
+
+// ────────────────────────────────────────────────────────────────────────────────────────────
+// Contexto da proposta (configuração do restaurante) e do player
+// ────────────────────────────────────────────────────────────────────────────────────────────
+
+const PropostaCtx = createContext<{ proposta: PropostaRestaurante; abrirVideo: (v: Video) => void } | null>(null);
+
+export const PropostaProvider = PropostaCtx.Provider;
+
+export function useProposta() {
+  const ctx = useContext(PropostaCtx);
+  if (!ctx) throw new Error("useProposta fora de PropostaProvider");
+  return ctx;
+}
+
+export const prefereMenosMovimento = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** `true` enquanto o elemento estiver na área visível (ou, com `uma`, a partir da 1ª vez). */
+export function useEmVista<T extends Element>(ref: RefObject<T | null>, { uma = false, margem = "0px", limiar = 0.25 } = {}) {
+  const [emVista, setEmVista] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        setEmVista(e.isIntersecting);
+        if (e.isIntersecting && uma) io.disconnect();
+      },
+      { rootMargin: margem, threshold: limiar },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, uma, margem, limiar]);
+  return emVista;
+}
+
+/**
+ * Vídeo mudo em loop que só baixa/toca enquanto visível (`preload="none"` + pôster). Com
+ * movimento reduzido, fica parado no pôster. Decorativo: o som fica para o modal.
+ */
+export function VideoMudo({ video, className = "" }: { video: Video; className?: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const visivel = useEmVista(ref, { limiar: 0.35 });
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (visivel && !prefereMenosMovimento()) v.play().catch(() => {});
+    else v.pause();
+  }, [visivel]);
+  return (
+    <video
+      ref={ref}
+      src={video.src}
+      poster={video.poster}
+      muted
+      loop
+      playsInline
+      preload="none"
+      aria-hidden="true"
+      tabIndex={-1}
+      className={className}
+    />
+  );
+}
 
 /**
  * Primitivos da proposta de restaurantes. `Reveal` e `SectionLabel` seguem a mesma linguagem da

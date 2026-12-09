@@ -1,28 +1,21 @@
 /**
- * `/proposta/restaurantes` — CONFIGURAÇÃO CENTRAL da proposta comercial para gastronomia.
- *
- * Tudo o que é comercial ou editorial mora aqui: quantidades da oferta, frentes criativas, a
- * simulação de feed/calendário (uma única lista de publicações alimenta os dois modos), o
- * portfólio, os contatos e o investimento (oculto enquanto `null`).
+ * Proposta para restaurantes — BIBLIOTECA de mídias, tipos e conteúdos padrão.
+ * A configuração de cada proposta (nome do restaurante, quantidades, feed, WhatsApp…) mora em
+ * `config.ts`, que monta uma `PropostaRestaurante` a partir destes padrões.
  *
  * PROCEDÊNCIA DAS MÍDIAS — cada mídia declara `origem`, e a página rotula sozinha:
  *  - "autoral":      trabalho real da Procreating (sem rótulo de ressalva);
- *  - "referencia":   referência criativa de terceiros (rotulada "Referência");
- *  - "ilustrativo":  imagem ilustrativa (rotulada "Imagem ilustrativa").
+ *  - "referencia":   referência criativa de terceiros;
+ *  - "ilustrativo":  imagem ilustrativa.
  * Hoje NÃO há material gastronômico autoral no projeto: as imagens `ilustrativo-*` são quadros
  * recortados (sem legendas/logos) do repertório de referências do Nikō (`public/videos/nikoba`),
- * que são vídeos de terceiros. Ao receber material próprio (ex.: Grupo Leiteria), troque `src`/
- * `video` e mude `origem` para "autoral" — os rótulos de ressalva somem automaticamente.
+ * vídeos de terceiros. As `ilustrativo-amador-*` são essas mesmas imagens propositalmente
+ * degradadas, para a comparação de posicionamento (o prato é o mesmo; muda a apresentação).
  */
 
 export type Origem = "autoral" | "referencia" | "ilustrativo";
 
-export type Midia = {
-  /** Imagem estática (capa/foto). Caminho em `public/` ou URL liberada em next.config. */
-  src: string;
-  alt: string;
-  origem: Origem;
-};
+export type Midia = { src: string; alt: string; origem: Origem };
 
 export type Video = {
   src: string;
@@ -30,7 +23,6 @@ export type Video = {
   poster: string;
   titulo: string;
   origem: Origem;
-  /** Proporção do vídeo — define o enquadramento no modal. */
   formato: "vertical" | "horizontal";
 };
 
@@ -40,82 +32,13 @@ export const ROTULO_ORIGEM: Record<Origem, string | null> = {
   ilustrativo: "Imagem ilustrativa",
 };
 
-// ────────────────────────────────────────────────────────────────────────────────────────────
-// Contato, URLs e investimento
-// ────────────────────────────────────────────────────────────────────────────────────────────
-
 export const SITE_URL = "https://procreating.vercel.app";
-export const ROTA = "/proposta/restaurantes";
-
-export const CONTATO = {
-  /** WhatsApp comercial oficial (mesmo número de `/pros` e `content/pros/oficinas.ts`). */
-  whatsappDigits: "5551982205917",
-  whatsappMensagem:
-    "Olá! Conheci a proposta da Procreating para restaurantes e gostaria de conversar sobre a produção de conteúdo para o meu negócio.",
-  portfolioUrl: "https://www.procreatingco.com/",
-};
-
-export const whatsappHref = () =>
-  `https://wa.me/${CONTATO.whatsappDigits}?text=${encodeURIComponent(CONTATO.whatsappMensagem)}`;
-
-/**
- * Investimento — OCULTO enquanto `null`. Só preencha com valor aprovado comercialmente.
- * Ex.: `{ valor: "R$ 0.000", condicao: "por mês de conteúdo" }`.
- */
-export const INVESTIMENTO: { valor: string; condicao: string } | null = null;
-
-// ────────────────────────────────────────────────────────────────────────────────────────────
-// Oferta — configuração comercial inicial
-// ────────────────────────────────────────────────────────────────────────────────────────────
-
-export const OFERTA = {
-  duracaoDias: 30,
-  captacoes: 1,
-  reels: 6,
-  /** Acervo fotográfico entregue. As publicações fotográficas são compostas A PARTIR dele. */
-  fotografias: 25,
-  /** Publicações fotográficas (fotos únicas + carrosséis) — não somam fotos ao acervo. */
-  publicacoesFotograficas: 15,
-  calendarios: 1,
-};
-
-/** 6 Reels + 15 publicações fotográficas = 21 publicações planejadas. */
-export const totalPublicacoes = () => OFERTA.reels + OFERTA.publicacoesFotograficas;
+export const ROTA_BASE = "/proposta/restaurantes";
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
 
-export const ENTREGAVEIS = [
-  {
-    n: OFERTA.reels,
-    titulo: "Reels",
-    desc: "Vídeos verticais produzidos para apresentar a gastronomia, a atmosfera e os diferenciais do restaurante com uma linguagem audiovisual própria.",
-    exemplo: "reels" as const,
-  },
-  {
-    n: OFERTA.fotografias,
-    titulo: "Fotografias profissionais",
-    desc: "Um acervo de imagens que valoriza os pratos, os drinks, o espaço, as pessoas e os detalhes da experiência.",
-    exemplo: "fotos" as const,
-  },
-  {
-    n: OFERTA.publicacoesFotograficas,
-    titulo: "Publicações fotográficas e carrosséis",
-    desc: "Seleções e composições desenvolvidas a partir do acervo fotográfico, planejadas para construir uma comunicação visual consistente.",
-    exemplo: "carrosseis" as const,
-  },
-  {
-    n: OFERTA.calendarios,
-    titulo: "Calendário editorial",
-    desc: `Organização estratégica dos conteúdos produzidos, distribuídos ao longo dos próximos ${OFERTA.duracaoDias} dias.`,
-    exemplo: "calendario" as const,
-  },
-];
-
-export const ESCOPO_COMPLEMENTAR =
-  "Planejamento criativo, pré-produção, direção audiovisual, captação, fotografia, edição e tratamento de imagem.";
-
 // ────────────────────────────────────────────────────────────────────────────────────────────
-// Biblioteca de mídias
+// Imagens
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
 const ilus = (nome: string, alt: string): Midia => ({
@@ -137,7 +60,9 @@ export const IMG = {
   drinkEspuma: ilus("drink-espuma", "Drink com espuma servido em copo alto"),
   drink: ilus("drink", "Drink claro servido sobre o balcão"),
   encontro: ilus("encontro", "Amigos conversando à mesa junto à janela"),
+  entrevista: ilus("entrevista", "Dois sócios à mesa, provando uma receita da casa"),
   fogo: ilus("fogo", "Frigideira sobre a chama do fogão"),
+  heroPoster: ilus("hero-poster", "Equipe preparando o salão antes da abertura"),
   ingrediente: ilus("ingrediente", "Mãos descascando uma castanha"),
   jantarVelas: ilus("jantar-velas", "Mesa de jantar com taças e vela acesa"),
   loucas: ilus("loucas", "Pratos de louça estampada sobre a toalha"),
@@ -150,7 +75,24 @@ export const IMG = {
   xarope: ilus("xarope", "Xarope sendo dosado em um béquer sobre a balança"),
 } satisfies Record<string, Midia>;
 
-/** Vídeos do repertório de referências (terceiros) — hospedados em `public/videos/nikoba`. */
+/** Versões "amadoras" das mesmas imagens (mesmo prato, apresentação sem direção). */
+export const AMADOR = {
+  bartender: ilus("amador-bartender", "Foto saturada e mal enquadrada do bartender"),
+  cozinhaAberta: ilus("amador-cozinha-aberta", "Foto desbotada da cozinha"),
+  drinkEspuma: ilus("amador-drink-espuma", "Foto tremida e amarelada do drink"),
+  jantarVelas: ilus("amador-jantar-velas", "Foto pequena da mesa, com bordas brancas"),
+  massaFresca: ilus("amador-massa-fresca", "Foto inclinada e estourada da massa"),
+  pratosMesa: ilus("amador-pratos-mesa", "Foto inclinada e esverdeada dos pratos"),
+  salaoNoite: ilus("amador-salao-noite", "Foto escura e granulada do salão"),
+  /** Mesmo enquadramento da versão tratada — usadas nos comparadores antes/depois. */
+  massaFrescaPlano: ilus("amador-massa-fresca-plano", "A mesma massa, sem direção de luz e cor"),
+  pratosMesaPlano: ilus("amador-pratos-mesa-plano", "Os mesmos pratos, sem direção de luz e cor"),
+} satisfies Record<string, Midia>;
+
+// ────────────────────────────────────────────────────────────────────────────────────────────
+// Vídeos de referência (terceiros) — hospedados em `public/videos/nikoba`
+// ────────────────────────────────────────────────────────────────────────────────────────────
+
 const ref = (arquivo: string, titulo: string, poster: string, formato: Video["formato"]): Video => ({
   src: `/videos/nikoba/${arquivo}.mp4`,
   poster,
@@ -168,81 +110,29 @@ export const VID = {
   almoco: ref("ref-almoco-lunchdeal", "Almoço ao ar livre", IMG.almocoMesa.src, "horizontal"),
 } satisfies Record<string, Video>;
 
-/** Vídeo da primeira dobra (mudo, em loop). `fimLoop` corta antes da assinatura de marca do vídeo. */
-export const HERO = {
-  video: VID.casa,
-  poster: "/images/restaurantes/ilustrativo-hero-poster.jpg",
-  fimLoop: 74,
-};
-
 // ────────────────────────────────────────────────────────────────────────────────────────────
-// 01 · Posicionamento
-// ────────────────────────────────────────────────────────────────────────────────────────────
-
-export const POSICIONAMENTO_IMAGENS = { principal: IMG.mesaPosta, secundaria: IMG.salaoNoite, terciaria: IMG.massaFresca };
-
-/** 02 · Produção — imagens de processo (ilustrativas até existirem bastidores reais). */
-export const PROCESSO_IMAGENS = [IMG.cozinhaAberta, IMG.corte];
-
-// ────────────────────────────────────────────────────────────────────────────────────────────
-// 04 · Frentes criativas
+// Frentes criativas (usadas no mapa editorial do pilar "Estratégia")
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
 export type FrenteId = "cardapio" | "casa" | "experiencia" | "pessoas" | "processos";
+export type Frente = { id: FrenteId; titulo: string; imagem: Midia };
 
-export const FRENTES: { id: FrenteId; n: string; titulo: string; desc: string; imagem: Midia; video: Video }[] = [
-  {
-    id: "cardapio",
-    n: "01",
-    titulo: "O cardápio",
-    desc: "Pratos, ingredientes, drinks, texturas e tudo aquilo que desperta o desejo de experimentar.",
-    imagem: IMG.massaFresca,
-    video: VID.cardapio,
-  },
-  {
-    id: "casa",
-    n: "02",
-    titulo: "A casa",
-    desc: "Arquitetura, decoração, iluminação, detalhes e a atmosfera que define o espaço.",
-    imagem: IMG.salaoNoite,
-    video: VID.detalhes,
-  },
-  {
-    id: "experiencia",
-    n: "03",
-    titulo: "A experiência",
-    desc: "Encontros, celebrações, momentos à mesa e a sensação de estar no restaurante.",
-    imagem: IMG.jantarVelas,
-    video: VID.almoco,
-  },
-  {
-    id: "pessoas",
-    n: "04",
-    titulo: "As pessoas",
-    desc: "Quem está por trás da experiência: chefs, bartenders, atendimento, fundadores e equipe.",
-    imagem: IMG.bartender,
-    video: VID.bar,
-  },
-  {
-    id: "processos",
-    n: "05",
-    titulo: "Os processos",
-    desc: "Preparos, técnicas, ingredientes, bastidores e o cuidado envolvido em cada entrega.",
-    imagem: IMG.cozinhaAberta,
-    video: VID.cozinha,
-  },
+export const FRENTES_PADRAO: Frente[] = [
+  { id: "cardapio", titulo: "O cardápio", imagem: IMG.massaFresca },
+  { id: "casa", titulo: "A casa", imagem: IMG.salaoNoite },
+  { id: "experiencia", titulo: "A experiência", imagem: IMG.jantarVelas },
+  { id: "pessoas", titulo: "As pessoas", imagem: IMG.bartender },
+  { id: "processos", titulo: "Os processos", imagem: IMG.cozinhaAberta },
 ];
 
-export const tituloFrente = (id: FrenteId) => FRENTES.find((f) => f.id === id)?.titulo ?? "";
-
 // ────────────────────────────────────────────────────────────────────────────────────────────
-// 05 · Simulação de presença digital — FONTE ÚNICA do feed e do calendário
+// Publicações — FONTE ÚNICA do feed, do calendário e das demonstrações de entregáveis
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
 export type Formato = "reel" | "carrossel" | "foto";
 
 export type Publicacao = {
-  /** Dia (1 a `OFERTA.duracaoDias`) no calendário ilustrativo. */
+  /** Dia (1 a `oferta.duracaoDias`) no calendário ilustrativo. */
   dia: number;
   formato: Formato;
   titulo: string;
@@ -252,17 +142,10 @@ export type Publicacao = {
   video?: Video;
 };
 
-export const ROTULO_FORMATO: Record<Formato, string> = {
-  reel: "Reel",
-  carrossel: "Carrossel",
-  foto: "Fotografia",
-};
+export const ROTULO_FORMATO: Record<Formato, string> = { reel: "Reel", carrossel: "Carrossel", foto: "Fotografia" };
 
-/**
- * Distribuição ilustrativa (não é um calendário contratado): 6 Reels + 15 publicações
- * fotográficas (8 fotos e 7 carrosséis) e 9 dias sem publicação de feed.
- */
-export const PUBLICACOES: Publicacao[] = [
+/** Distribuição ilustrativa: 6 Reels + 15 posts (8 fotos e 7 carrosséis) e 9 dias sem publicação. */
+export const PUBLICACOES_PADRAO: Publicacao[] = [
   { dia: 1, formato: "carrossel", titulo: "A casa abre as portas", frente: "casa", imagens: [IMG.salaoPreparo, IMG.areaExterna] },
   { dia: 2, formato: "reel", titulo: "Do fogo ao prato", frente: "processos", imagens: [IMG.fogo], video: VID.cozinha },
   { dia: 4, formato: "foto", titulo: "O prato da estação", frente: "cardapio", imagens: [IMG.massaFresca] },
@@ -286,39 +169,50 @@ export const PUBLICACOES: Publicacao[] = [
   { dia: 30, formato: "carrossel", titulo: "Até o próximo mês", frente: "casa", imagens: [IMG.areaExterna, IMG.salaoPreparo] },
 ];
 
-/** Quantos conteúdos aparecem na grade do feed (os mais recentes primeiro, como no Instagram). */
-export const FEED_QTD = 12;
+// ────────────────────────────────────────────────────────────────────────────────────────────
+// 01 · Comparação de posicionamento (perfis ilustrativos, nunca o perfil real do prospect)
+// ────────────────────────────────────────────────────────────────────────────────────────────
 
-export const feedPublicacoes = () => [...PUBLICACOES].sort((a, b) => b.dia - a.dia).slice(0, FEED_QTD);
+/** Um quadradinho do feed comparativo: foto ou "arte improvisada" (texto sobre cor chapada). */
+export type TileComparacao =
+  | { tipo: "foto"; midia: Midia; formato?: Formato }
+  | { tipo: "arte"; linhas: string[]; estilo: "promo" | "aviso" };
 
-export const PERFIL_SIMULADO = {
-  nome: "Seu Restaurante",
-  usuario: "seurestaurante",
-  bio: "Gastronomia, atmosfera e pessoas. Um mês planejado.",
+/** As duas grades andam em PARES (mesmo índice = mesmo assunto, apresentação diferente). */
+export const COMPARACAO_PADRAO: { amador: TileComparacao[]; profissional: TileComparacao[] } = {
+  amador: [
+    { tipo: "foto", midia: AMADOR.massaFresca },
+    { tipo: "arte", linhas: ["PROMOÇÃO!!", "2 por 1", "só hoje"], estilo: "promo" },
+    { tipo: "foto", midia: AMADOR.salaoNoite },
+    { tipo: "foto", midia: AMADOR.pratosMesa },
+    { tipo: "foto", midia: AMADOR.bartender },
+    { tipo: "arte", linhas: ["ABERTO", "HOJE!!!", "venha conferir"], estilo: "aviso" },
+    { tipo: "foto", midia: AMADOR.jantarVelas },
+    { tipo: "foto", midia: AMADOR.drinkEspuma },
+    { tipo: "foto", midia: AMADOR.cozinhaAberta },
+  ],
+  profissional: [
+    { tipo: "foto", midia: IMG.massaFresca },
+    { tipo: "foto", midia: IMG.encontro, formato: "carrossel" },
+    { tipo: "foto", midia: IMG.salaoNoite, formato: "reel" },
+    { tipo: "foto", midia: IMG.pratosMesa },
+    { tipo: "foto", midia: IMG.bartender },
+    { tipo: "foto", midia: IMG.mesaPosta, formato: "reel" },
+    { tipo: "foto", midia: IMG.jantarVelas, formato: "carrossel" },
+    { tipo: "foto", midia: IMG.drinkEspuma, formato: "reel" },
+    { tipo: "foto", midia: IMG.cozinhaAberta },
+  ],
 };
 
 // ────────────────────────────────────────────────────────────────────────────────────────────
-// 06 · Portfólio
+// Portfólio — só trabalhos AUTORAIS da Procreating
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
-export type Case = {
-  titulo: string;
-  cliente: string;
-  segmento: string;
-  video: Video;
-};
+export type Case = { titulo: string; cliente: string; segmento: string; video: Video };
 
 const CASES_R2 = "https://pub-f87d83578f1b4ce08acc561c934e7077.r2.dev";
 const r2 = (arquivo: string) => `${CASES_R2}/${encodeURIComponent(arquivo)}`;
 
-/**
- * Cases GASTRONÔMICOS autorais (Grupo Leiteria, Leiteria Churrascada, Buteco do Leite, Nikō Bā…).
- * VAZIO até o material ser incluído no projeto — nada aqui pode ser inventado. Quando houver,
- * a seção passa a exibi-los primeiro e muda o subtítulo automaticamente.
- */
-export const CASES_GASTRONOMIA: Case[] = [];
-
-/** Trabalhos autorais reais da Procreating em outros segmentos (mesmo acervo das propostas Urban/Formatura). */
 export const CASES_AUTORAIS: Case[] = [
   {
     titulo: "Aftermovie",
@@ -338,15 +232,4 @@ export const CASES_AUTORAIS: Case[] = [
     segmento: "Evento social",
     video: { src: r2("Fernanda XV.mp4"), poster: "/images/restaurantes/case-fernanda-xv.jpg", titulo: "Fernanda XV", origem: "autoral", formato: "horizontal" },
   },
-];
-
-// ────────────────────────────────────────────────────────────────────────────────────────────
-// 07 · Processo
-// ────────────────────────────────────────────────────────────────────────────────────────────
-
-export const ETAPAS = [
-  { n: "01", titulo: "Entendimento", desc: "Conhecemos o restaurante, sua identidade, seu público, seus diferenciais e os objetivos da comunicação." },
-  { n: "02", titulo: "Planejamento", desc: "Definimos as frentes criativas, os materiais necessários e organizamos a produção." },
-  { n: "03", titulo: "Produção", desc: "Realizamos uma captação audiovisual e fotográfica planejada para explorar o máximo potencial da casa." },
-  { n: "04", titulo: "Entrega", desc: `Editamos, tratamos e organizamos os conteúdos dentro de um calendário editorial para os próximos ${OFERTA.duracaoDias} dias.` },
 ];
