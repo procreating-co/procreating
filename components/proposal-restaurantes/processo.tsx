@@ -9,9 +9,10 @@ import { AMADOR, IMG, VID, pad2, type Formato } from "./data";
 import { Reveal, SectionLabel, VideoMudo, prefereMenosMovimento, useEmVista, useProposta } from "./primitives";
 
 /**
- * 05 · Nosso processo — cinco etapas com demonstração visual própria + ilustração animada do
- * ciclo mensal (SVG/CSS + framer-motion já existentes). Com movimento reduzido, tudo aparece
- * no estado final, sem animação.
+ * Como fazemos (ainda no bloco 02) — cinco etapas com demonstração visual própria, a
+ * ilustração animada do projeto (da estratégia ao perfil transformado) e "O que fica": o feed
+ * se transformando + as vantagens que permanecem depois dos 30 dias. Com movimento reduzido,
+ * tudo aparece no estado final, sem animação.
  */
 
 // ────────────────────────────────────────────────────────────────────────────────────────────
@@ -208,15 +209,15 @@ function Glifo({ tipo }: { tipo: number }) {
       {tipo === 3 && (<><path d="M5 12h18M5 20h26M5 28h12" {...s} /><path d="M27 8v26" stroke="#e5484d" strokeWidth="1.4" /></>)}
       {tipo === 4 && (<><rect x="6" y="6" width="12" height="16" {...s} /><rect x="22" y="6" width="12" height="12" {...s} /><rect x="22" y="22" width="12" height="12" {...s} /><path d="M10 27l3 7M15 27l-1 7" {...s} /></>)}
       {tipo === 5 && (<><rect x="5" y="8" width="30" height="26" {...s} /><path d="M5 15h30M12 5v6M28 5v6" {...s} /></>)}
-      {tipo === 6 && (<><path d="M31 20a11 11 0 1 1-4-8.5" {...s} /><path d="M27 6v6h6" {...s} /></>)}
+      {tipo === 6 && (<path d="M20 5l3.6 10.4L34 19l-10.4 3.6L20 33l-3.6-10.4L6 19l10.4-3.6z" {...s} />)}
     </svg>
   );
 }
 
-const ETAPAS_FLUXO = ["Estratégia", "Planejamento", "Captação", "Pós-produção", "Entrega", "30 dias de conteúdo", "Novo ciclo"];
+const ETAPAS_FLUXO = ["Estratégia", "Planejamento", "Captação", "Pós-produção", "Entrega", "30 dias de conteúdo", "Perfil transformado"];
 const corCelula: Record<Formato, string> = { reel: "bg-white", carrossel: "border border-white bg-white/30", foto: "bg-white/60" };
 
-function FluxoMensal() {
+function FluxoProjeto() {
   const { proposta } = useProposta();
   const o = proposta.oferta;
   const ref = useRef<HTMLDivElement>(null);
@@ -289,9 +290,9 @@ function FluxoMensal() {
     <div ref={ref} className="mt-24 bg-[#0a0a0a] px-5 py-12 text-white sm:px-8 lg:mt-32 lg:px-10 lg:py-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-white/55">O ciclo mensal</p>
-          <p className="mt-3 font-display text-[clamp(1.6rem,3.6vw,2.75rem)] font-light leading-tight tracking-tight">
-            Um novo ciclo criativo a cada mês.
+          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-white/55">O projeto</p>
+          <p className="mt-3 max-w-[24ch] font-display text-[clamp(1.6rem,3.6vw,2.75rem)] font-light leading-tight tracking-tight">
+            Um investimento que muda o seu perfil para sempre.
           </p>
         </div>
         <button
@@ -307,7 +308,7 @@ function FluxoMensal() {
       </div>
 
       <div className="relative mt-12">
-        <ol className="relative grid gap-0 lg:grid-cols-7 lg:gap-2" aria-label="Fluxo mensal de produção">
+        <ol className="relative grid gap-0 lg:grid-cols-7 lg:gap-2" aria-label="Fluxo do projeto">
           {ETAPAS_FLUXO.map((_, i) => (
             <li key={i} className="relative flex gap-5 pb-8 last:pb-0 lg:flex-col lg:items-center lg:gap-0 lg:pb-0 lg:text-center">
               {/* conector até a próxima etapa */}
@@ -348,28 +349,128 @@ function FluxoMensal() {
           ))}
         </ol>
 
-        {/* Linha de retorno: a entrega reabre o ciclo */}
-        <svg viewBox="0 0 1000 60" preserveAspectRatio="none" className="mt-6 hidden h-14 w-full lg:block" aria-hidden="true">
-          <motion.path
-            d="M 930 0 C 930 50, 900 55, 500 55 C 100 55, 70 50, 70 0"
-            fill="none"
-            stroke="white"
-            strokeOpacity="0.6"
-            strokeDasharray="4 6"
-            strokeWidth="1.2"
-            vectorEffect="non-scaling-stroke"
-            initial={false}
-            animate={{ pathLength: ativo(total) ? 1 : 0 }}
-            transition={{ duration: 1.2, ease: "easeInOut" }}
-          />
-        </svg>
         <motion.p
-          className="mt-6 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/70 lg:mt-0 lg:justify-center"
+          className="mt-10 border-t border-white/15 pt-6 font-display text-lg font-light tracking-tight text-white/85 sm:text-xl lg:text-center"
           initial={false}
-          animate={{ opacity: ativo(total) ? 1 : 0 }}
+          animate={{ opacity: ativo(total) ? 1 : 0, y: ativo(total) ? 0 : 8 }}
+          transition={{ duration: 0.6 }}
         >
-          <RotateCcw className="size-3.5" /> A entrega reabre o planejamento do próximo mês
+          O conteúdo é publicado ao longo de {o.duracaoDias} dias. A identidade, o acervo e o método ficam com você.
         </motion.p>
+      </div>
+    </div>
+  );
+}
+
+// ────────────────────────────────────────────────────────────────────────────────────────────
+// O que fica — o perfil se transformando + vantagens permanentes
+// ────────────────────────────────────────────────────────────────────────────────────────────
+
+/** Feed que se transforma, post a post, do perfil "no automático" ao perfil com direção. */
+function FeedTransformando() {
+  const { proposta } = useProposta();
+  const { amador, profissional } = proposta.comparacao;
+  const n = Math.min(amador.length, profissional.length, 9);
+  const ref = useRef<HTMLDivElement>(null);
+  const visto = useEmVista(ref, { uma: true, limiar: 0.4 });
+  const [k, setK] = useState(0);
+  const [rodada, setRodada] = useState(0);
+
+  useEffect(() => {
+    if (!visto) return;
+    if (prefereMenosMovimento()) {
+      setK(n);
+      return;
+    }
+    setK(0);
+    let i = 0;
+    let id = 0;
+    const t = window.setTimeout(() => {
+      id = window.setInterval(() => {
+        i += 1;
+        setK(i);
+        if (i >= n) window.clearInterval(id);
+      }, 260);
+    }, 700);
+    return () => {
+      window.clearTimeout(t);
+      window.clearInterval(id);
+    };
+  }, [visto, rodada, n]);
+
+  const pronto = k >= n;
+  return (
+    <div ref={ref} className="w-full max-w-[420px]">
+      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em]">
+        <span className={pronto ? "text-black/35" : "text-black"}>Antes</span>
+        <span className="mx-3 h-px flex-1 bg-black/15">
+          <motion.span className="block h-px origin-left bg-black" initial={false} animate={{ scaleX: k / n }} transition={{ duration: 0.25 }} />
+        </span>
+        <span className={pronto ? "text-black" : "text-black/35"}>Depois</span>
+      </div>
+      <ul className="mt-4 grid grid-cols-3 gap-[2px] border border-black/10 bg-white p-[2px]" aria-label="O mesmo feed, antes e depois do projeto">
+        {Array.from({ length: n }, (_, i) => {
+          const depois = i < k;
+          return (
+            <li key={i} className="relative aspect-[3/4] overflow-hidden bg-black/5">
+              <Image src={amador[i].midia.src} alt="" fill sizes="140px" className="object-cover" />
+              <motion.span className="absolute inset-0" initial={false} animate={{ opacity: depois ? 1 : 0, scale: depois ? 1 : 1.08 }} transition={{ duration: 0.45 }}>
+                <Image src={profissional[i].midia.src} alt="" fill sizes="140px" className="object-cover" />
+              </motion.span>
+            </li>
+          );
+        })}
+      </ul>
+      <button
+        type="button"
+        onClick={() => setRodada((r) => r + 1)}
+        className="mt-4 inline-flex min-h-11 items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-black/60 transition-colors hover:text-black"
+      >
+        <RotateCcw className="size-3.5" /> Ver a transformação de novo
+      </button>
+    </div>
+  );
+}
+
+function OQueFica() {
+  const { proposta } = useProposta();
+  const o = proposta.oferta;
+  const vantagens = [
+    { titulo: "Um perfil que vende a experiência", texto: "Quem chega ao seu Instagram sente a qualidade da casa antes mesmo de reservar." },
+    { titulo: "Uma identidade que é só sua", texto: "Luz, cor, ritmo e tom de voz definidos. Tudo o que vier depois segue a mesma linguagem." },
+    {
+      titulo: "Um acervo que continua trabalhando",
+      texto: `${pad2(o.fotografias)} fotografias e ${pad2(o.reels)} Reels para usar no site, no cardápio, no delivery e em anúncios, muito depois dos ${o.duracaoDias} dias.`,
+    },
+    { titulo: "Um método para seguir", texto: "Mapa mental, frentes criativas e calendário ficam com você como guia para os próximos meses." },
+  ];
+  return (
+    <div className="mt-24 grid gap-14 lg:mt-32 lg:grid-cols-12 lg:items-center lg:gap-16">
+      <div className="flex justify-center lg:col-span-5 lg:justify-start">
+        <FeedTransformando />
+      </div>
+      <div className="lg:col-span-7">
+        <Reveal>
+          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-black/55">O que fica</p>
+          <h3 className="mt-4 max-w-[18ch] font-display text-[clamp(2rem,4.6vw,3.75rem)] font-light leading-[1.02] tracking-tight">
+            O seu perfil não volta a ser o mesmo.
+          </h3>
+        </Reveal>
+        <ol className="mt-10">
+          {vantagens.map((v, i) => (
+            <li key={v.titulo} className="border-t border-black/15 py-6">
+              <Reveal delay={i * 0.06}>
+                <div className="flex gap-5">
+                  <span className="pt-1 font-mono text-xs text-black/45">{pad2(i + 1)}</span>
+                  <div>
+                    <p className="font-display text-xl font-light tracking-tight sm:text-2xl">{v.titulo}</p>
+                    <p className="mt-2 max-w-md text-base leading-relaxed text-black/60">{v.texto}</p>
+                  </div>
+                </div>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   );
@@ -406,7 +507,8 @@ export function Processo() {
         </ol>
         <div className="border-t border-black/15" />
 
-        <FluxoMensal />
+        <FluxoProjeto />
+        <OQueFica />
       </div>
     </section>
   );

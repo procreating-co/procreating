@@ -32,15 +32,15 @@ export function MarcadorFormato({ formato, className = "" }: { formato: Formato;
 
 function Legenda({ className = "" }: { className?: string }) {
   return (
-    <ul className={`flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.16em] text-black/60 ${className}`}>
+    <ul className={`flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] uppercase tracking-[0.16em] text-white/60 ${className}`}>
       {(["reel", "carrossel", "foto"] as Formato[]).map((f) => (
         <li key={f} className="flex items-center gap-2">
-          <MarcadorFormato formato={f} className="text-black/80" />
+          <MarcadorFormato formato={f} className="text-white/80" />
           {ROTULO_FORMATO[f]}
         </li>
       ))}
       <li className="flex items-center gap-2">
-        <span aria-hidden="true" className="inline-block size-2.5 border border-dashed border-black/30" />
+        <span aria-hidden="true" className="inline-block size-2.5 border border-dashed border-white/30" />
         Sem publicação
       </li>
     </ul>
@@ -155,23 +155,11 @@ export function PreviaPublicacao({ pub, tone = "light" }: { pub: Publicacao; ton
 
 function Feed() {
   const { proposta } = useProposta();
-  const posts = feedPublicacoes(proposta);
-  const iniciais = proposta.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
+  const posts = feedPublicacoes(proposta, 9);
   const [aberta, setAberta] = useState<Publicacao | null>(null);
 
   return (
-    <div className="mx-auto w-full max-w-[600px] bg-white text-black">
-      {/* Cabeçalho de perfil — sem seguidores, curtidas ou métricas (não inventamos números). */}
-      <div className="flex items-center gap-4 px-4 py-5 sm:px-6">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full border border-black/15 font-display text-lg tracking-tight sm:size-16">
-          {iniciais}
-        </span>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{proposta.feed.usuario}</p>
-          <p className="truncate text-sm text-black/75">{proposta.nome}</p>
-          <p className="mt-0.5 text-sm leading-snug text-black/55">{proposta.feed.bio}</p>
-        </div>
-      </div>
+    <div className="mx-auto w-full max-w-[600px]">
       <ul className="grid grid-cols-3 gap-[2px]" aria-label="Grade do feed simulado">
         {posts.map((p) => (
           <li key={p.dia}>
@@ -179,7 +167,7 @@ function Feed() {
               type="button"
               onClick={() => setAberta(p)}
               aria-label={`${ROTULO_FORMATO[p.formato]} do dia ${pad2(p.dia)}: ${p.titulo}`}
-              className="group relative block aspect-[3/4] w-full overflow-hidden bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-black"
+              className="group relative block aspect-[3/4] w-full overflow-hidden bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
             >
               <Image
                 src={p.imagens[0].src}
@@ -238,15 +226,15 @@ function Calendario() {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_300px] xl:gap-10">
       <div>
-        <div className="flex items-baseline justify-between gap-4 border-b border-black/12 pb-3">
+        <div className="flex items-baseline justify-between gap-4 border-b border-white/15 pb-3">
           <p className="font-display text-xl font-light tracking-tight">Próximos {OFERTA.duracaoDias} dias</p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-black/50">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
             {PUBLICACOES.length} publicações
           </p>
         </div>
-        <div className="mt-3 grid grid-cols-7 gap-1 sm:gap-1.5" role="group" aria-label="Calendário editorial ilustrativo">
+        <div className="mt-3 grid grid-cols-7 gap-1 sm:gap-1.5" role="group" aria-label="Calendário editorial">
           {DIAS_SEMANA.map((d) => (
-            <span key={d} className="pb-1 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-black/45">
+            <span key={d} className="pb-1 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-white/45">
               {d}
             </span>
           ))}
@@ -256,10 +244,10 @@ function Calendario() {
               return (
                 <div
                   key={dia}
-                  className="flex aspect-square flex-col border border-dashed border-black/15 p-1 sm:p-1.5"
+                  className="flex aspect-square flex-col border border-dashed border-white/15 p-1 sm:p-1.5"
                   aria-label={`Dia ${pad2(dia)}, sem publicação de feed`}
                 >
-                  <span className="font-mono text-[10px] text-black/35 sm:text-[11px]">{pad2(dia)}</span>
+                  <span className="font-mono text-[10px] text-white/35 sm:text-[11px]">{pad2(dia)}</span>
                 </div>
               );
             const ativo = dia === selecionado;
@@ -271,7 +259,7 @@ function Calendario() {
                 aria-pressed={ativo}
                 aria-label={`Dia ${pad2(dia)}: ${ROTULO_FORMATO[p.formato]} — ${p.titulo}`}
                 className={`group relative flex aspect-square flex-col justify-between overflow-hidden p-1 text-left transition-[box-shadow,transform] sm:p-1.5 ${
-                  ativo ? "ring-2 ring-black ring-offset-2 ring-offset-[#f4f3f1]" : "hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
+                  ativo ? "ring-2 ring-white ring-offset-2 ring-offset-[#0a0a0a]" : "hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
                 }`}
               >
                 <Image src={p.imagens[0].src} alt="" fill sizes="(min-width: 1280px) 90px, (min-width: 640px) 12vw, 13vw" className="object-cover" />
@@ -289,7 +277,7 @@ function Calendario() {
       </div>
 
       <div aria-live="polite" className="xl:pt-1">
-        <PreviaPublicacao key={pub.dia} pub={pub} />
+        <PreviaPublicacao key={pub.dia} pub={pub} tone="dark" />
       </div>
     </div>
   );
@@ -321,14 +309,12 @@ export function PresencaDigital() {
   };
 
   return (
-    <section id="presenca" className="bg-[#f4f3f1] px-5 py-24 text-[#0a0a0a] sm:px-8 lg:px-12 lg:py-36">
+    <section id="presenca" className="bg-[#0a0a0a] px-5 py-24 text-white sm:px-8 lg:px-12 lg:py-36">
       <div className="mx-auto grid w-full max-w-[1400px] gap-12 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
             <Reveal>
-              <SectionLabel n="02" tone="light">
-                Seu próximo mês
-              </SectionLabel>
+              <SectionLabel n="01">Seu próximo mês</SectionLabel>
             </Reveal>
             <Reveal delay={0.06}>
               <h2 className="mt-8 font-display text-[clamp(2.4rem,6vw,4.5rem)] font-light leading-[0.98] lg:text-[clamp(2.6rem,3.6vw,3.75rem)] tracking-tight">
@@ -336,13 +322,13 @@ export function PresencaDigital() {
               </h2>
             </Reveal>
             <Reveal delay={0.1}>
-              <p className="mt-6 max-w-md text-base leading-relaxed text-black/60 sm:text-lg">
+              <p className="mt-6 max-w-md text-base leading-relaxed text-white/60 sm:text-lg">
                 Uma nova identidade visual. Uma comunicação consistente. Um mês inteiro de conteúdo.
               </p>
             </Reveal>
 
             <Reveal delay={0.14}>
-              <div role="tablist" aria-label="Modo de visualização" className="mt-10 inline-flex border border-black/15 p-1">
+              <div role="tablist" aria-label="Modo de visualização" className="mt-10 inline-flex border border-white/20 p-1">
                 {MODOS.map((m, i) => {
                   const ativo = modo === m.id;
                   return (
@@ -360,7 +346,7 @@ export function PresencaDigital() {
                       onClick={() => setModo(m.id)}
                       onKeyDown={(e) => onKey(e, i)}
                       className={`min-h-11 px-5 font-mono text-xs uppercase tracking-[0.2em] transition-colors ${
-                        ativo ? "bg-[#0a0a0a] text-white" : "text-black/60 hover:text-black"
+                        ativo ? "bg-white text-black" : "text-white/60 hover:text-white"
                       }`}
                     >
                       {m.label}
@@ -368,12 +354,12 @@ export function PresencaDigital() {
                   );
                 })}
               </div>
-              <p className="mt-5 max-w-sm text-sm leading-relaxed text-black/55">
+              <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/55">
                 {modo === "feed"
                   ? "Toque em uma publicação para ver a prévia."
                   : `${OFERTA.reels} Reels e ${OFERTA.postsCarrosseis} posts em ${OFERTA.duracaoDias} dias. Toque em um dia.`}
               </p>
-              <p className="mt-6 font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] text-black/50">
+              <p className="mt-6 font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] text-white/50">
                 Simulação criativa com conteúdos da Procreating.
               </p>
             </Reveal>

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Clapperboard, Copy } from "lucide-react";
 import type { PosterSlop, TileComparacao } from "./data";
-import { Reveal, SectionLabel, useProposta } from "./primitives";
+import { Reveal, useProposta } from "./primitives";
 
 /**
  * 01 · Posicionamento — dois perfis FICTÍCIOS (nunca o perfil real do prospect).
@@ -79,10 +79,10 @@ function Perfil({
   const pro = lado === "profissional";
   return (
     <div className="min-w-0">
-      <p className={`min-h-[2.6em] font-mono text-[9px] uppercase leading-[1.3] tracking-[0.2em] sm:min-h-0 sm:text-[11px] sm:tracking-[0.24em] ${pro ? "text-white" : "text-white/55"}`}>
+      <p className={`min-h-[2.6em] font-mono text-[9px] uppercase leading-[1.3] tracking-[0.2em] sm:min-h-0 sm:text-[11px] sm:tracking-[0.24em] ${pro ? "text-[#0a0a0a]" : "text-black/55"}`}>
         {pro ? "Posicionamento profissional" : "Feito por IA, no automático"}
       </p>
-      <div className="mt-3 bg-white text-black sm:mt-4">
+      <div className="mt-3 border border-black/10 bg-white text-black sm:mt-4">
         {/* Cabeçalho mínimo de perfil — fictício, sem métricas. */}
         <div className="flex items-center gap-2 px-2 py-2 sm:gap-3 sm:px-4 sm:py-3">
           <span
@@ -129,7 +129,7 @@ function Perfil({
           })}
         </ul>
       </div>
-      <p className={`mt-4 font-display text-[clamp(0.85rem,2.4vw,1.6rem)] font-light leading-snug tracking-tight ${pro ? "text-white" : "text-white/50"}`}>
+      <p className={`mt-4 font-display text-[clamp(0.85rem,2.4vw,1.6rem)] font-light leading-snug tracking-tight ${pro ? "text-[#0a0a0a]" : "text-black/50"}`}>
         {pro ? "Identidade. Consistência. Percepção de valor." : "Genérico. Artificial. Igual a todo mundo."}
       </p>
     </div>
@@ -142,13 +142,10 @@ export function Posicionamento() {
   const { amador, profissional } = proposta.comparacao;
 
   return (
-    <section id="posicionamento" className="bg-black px-5 py-24 text-white sm:px-8 lg:px-12 lg:py-36">
+    <section id="posicionamento" className="bg-[#f4f3f1] px-5 py-24 text-[#0a0a0a] sm:px-8 lg:px-12 lg:py-36">
       <div className="mx-auto w-full max-w-[1400px]">
         <Reveal>
-          <SectionLabel n="01">Posicionamento</SectionLabel>
-        </Reveal>
-        <Reveal delay={0.06}>
-          <h2 className="mt-8 max-w-[16ch] font-display text-[clamp(2.2rem,5.6vw,4.75rem)] font-light leading-[1] tracking-tight">
+          <h2 className="max-w-[16ch] font-display text-[clamp(2.2rem,5.6vw,4.75rem)] font-light leading-[1] tracking-tight">
             Qual desses restaurantes desperta mais vontade de conhecer?
           </h2>
         </Reveal>
@@ -158,7 +155,7 @@ export function Posicionamento() {
           <Perfil lado="profissional" tiles={profissional} ativo={ativo} setAtivo={setAtivo} />
         </div>
 
-        <p className="mt-6 min-h-[1.5em] font-mono text-[10px] uppercase tracking-[0.2em] text-white/55" aria-live="polite">
+        <p className="mt-6 min-h-[1.5em] font-mono text-[10px] uppercase tracking-[0.2em] text-black/55" aria-live="polite">
           {ativo === null ? "Toque em uma publicação para comparar" : "Mesmo espaço no feed. Outra presença."}
         </p>
 
@@ -166,7 +163,7 @@ export function Posicionamento() {
           <p className="max-w-[20ch] font-display text-[clamp(1.9rem,4.6vw,4rem)] font-light leading-[1.05] tracking-tight lg:ml-auto lg:text-right">
             A mesma qualidade. Duas formas de apresentá-la.
           </p>
-          <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-white/45 lg:text-right">
+          <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-black/45 lg:text-right">
             Perfis fictícios · Perfil A: imagens geradas por IA (Wikimedia Commons, domínio público)
           </p>
         </Reveal>

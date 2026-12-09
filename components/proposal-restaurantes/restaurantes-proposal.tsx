@@ -182,7 +182,7 @@ function Encerramento() {
         <Reveal>
           <p className="flex items-center gap-3.5 font-mono text-[0.72rem] uppercase tracking-[0.28em] text-white/75 sm:text-[0.8rem]">
             <span className="h-px w-8 bg-white/35 sm:w-12" aria-hidden="true" />
-            04 — Procreating Co. × {proposta.nome}
+            03 — Procreating Co. × {proposta.nome}
           </p>
         </Reveal>
         <Reveal delay={0.06}>
