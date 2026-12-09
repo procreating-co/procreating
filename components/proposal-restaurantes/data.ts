@@ -6,14 +6,16 @@
  * PROCEDÊNCIA DAS MÍDIAS — cada mídia declara `origem`, e a página rotula sozinha:
  *  - "autoral":      trabalho real da Procreating (sem rótulo de ressalva);
  *  - "referencia":   referência criativa de terceiros;
- *  - "ilustrativo":  imagem ilustrativa.
+ *  - "ilustrativo":  imagem ilustrativa;
+ *  - "ia":           imagem gerada por IA, de domínio público (Wikimedia Commons), usada só
+ *                    como exemplo de "AI slop" no perfil amador da comparação.
  * Hoje NÃO há material gastronômico autoral no projeto: as imagens `ilustrativo-*` são quadros
  * recortados (sem legendas/logos) do repertório de referências do Nikō (`public/videos/nikoba`),
- * vídeos de terceiros. As `ilustrativo-amador-*` são essas mesmas imagens propositalmente
- * degradadas, para a comparação de posicionamento (o prato é o mesmo; muda a apresentação).
+ * vídeos de terceiros. As `ilustrativo-amador-*-plano` são essas mesmas imagens propositalmente
+ * sem tratamento, para os comparadores antes/depois.
  */
 
-export type Origem = "autoral" | "referencia" | "ilustrativo";
+export type Origem = "autoral" | "referencia" | "ilustrativo" | "ia";
 
 export type Midia = { src: string; alt: string; origem: Origem };
 
@@ -30,6 +32,7 @@ export const ROTULO_ORIGEM: Record<Origem, string | null> = {
   autoral: null,
   referencia: "Referência criativa · não é trabalho da Procreating",
   ilustrativo: "Imagem ilustrativa",
+  ia: "Imagem gerada por IA · domínio público",
 };
 
 export const SITE_URL = "https://procreating.vercel.app";
@@ -75,16 +78,8 @@ export const IMG = {
   xarope: ilus("xarope", "Xarope sendo dosado em um béquer sobre a balança"),
 } satisfies Record<string, Midia>;
 
-/** Versões "amadoras" das mesmas imagens (mesmo prato, apresentação sem direção). */
+/** Versões "sem direção" das mesmas imagens (mesmo enquadramento) — usadas nos comparadores antes/depois. */
 export const AMADOR = {
-  bartender: ilus("amador-bartender", "Foto saturada e mal enquadrada do bartender"),
-  cozinhaAberta: ilus("amador-cozinha-aberta", "Foto desbotada da cozinha"),
-  drinkEspuma: ilus("amador-drink-espuma", "Foto tremida e amarelada do drink"),
-  jantarVelas: ilus("amador-jantar-velas", "Foto pequena da mesa, com bordas brancas"),
-  massaFresca: ilus("amador-massa-fresca", "Foto inclinada e estourada da massa"),
-  pratosMesa: ilus("amador-pratos-mesa", "Foto inclinada e esverdeada dos pratos"),
-  salaoNoite: ilus("amador-salao-noite", "Foto escura e granulada do salão"),
-  /** Mesmo enquadramento da versão tratada — usadas nos comparadores antes/depois. */
   massaFrescaPlano: ilus("amador-massa-fresca-plano", "A mesma massa, sem direção de luz e cor"),
   pratosMesaPlano: ilus("amador-pratos-mesa-plano", "Os mesmos pratos, sem direção de luz e cor"),
 } satisfies Record<string, Midia>;
@@ -173,23 +168,43 @@ export const PUBLICACOES_PADRAO: Publicacao[] = [
 // 01 · Comparação de posicionamento (perfis ilustrativos, nunca o perfil real do prospect)
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Um quadradinho do feed comparativo: foto ou "arte improvisada" (texto sobre cor chapada). */
-export type TileComparacao =
-  | { tipo: "foto"; midia: Midia; formato?: Formato }
-  | { tipo: "arte"; linhas: string[]; estilo: "promo" | "aviso" };
+/**
+ * "AI slop": conteúdo genérico gerado por IA, publicado em volume e sem direção. Imagens de
+ * domínio público da categoria "AI-generated images of food" do Wikimedia Commons (nenhuma
+ * de restaurante real), recortadas em 3:4. Os textos de pôster são sobrepostos na página.
+ */
+const ia = (nome: string, alt: string): Midia => ({ src: `/images/restaurantes/ia-slop-${nome}.jpg`, alt, origem: "ia" });
 
-/** As duas grades andam em PARES (mesmo índice = mesmo assunto, apresentação diferente). */
+export const SLOP = {
+  assado: ia("assado", "Pernil assado gerado por IA, com brilho artificial"),
+  babka: ia("babka", "Pão trançado gerado por IA"),
+  batataLinguica: ia("batata-linguica", "Panela de batata com linguiça gerada por IA"),
+  curryVermelho: ia("curry-vermelho", "Curry vermelho saturado gerado por IA"),
+  donut: ia("donut", "Donut de chocolate gerado por IA"),
+  galinhaQueijo: ia("galinha-queijo", "Galinha segurando um queijo, imagem gerada por IA"),
+  grelhado: ia("grelhado", "Prato de carne grelhada gerado por IA"),
+  peixeCurry: ia("peixe-curry", "Peixes inteiros em curry, imagem gerada por IA"),
+  sopa: ia("sopa", "Sopa de bolinhos gerada por IA"),
+} as const;
+
+/** Pôster genérico "feito no automático" sobre uma imagem de IA. */
+export type PosterSlop = { titulo: string; sub?: string; estilo: "dourado" | "neon" | "bomdia" | "erro" };
+
+/** Um quadradinho do feed comparativo: foto (com ou sem pôster sobreposto). */
+export type TileComparacao = { tipo: "foto"; midia: Midia; formato?: Formato; poster?: PosterSlop };
+
+/** As duas grades andam em PARES (mesmo índice = mesmo espaço no feed). */
 export const COMPARACAO_PADRAO: { amador: TileComparacao[]; profissional: TileComparacao[] } = {
   amador: [
-    { tipo: "foto", midia: AMADOR.massaFresca },
-    { tipo: "arte", linhas: ["PROMOÇÃO!!", "2 por 1", "só hoje"], estilo: "promo" },
-    { tipo: "foto", midia: AMADOR.salaoNoite },
-    { tipo: "foto", midia: AMADOR.pratosMesa },
-    { tipo: "foto", midia: AMADOR.bartender },
-    { tipo: "arte", linhas: ["ABERTO", "HOJE!!!", "venha conferir"], estilo: "aviso" },
-    { tipo: "foto", midia: AMADOR.jantarVelas },
-    { tipo: "foto", midia: AMADOR.drinkEspuma },
-    { tipo: "foto", midia: AMADOR.cozinhaAberta },
+    { tipo: "foto", midia: SLOP.grelhado, poster: { titulo: "Sabor que Encanta", sub: "✨ Experiência Gastronômica Única ✨", estilo: "dourado" } },
+    { tipo: "foto", midia: SLOP.galinhaQueijo },
+    { tipo: "foto", midia: SLOP.curryVermelho, poster: { titulo: "COMBO EM DOBRO 🔥", sub: "SÓ HOJE!!!", estilo: "neon" } },
+    { tipo: "foto", midia: SLOP.batataLinguica },
+    { tipo: "foto", midia: SLOP.donut, poster: { titulo: "Bom dia! ☕", sub: "Comece o dia com sabor 💛", estilo: "bomdia" } },
+    { tipo: "foto", midia: SLOP.peixeCurry, poster: { titulo: "DELICIOZO", sub: "Sabôr Autêntco do Chéf", estilo: "erro" } },
+    { tipo: "foto", midia: SLOP.assado, poster: { titulo: "Sextou com Sabor 🍷", sub: "Reserve já sua mesa ✨", estilo: "dourado" } },
+    { tipo: "foto", midia: SLOP.sopa },
+    { tipo: "foto", midia: SLOP.babka, poster: { titulo: "Feito com amor 💛", sub: "#gratidão #foodlover #delicia", estilo: "bomdia" } },
   ],
   profissional: [
     { tipo: "foto", midia: IMG.massaFresca },
@@ -203,33 +218,3 @@ export const COMPARACAO_PADRAO: { amador: TileComparacao[]; profissional: TileCo
     { tipo: "foto", midia: IMG.cozinhaAberta },
   ],
 };
-
-// ────────────────────────────────────────────────────────────────────────────────────────────
-// Portfólio — só trabalhos AUTORAIS da Procreating
-// ────────────────────────────────────────────────────────────────────────────────────────────
-
-export type Case = { titulo: string; cliente: string; segmento: string; video: Video };
-
-const CASES_R2 = "https://pub-f87d83578f1b4ce08acc561c934e7077.r2.dev";
-const r2 = (arquivo: string) => `${CASES_R2}/${encodeURIComponent(arquivo)}`;
-
-export const CASES_AUTORAIS: Case[] = [
-  {
-    titulo: "Aftermovie",
-    cliente: "Sophia XV",
-    segmento: "Evento social",
-    video: { src: r2("Aftermovie Sophia XV.mp4"), poster: "/images/restaurantes/case-sophia-xv.jpg", titulo: "Aftermovie — Sophia XV", origem: "autoral", formato: "horizontal" },
-  },
-  {
-    titulo: "Aftermovie",
-    cliente: "Futuro Previdência",
-    segmento: "Evento corporativo",
-    video: { src: r2("Futuro Previdência - After Movie.mp4"), poster: "/images/restaurantes/case-futuro-previdencia.jpg", titulo: "Aftermovie — Futuro Previdência", origem: "autoral", formato: "horizontal" },
-  },
-  {
-    titulo: "Filme do evento",
-    cliente: "Fernanda XV",
-    segmento: "Evento social",
-    video: { src: r2("Fernanda XV.mp4"), poster: "/images/restaurantes/case-fernanda-xv.jpg", titulo: "Fernanda XV", origem: "autoral", formato: "horizontal" },
-  },
-];

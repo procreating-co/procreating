@@ -5,13 +5,14 @@ import Image from "next/image";
 import { Play } from "lucide-react";
 import { feedPublicacoes, totalPublicacoes } from "./config";
 import { AMADOR, IMG, pad2, type Formato } from "./data";
+import { Investimento } from "./investimento";
 import { MarcadorFormato, PreviaPublicacao } from "./presenca-digital";
 import { OrigemNota, Reveal, SectionLabel, VideoMudo, useProposta } from "./primitives";
 
 /**
- * 04 · Projeto 2027 — proposta de CONTINUIDADE (parceria mensal), separada do documentário
- * gratuito. Quatro pilares com demonstrações concretas + entregáveis demonstrados.
- * Quantidades vêm de `proposta.oferta`. Sem preço (o único valor da página é o R$ 0,00).
+ * 04 · Projeto 2027 — projeto de 30 dias, separado do documentário gratuito. Quatro pilares com
+ * demonstrações concretas + entregáveis demonstrados + o investimento (`investimento.tsx`).
+ * Quantidades vêm de `proposta.oferta`; valores, de `proposta.investimento`.
  */
 
 // ────────────────────────────────────────────────────────────────────────────────────────────
@@ -240,6 +241,7 @@ export function Projeto2027() {
   const o = proposta.oferta;
 
   return (
+    <>
     <section id="projeto" className="bg-[#f4f3f1] px-5 py-24 text-[#0a0a0a] sm:px-8 lg:px-12 lg:py-36">
       <div className="mx-auto w-full max-w-[1400px]">
         <Reveal>
@@ -249,7 +251,7 @@ export function Projeto2027() {
         </Reveal>
         <Reveal delay={0.04}>
           <p className="mt-6 inline-block border border-black/25 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-black/70">
-            Parceria mensal · independente do documentário gratuito
+            Projeto de {o.duracaoDias} dias · independente do documentário gratuito
           </p>
         </Reveal>
         <Reveal delay={0.08}>
@@ -342,5 +344,7 @@ export function Projeto2027() {
         </div>
       </div>
     </section>
+    <Investimento />
+    </>
   );
 }

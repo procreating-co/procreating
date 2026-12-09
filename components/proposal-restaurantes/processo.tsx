@@ -9,7 +9,7 @@ import { AMADOR, IMG, VID, pad2, type Formato } from "./data";
 import { OrigemNota, Reveal, SectionLabel, VideoMudo, prefereMenosMovimento, useEmVista, useProposta } from "./primitives";
 
 /**
- * 06 · Nosso processo — cinco etapas com demonstração visual própria + ilustração animada do
+ * 05 · Nosso processo — cinco etapas com demonstração visual própria + ilustração animada do
  * ciclo mensal (SVG/CSS + framer-motion já existentes). Com movimento reduzido, tudo aparece
  * no estado final, sem animação.
  */
@@ -355,7 +355,7 @@ export function Processo() {
     <section id="processo" className="bg-[#f4f3f1] px-5 py-24 text-[#0a0a0a] sm:px-8 lg:px-12 lg:py-36">
       <div className="mx-auto w-full max-w-[1400px]">
         <Reveal>
-          <SectionLabel n="06" tone="light">
+          <SectionLabel n="05" tone="light">
             Nosso processo
           </SectionLabel>
         </Reveal>

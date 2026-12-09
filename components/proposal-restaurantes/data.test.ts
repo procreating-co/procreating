@@ -1,8 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { NOME_TOKEN, PROPOSTA_BASE, criarProposta, feedPublicacoes, rotaDe, totalPublicacoes, usuarioDe, whatsappHref } from "./config";
-import { AMADOR, CASES_AUTORAIS, COMPARACAO_PADRAO, IMG, VID } from "./data";
+import {
+  AGENDAMENTO_PROCREATING,
+  NOME_TOKEN,
+  PROPOSTA_BASE,
+  criarProposta,
+  feedPublicacoes,
+  rotaDe,
+  totalPublicacoes,
+  usuarioDe,
+  valorReferencia,
+  whatsappHref,
+} from "./config";
+import { AMADOR, COMPARACAO_PADRAO, IMG, SLOP, VID } from "./data";
 import { PROPOSTAS, propostaPorSlug } from "./propostas";
 
 const publicPath = (src: string) => path.join(process.cwd(), "public", src);
@@ -41,23 +52,41 @@ describe("proposta restaurantes · coerência da oferta", () => {
     expect(new Set(capas).size).toBe(capas.length);
   });
 
-  it("comparação de posicionamento: grades em pares de 9", () => {
+  it("comparação de posicionamento: grades em pares de 9; perfil A 100% gerado por IA", () => {
     expect(COMPARACAO_PADRAO.amador).toHaveLength(9);
     expect(COMPARACAO_PADRAO.profissional).toHaveLength(9);
+    expect(COMPARACAO_PADRAO.amador.every((t) => t.midia.origem === "ia")).toBe(true);
+    expect(COMPARACAO_PADRAO.profissional.some((t) => t.midia.origem === "ia")).toBe(false);
+  });
+});
+
+describe("proposta restaurantes · investimento", () => {
+  const inv = PROPOSTA_BASE.investimento;
+
+  it("pagamento único de R$ 3.500 abaixo da soma das entregas avulsas", () => {
+    expect(inv.valor).toBe(3500);
+    expect(valorReferencia(inv)).toBeGreaterThan(inv.valor);
+  });
+
+  it("parcelamento de 2x a 12x com o total crescendo a cada parcela", () => {
+    expect(inv.parcelas.map((p) => p.n)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    const totais = inv.parcelas.map((p) => p.valor * p.n);
+    expect(totais[0]).toBeGreaterThan(inv.valor);
+    for (let i = 1; i < totais.length; i++) expect(totais[i]).toBeGreaterThan(totais[i - 1]);
+    expect(inv.parcelas.at(-1)?.valor).toBe(332.88);
   });
 });
 
 describe("proposta restaurantes · personalização", () => {
   const p = criarProposta({ slug: "buffet-vetro", nome: "Buffet Vetro" });
 
-  it("preenche o nome nas mensagens de WhatsApp", () => {
+  it("preenche o nome na mensagem de WhatsApp; agendamento vai para o Calendly", () => {
     expect(p.whatsapp.documentario).toBe(
       "Olá! Recebi a proposta criativa para Buffet Vetro e gostaria de conversar sobre a produção do vídeo documental gratuito.",
     );
-    expect(p.whatsapp.encerramento).toBe(
-      "Olá! Conheci o projeto da Procreating para Buffet Vetro em 2027 e gostaria de conversar sobre a produção do nosso primeiro vídeo documental.",
-    );
     expect(p.whatsapp.documentario).not.toContain(NOME_TOKEN);
+    expect(p.agendamento).toBe(AGENDAMENTO_PROCREATING);
+    expect(new URL(p.agendamento).hostname).toBe("calendly.com");
   });
 
   it("deriva rota, usuário do feed e metadados", () => {
@@ -89,10 +118,9 @@ describe("proposta restaurantes · personalização", () => {
 });
 
 describe("proposta restaurantes · procedência e assets", () => {
-  it("mídias de terceiros nunca são marcadas como autorais; portfólio só autoral", () => {
+  it("mídias de terceiros e de IA nunca são marcadas como autorais", () => {
     for (const v of Object.values(VID)) expect(v.origem).not.toBe("autoral");
-    for (const i of [...Object.values(IMG), ...Object.values(AMADOR)]) expect(i.origem).not.toBe("autoral");
-    expect(CASES_AUTORAIS.every((c) => c.video.origem === "autoral")).toBe(true);
+    for (const i of [...Object.values(IMG), ...Object.values(AMADOR), ...Object.values(SLOP)]) expect(i.origem).not.toBe("autoral");
   });
 
   it("todos os arquivos locais referenciados existem", () => {
@@ -104,11 +132,10 @@ describe("proposta restaurantes · procedência e assets", () => {
       ...p.fotos.map((m) => m.src),
       ...p.feed.publicacoes.flatMap((x) => [...x.imagens.map((m) => m.src), ...(x.video ? [x.video.src] : [])]),
       ...p.frentes.map((f) => f.imagem.src),
-      ...p.portfolio.map((c) => c.video.poster),
-      ...[...p.comparacao.amador, ...p.comparacao.profissional].flatMap((t) => (t.tipo === "foto" ? [t.midia.src] : [])),
+      ...[...p.comparacao.amador, ...p.comparacao.profissional].map((t) => t.midia.src),
       ...(p.logo ? [p.logo.src] : []),
     ]);
-    const extras = [...Object.values(IMG), ...Object.values(AMADOR)].map((m) => m.src);
+    const extras = [...Object.values(IMG), ...Object.values(AMADOR), ...Object.values(SLOP)].map((m) => m.src);
     for (const src of [...locais, ...extras].filter((s) => s.startsWith("/"))) expect(fs.existsSync(publicPath(src)), src).toBe(true);
   });
 });
