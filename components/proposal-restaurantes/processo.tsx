@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { RotateCcw } from "lucide-react";
 import { feedPublicacoes } from "./config";
 import { AMADOR, IMG, VID, pad2, type Formato } from "./data";
-import { OrigemNota, Reveal, SectionLabel, VideoMudo, prefereMenosMovimento, useEmVista, useProposta } from "./primitives";
+import { Reveal, SectionLabel, VideoMudo, prefereMenosMovimento, useEmVista, useProposta } from "./primitives";
 
 /**
  * 05 · Nosso processo — cinco etapas com demonstração visual própria + ilustração animada do
@@ -162,11 +162,36 @@ function DemoEntrega() {
 }
 
 const ETAPAS: { n: string; titulo: string; desc: string; demo: () => ReactNode }[] = [
-  { n: "01", titulo: "Imersão estratégica", desc: "Conhecemos a marca, sua história e seus objetivos.", demo: () => <DemoImersao /> },
-  { n: "02", titulo: "Planejamento criativo", desc: "Definimos o que será produzido e como será apresentado.", demo: () => <DemoPlanejamento /> },
-  { n: "03", titulo: "Produção", desc: "Transformamos o planejamento em imagens.", demo: () => <DemoProducao /> },
-  { n: "04", titulo: "Pós-produção", desc: "Construímos a linguagem final dos conteúdos.", demo: () => <DemoPos /> },
-  { n: "05", titulo: "Entrega", desc: "Todo o conteúdo organizado para os próximos 30 dias.", demo: () => <DemoEntrega /> },
+  {
+    n: "01",
+    titulo: "Mapa mental da marca",
+    desc: "Mergulhamos na história, no público, no cardápio e nos diferenciais da casa, e organizamos tudo em um mapa mental que orienta cada conteúdo do mês.",
+    demo: () => <DemoImersao />,
+  },
+  {
+    n: "02",
+    titulo: "Roteiros e planejamento",
+    desc: "Escrevemos o roteiro de cada Reel, definimos cenas, direção de arte e o calendário editorial com as publicações dos 30 dias.",
+    demo: () => <DemoPlanejamento />,
+  },
+  {
+    n: "03",
+    titulo: "Captação",
+    desc: "Em uma captação planejada, filmamos e fotografamos a casa, os pratos e as pessoas com direção de luz, cor e ritmo.",
+    demo: () => <DemoProducao />,
+  },
+  {
+    n: "04",
+    titulo: "Edição e pós-produção",
+    desc: "Editamos os vídeos, tratamos cor e som e finalizamos fotos, posts e carrosséis na linguagem visual definida no mapa.",
+    demo: () => <DemoPos />,
+  },
+  {
+    n: "05",
+    titulo: "Entrega",
+    desc: "Você recebe Reels, fotografias, posts e carrosséis prontos, organizados no calendário dos próximos 30 dias.",
+    demo: () => <DemoEntrega />,
+  },
 ];
 
 // ────────────────────────────────────────────────────────────────────────────────────────────
@@ -355,9 +380,7 @@ export function Processo() {
     <section id="processo" className="bg-[#f4f3f1] px-5 py-24 text-[#0a0a0a] sm:px-8 lg:px-12 lg:py-36">
       <div className="mx-auto w-full max-w-[1400px]">
         <Reveal>
-          <SectionLabel n="05" tone="light">
-            Nosso processo
-          </SectionLabel>
+          <SectionLabel tone="light">Como fazemos</SectionLabel>
         </Reveal>
         <Reveal delay={0.06}>
           <h2 className="mt-8 max-w-[16ch] font-display text-[clamp(2.2rem,5.6vw,4.75rem)] font-light leading-[1] tracking-tight">
@@ -382,7 +405,6 @@ export function Processo() {
           ))}
         </ol>
         <div className="border-t border-black/15" />
-        <OrigemNota origem={IMG.salaoNoite.origem} tone="light" className="mt-4 block" />
 
         <FluxoMensal />
       </div>

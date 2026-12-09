@@ -7,7 +7,6 @@ import { ArrowDown, CalendarDays, Pause, Play } from "lucide-react";
 import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
 import { whatsappHref, type PropostaRestaurante } from "./config";
 import type { Video } from "./data";
-import { Documentario } from "./documentario";
 import { Posicionamento } from "./posicionamento";
 import { PresencaDigital } from "./presenca-digital";
 import { PropostaProvider, Reveal, VideoModal, WhatsappIcon, prefereMenosMovimento, useProposta } from "./primitives";
@@ -19,8 +18,8 @@ import { Projeto2027 } from "./projeto-2027";
  * Mesma página para a base (`/proposta/restaurantes`) e para as versões personalizadas
  * (`/proposta/restaurantes/<slug>`): tudo que muda vem de `proposta` (ver `config.ts`).
  *
- * Ordem: Capa → 01 Posicionamento → 02 Seu próximo mês → 03 O primeiro passo (documentário
- * gratuito) → 04 Projeto 2027 (com o investimento) → 05 Nosso processo → 06 Encerramento.
+ * Ordem: Capa → 01 Posicionamento → 02 Seu próximo mês → 03 O que fazemos (estratégia e
+ * entregas → investimento → como fazemos, passo a passo) → 04 Encerramento.
  */
 
 const PX = "px-5 sm:px-8 lg:px-12";
@@ -183,7 +182,7 @@ function Encerramento() {
         <Reveal>
           <p className="flex items-center gap-3.5 font-mono text-[0.72rem] uppercase tracking-[0.28em] text-white/75 sm:text-[0.8rem]">
             <span className="h-px w-8 bg-white/35 sm:w-12" aria-hidden="true" />
-            06 — Procreating Co. × {proposta.nome}
+            04 — Procreating Co. × {proposta.nome}
           </p>
         </Reveal>
         <Reveal delay={0.06}>
@@ -192,8 +191,8 @@ function Encerramento() {
           </h2>
         </Reveal>
         <Reveal delay={0.1}>
-          <p className="mt-6 font-display text-[clamp(1.2rem,2.4vw,1.9rem)] font-light tracking-tight text-white/65">
-            O primeiro vídeo é por nossa conta.
+          <p className="mt-6 max-w-[34ch] font-display text-[clamp(1.2rem,2.4vw,1.9rem)] font-light leading-snug tracking-tight text-white/65">
+            Em uma reunião de alinhamento, desenhamos juntos o próximo mês do seu restaurante.
           </p>
         </Reveal>
         <Reveal delay={0.14}>
@@ -209,27 +208,20 @@ function Encerramento() {
         </Reveal>
 
         <footer className="mt-28 border-t border-white/10 pt-10 lg:mt-40">
-          <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2.5 text-white/85">
-                <ProcreatingMark className="size-6" />
-                <span className="text-sm font-medium uppercase tracking-[0.3em]">Procreating Co.</span>
-              </div>
-              <p className="mt-5 font-display text-2xl font-light tracking-tight text-white/70 sm:text-3xl">
-                Grandes negócios merecem grandeza.
-              </p>
-            </div>
-            <p className="max-w-xs font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] text-white/40 sm:text-right">
-              Imagens marcadas como ilustrativas ou referência não são trabalhos da Procreating.
-            </p>
+          <div className="flex items-center gap-2.5 text-white/85">
+            <ProcreatingMark className="size-6" />
+            <span className="text-sm font-medium uppercase tracking-[0.3em]">Procreating Co.</span>
           </div>
+          <p className="mt-5 font-display text-2xl font-light tracking-tight text-white/70 sm:text-3xl">
+            Grandes negócios merecem grandeza.
+          </p>
         </footer>
       </div>
     </section>
   );
 }
 
-/** CTA persistente só no mobile: depois do documentário, fora das seções que já têm CTA ou interação. */
+/** CTA persistente só no mobile: depois do "Seu próximo mês", fora das seções que já têm CTA ou interação. */
 function CtaMovel() {
   const { proposta } = useProposta();
   const [visivel, setVisivel] = useState(false);
@@ -241,8 +233,8 @@ function CtaMovel() {
     };
     const calc = () => {
       raf = 0;
-      const doc = document.getElementById("documentario")?.getBoundingClientRect();
-      const passou = !!doc && doc.bottom < 0;
+      const presenca = document.getElementById("presenca")?.getBoundingClientRect();
+      const passou = !!presenca && presenca.bottom < 0;
       setVisivel(passou && !naTela("encerramento") && !naTela("presenca") && !naTela("investimento"));
     };
     const onScroll = () => {
@@ -262,7 +254,7 @@ function CtaMovel() {
     <AnimatePresence>
       {visivel && (
         <motion.a
-          href={whatsappHref(proposta.whatsapp.digits, proposta.whatsapp.documentario)}
+          href={whatsappHref(proposta.whatsapp.digits, proposta.whatsapp.mensagem)}
           target="_blank"
           rel="noopener noreferrer"
           initial={{ opacity: 0, y: 16 }}
@@ -272,7 +264,7 @@ function CtaMovel() {
           className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-black shadow-[0_2px_12px_rgba(0,0,0,0.25)] md:hidden"
         >
           <WhatsappIcon className="size-4" />
-          Primeiro vídeo
+          Conversar
         </motion.a>
       )}
     </AnimatePresence>
@@ -294,7 +286,6 @@ export function RestaurantesProposal({ proposta }: { proposta: PropostaRestauran
           <Capa />
           <Posicionamento />
           <PresencaDigital />
-          <Documentario />
           <Projeto2027 />
           <Processo />
           <Encerramento />

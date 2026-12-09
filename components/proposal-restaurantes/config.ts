@@ -46,13 +46,13 @@ export type PropostaRestaurante = {
   abertura: { video: Video; poster: string; /** corta o loop antes de assinaturas de marca */ fimLoop?: number };
   /** Acervo de fotografias usado na galeria, moodboard e exemplos. */
   fotos: Midia[];
-  documentario: { referencia: Video; frames: Midia[] };
   comparacao: { amador: TileComparacao[]; profissional: TileComparacao[] };
   feed: { usuario: string; bio: string; publicacoes: Publicacao[] };
   frentes: Frente[];
   oferta: Oferta;
   investimento: Investimento;
-  whatsapp: { digits: string; documentario: string };
+  /** WhatsApp do CTA flutuante (mobile). */
+  whatsapp: { digits: string; mensagem: string };
   /** Link de agendamento do CTA final ("Agendar minha primeira produção."). */
   agendamento: string;
   meta: { titulo: string; descricao: string; indexavel: boolean };
@@ -126,9 +126,8 @@ export function criarProposta(e: PropostaEntrada): PropostaRestaurante {
   const nomeEmFrase = e.nomeEmFrase ?? e.nome;
   const whatsapp = {
     digits: e.whatsapp?.digits ?? WHATSAPP_PROCREATING,
-    documentario: preencher(
-      e.whatsapp?.documentario ??
-        `Olá! Recebi a proposta criativa para ${NOME_TOKEN} e gostaria de conversar sobre a produção do vídeo documental gratuito.`,
+    mensagem: preencher(
+      e.whatsapp?.mensagem ?? `Olá! Recebi a proposta criativa da Procreating para ${NOME_TOKEN} e gostaria de conversar sobre o projeto.`,
       nomeEmFrase,
     ),
   };
@@ -142,7 +141,6 @@ export function criarProposta(e: PropostaEntrada): PropostaRestaurante {
     fotos:
       e.fotos ??
       [IMG.massaFresca, IMG.bartender, IMG.salaoNoite, IMG.mesaPosta, IMG.pratosMesa, IMG.drinkEspuma, IMG.loucas, IMG.cozinhaAberta, IMG.jantarVelas, IMG.castanhas],
-    documentario: e.documentario ?? { referencia: VID.cozinha, frames: [IMG.entrevista, IMG.cozinhaAberta, IMG.mesaPosta] },
     comparacao: e.comparacao ?? COMPARACAO_PADRAO,
     feed: e.feed ?? {
       usuario: usuarioDe(e.nome),
@@ -171,13 +169,12 @@ export const PROPOSTA_BASE = criarProposta({
   feed: { usuario: "seurestaurante", bio: "Gastronomia, atmosfera e pessoas.", publicacoes: PUBLICACOES_PADRAO },
   whatsapp: {
     digits: WHATSAPP_PROCREATING,
-    documentario:
-      "Olá! Recebi a proposta criativa da Procreating para restaurantes e gostaria de conversar sobre a produção do vídeo documental gratuito.",
+    mensagem: "Olá! Recebi a proposta criativa da Procreating para restaurantes e gostaria de conversar sobre o projeto.",
   },
   meta: {
     titulo: "Projeto Criativo 2027 para Restaurantes | Procreating Co.",
     descricao:
-      "Produção audiovisual, fotografia e planejamento de conteúdo para restaurantes. O primeiro vídeo documental é por nossa conta.",
+      "Estratégia, produção audiovisual, fotografia e planejamento de conteúdo para restaurantes: um mês inteiro de conteúdo em 30 dias.",
     indexavel: true,
   },
 });

@@ -3,15 +3,16 @@
 import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import { Play } from "lucide-react";
-import { feedPublicacoes, totalPublicacoes } from "./config";
+import { feedPublicacoes, totalPublicacoes, type Oferta } from "./config";
 import { AMADOR, IMG, pad2, type Formato } from "./data";
 import { Investimento } from "./investimento";
 import { MarcadorFormato, PreviaPublicacao } from "./presenca-digital";
-import { OrigemNota, Reveal, SectionLabel, VideoMudo, useProposta } from "./primitives";
+import { Reveal, SectionLabel, VideoMudo, useProposta } from "./primitives";
 
 /**
- * 04 · Projeto 2027 — projeto de 30 dias, separado do documentário gratuito. Quatro pilares com
- * demonstrações concretas + entregáveis demonstrados + o investimento (`investimento.tsx`).
+ * 03 · O que fazemos — como funciona (estratégia, produção, entrega), quatro pilares com
+ * demonstrações, entregáveis demonstrados e o investimento (`investimento.tsx`). O passo a passo
+ * vem logo depois, em `processo.tsx`, ainda dentro do bloco 03.
  * Quantidades vêm de `proposta.oferta`; valores, de `proposta.investimento`.
  */
 
@@ -160,6 +161,31 @@ function Consistencia() {
   );
 }
 
+/** O que acontece em cada fase, em linguagem de cliente. */
+const comoFunciona = (o: Oferta) => [
+  {
+    titulo: "A estratégia",
+    texto:
+      "Antes de gravar qualquer coisa, entendemos o restaurante: história, público, cardápio, diferenciais e o que faz alguém escolher a sua mesa. Isso vira a direção de todo o mês.",
+    itens: ["Mapa mental da marca", "Frentes criativas de conteúdo", "Linguagem visual: luz, cor e ritmo", `Calendário editorial de ${o.duracaoDias} dias`],
+  },
+  {
+    titulo: "A produção",
+    texto: `Com os roteiros aprovados, fazemos ${o.captacoes === 1 ? "uma captação planejada" : `${o.captacoes} captações planejadas`}: vídeo e fotografia da casa, dos pratos e das pessoas, pensados para render um mês inteiro de conteúdo.`,
+    itens: ["Roteiro de cada Reel", "Direção de cena e de arte", "Captação de vídeo e fotografia", "Edição, cor e som"],
+  },
+  {
+    titulo: "A entrega",
+    texto: `Tudo pronto e organizado para os próximos ${o.duracaoDias} dias, com cada publicação no seu dia e no seu formato.`,
+    itens: [
+      `${pad2(o.reels)} Reels autorais`,
+      `${pad2(o.fotografias)} fotografias profissionais`,
+      `${pad2(o.postsCarrosseis)} posts e carrosséis`,
+      `${totalPublicacoes(o)} publicações planejadas no calendário`,
+    ],
+  },
+];
+
 const pilares = (dias: number): { n: string; titulo: string; desc: string; visual: () => ReactNode }[] => [
   { n: "01", titulo: "Estratégia", desc: "Uma comunicação com direção, propósito e objetivos definidos.", visual: () => <MapaEditorial /> },
   { n: "02", titulo: "Identidade", desc: "Uma linguagem visual própria e reconhecível.", visual: () => <Moodboard /> },
@@ -245,13 +271,13 @@ export function Projeto2027() {
     <section id="projeto" className="bg-[#f4f3f1] px-5 py-24 text-[#0a0a0a] sm:px-8 lg:px-12 lg:py-36">
       <div className="mx-auto w-full max-w-[1400px]">
         <Reveal>
-          <SectionLabel n="04" tone="light">
-            Projeto {proposta.ano}
+          <SectionLabel n="03" tone="light">
+            O que fazemos
           </SectionLabel>
         </Reveal>
         <Reveal delay={0.04}>
           <p className="mt-6 inline-block border border-black/25 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-black/70">
-            Projeto de {o.duracaoDias} dias · independente do documentário gratuito
+            Projeto {proposta.ano} · {o.duracaoDias} dias
           </p>
         </Reveal>
         <Reveal delay={0.08}>
@@ -264,6 +290,27 @@ export function Projeto2027() {
             Uma estratégia clara, uma nova direção audiovisual e todo o conteúdo necessário para construir o próximo mês da sua marca.
           </p>
         </Reveal>
+
+        {/* Como funciona */}
+        <ol className="mt-16 grid gap-px bg-black/15 lg:mt-24 lg:grid-cols-3">
+          {comoFunciona(o).map((c, i) => (
+            <li key={c.titulo} className="bg-[#f4f3f1] py-8 lg:px-8 lg:py-0 lg:first:pl-0 lg:last:pr-0">
+              <Reveal delay={i * 0.08}>
+                <p className="font-mono text-xs text-black/45">{pad2(i + 1)}</p>
+                <h3 className="mt-3 font-display text-3xl font-light tracking-tight sm:text-4xl">{c.titulo}</h3>
+                <p className="mt-4 text-base leading-relaxed text-black/65">{c.texto}</p>
+                <ul className="mt-6 space-y-2 border-t border-black/15 pt-5">
+                  {c.itens.map((x) => (
+                    <li key={x} className="flex gap-3 text-sm text-black/80">
+                      <span className="mt-2 h-px w-3 shrink-0 bg-black/40" aria-hidden="true" />
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
 
         {/* Pilares */}
         <div className="mt-16 grid gap-x-12 gap-y-16 lg:mt-24 lg:grid-cols-2 lg:gap-y-24">
@@ -280,7 +327,6 @@ export function Projeto2027() {
             </Reveal>
           ))}
         </div>
-        <OrigemNota origem={IMG.massaFresca.origem} tone="light" className="mt-8 block" />
 
         {/* Entregáveis */}
         <div id="entregaveis" className="mt-28 lg:mt-40">

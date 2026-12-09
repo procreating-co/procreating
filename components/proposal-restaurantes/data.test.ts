@@ -81,10 +81,8 @@ describe("proposta restaurantes · personalização", () => {
   const p = criarProposta({ slug: "buffet-vetro", nome: "Buffet Vetro" });
 
   it("preenche o nome na mensagem de WhatsApp; agendamento vai para o Calendly", () => {
-    expect(p.whatsapp.documentario).toBe(
-      "Olá! Recebi a proposta criativa para Buffet Vetro e gostaria de conversar sobre a produção do vídeo documental gratuito.",
-    );
-    expect(p.whatsapp.documentario).not.toContain(NOME_TOKEN);
+    expect(p.whatsapp.mensagem).toBe("Olá! Recebi a proposta criativa da Procreating para Buffet Vetro e gostaria de conversar sobre o projeto.");
+    expect(p.whatsapp.mensagem).not.toContain(NOME_TOKEN);
     expect(p.agendamento).toBe(AGENDAMENTO_PROCREATING);
     expect(new URL(p.agendamento).hostname).toBe("calendly.com");
   });
@@ -110,7 +108,7 @@ describe("proposta restaurantes · personalização", () => {
   });
 
   it("CTAs abrem o WhatsApp oficial com a mensagem pré-preenchida", () => {
-    const url = new URL(whatsappHref(p.whatsapp.digits, p.whatsapp.documentario));
+    const url = new URL(whatsappHref(p.whatsapp.digits, p.whatsapp.mensagem));
     expect(url.hostname).toBe("wa.me");
     expect(url.pathname).toBe("/5551982205917");
     expect(url.searchParams.get("text")).toContain("Buffet Vetro");
@@ -118,17 +116,25 @@ describe("proposta restaurantes · personalização", () => {
 });
 
 describe("proposta restaurantes · procedência e assets", () => {
-  it("mídias de terceiros e de IA nunca são marcadas como autorais", () => {
-    for (const v of Object.values(VID)) expect(v.origem).not.toBe("autoral");
-    for (const i of [...Object.values(IMG), ...Object.values(AMADOR), ...Object.values(SLOP)]) expect(i.origem).not.toBe("autoral");
+  it("vídeos e quadros são da Procreating; imagens de IA nunca são marcadas como autorais", () => {
+    for (const v of Object.values(VID)) expect(v.origem).toBe("autoral");
+    for (const i of [...Object.values(IMG), ...Object.values(AMADOR)]) expect(i.origem).toBe("autoral");
+    for (const i of Object.values(SLOP)) expect(i.origem).toBe("ia");
+  });
+
+  it("nenhuma menção a gratuidade ou a referência de terceiros nos textos da proposta", () => {
+    const dir = path.join(process.cwd(), "components/proposal-restaurantes");
+    const fontes = fs.readdirSync(dir).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts"));
+    for (const f of fontes) {
+      const s = fs.readFileSync(path.join(dir, f), "utf8");
+      expect(s, f).not.toMatch(/gratuit|R\$ ?0,00|por nossa conta|Referência criativa|não é trabalho da Procreating/i);
+    }
   });
 
   it("todos os arquivos locais referenciados existem", () => {
     const locais = todas.flatMap((p) => [
       p.abertura.poster,
       p.abertura.video.src,
-      p.documentario.referencia.src,
-      ...p.documentario.frames.map((m) => m.src),
       ...p.fotos.map((m) => m.src),
       ...p.feed.publicacoes.flatMap((x) => [...x.imagens.map((m) => m.src), ...(x.video ? [x.video.src] : [])]),
       ...p.frentes.map((f) => f.imagem.src),

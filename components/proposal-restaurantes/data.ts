@@ -4,18 +4,15 @@
  * `config.ts`, que monta uma `PropostaRestaurante` a partir destes padrões.
  *
  * PROCEDÊNCIA DAS MÍDIAS — cada mídia declara `origem`, e a página rotula sozinha:
- *  - "autoral":      trabalho real da Procreating (sem rótulo de ressalva);
- *  - "referencia":   referência criativa de terceiros;
- *  - "ilustrativo":  imagem ilustrativa;
- *  - "ia":           imagem gerada por IA, de domínio público (Wikimedia Commons), usada só
- *                    como exemplo de "AI slop" no perfil amador da comparação.
- * Hoje NÃO há material gastronômico autoral no projeto: as imagens `ilustrativo-*` são quadros
- * recortados (sem legendas/logos) do repertório de referências do Nikō (`public/videos/nikoba`),
- * vídeos de terceiros. As `ilustrativo-amador-*-plano` são essas mesmas imagens propositalmente
- * sem tratamento, para os comparadores antes/depois.
+ *  - "autoral": trabalho da Procreating (sem rótulo);
+ *  - "ia":      imagem gerada por IA, de domínio público (Wikimedia Commons), usada só como
+ *               exemplo de "AI slop" no perfil amador da comparação.
+ * Os vídeos em `public/videos/nikoba` são edições da Procreating; as imagens `ilustrativo-*`
+ * são quadros desses vídeos (o nome do arquivo é histórico). As `ilustrativo-amador-*-plano`
+ * são esses mesmos quadros sem tratamento, para os comparadores antes/depois.
  */
 
-export type Origem = "autoral" | "referencia" | "ilustrativo" | "ia";
+export type Origem = "autoral" | "ia";
 
 export type Midia = { src: string; alt: string; origem: Origem };
 
@@ -30,8 +27,6 @@ export type Video = {
 
 export const ROTULO_ORIGEM: Record<Origem, string | null> = {
   autoral: null,
-  referencia: "Referência criativa · não é trabalho da Procreating",
-  ilustrativo: "Imagem ilustrativa",
   ia: "Imagem gerada por IA · domínio público",
 };
 
@@ -47,7 +42,7 @@ export const pad2 = (n: number) => String(n).padStart(2, "0");
 const ilus = (nome: string, alt: string): Midia => ({
   src: `/images/restaurantes/ilustrativo-${nome}.jpg`,
   alt,
-  origem: "ilustrativo",
+  origem: "autoral",
 });
 
 export const IMG = {
@@ -63,7 +58,6 @@ export const IMG = {
   drinkEspuma: ilus("drink-espuma", "Drink com espuma servido em copo alto"),
   drink: ilus("drink", "Drink claro servido sobre o balcão"),
   encontro: ilus("encontro", "Amigos conversando à mesa junto à janela"),
-  entrevista: ilus("entrevista", "Dois sócios à mesa, provando uma receita da casa"),
   fogo: ilus("fogo", "Frigideira sobre a chama do fogão"),
   heroPoster: ilus("hero-poster", "Equipe preparando o salão antes da abertura"),
   ingrediente: ilus("ingrediente", "Mãos descascando uma castanha"),
@@ -85,14 +79,14 @@ export const AMADOR = {
 } satisfies Record<string, Midia>;
 
 // ────────────────────────────────────────────────────────────────────────────────────────────
-// Vídeos de referência (terceiros) — hospedados em `public/videos/nikoba`
+// Vídeos da Procreating — hospedados em `public/videos/nikoba`
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
 const ref = (arquivo: string, titulo: string, poster: string, formato: Video["formato"]): Video => ({
   src: `/videos/nikoba/${arquivo}.mp4`,
   poster,
   titulo,
-  origem: "referencia",
+  origem: "autoral",
   formato,
 });
 

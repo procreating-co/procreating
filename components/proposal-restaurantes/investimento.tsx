@@ -7,7 +7,7 @@ import { brl, valorReferencia } from "./config";
 import { Reveal, prefereMenosMovimento, useEmVista, useProposta } from "./primitives";
 
 /**
- * 04 · Projeto — o investimento, com EMPILHAMENTO DE VALOR: cada entrega entra na pilha com o
+ * 03 · O que fazemos — o investimento, com EMPILHAMENTO DE VALOR: cada entrega entra na pilha com o
  * valor de contratá-la separadamente, o total sobe, é riscado, e aparece o pagamento único.
  * Depois, simulador de parcelas (tabela de `proposta.investimento.parcelas`).
  * Com movimento reduzido, tudo aparece no estado final.
@@ -243,8 +243,7 @@ export function Investimento() {
 
         <p className="mt-12 max-w-3xl font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-white/40">
           Valores avulsos de referência, com base em faixas públicas de mercado para cada serviço contratado separadamente.
-          Parcelamento no cartão com acréscimo; o total de cada opção aparece na simulação. O documentário do primeiro passo
-          continua gratuito e independente deste projeto.
+          Parcelamento no cartão com acréscimo; o total de cada opção aparece na simulação.
         </p>
       </div>
     </section>

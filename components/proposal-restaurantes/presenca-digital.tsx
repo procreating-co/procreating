@@ -207,7 +207,7 @@ function Feed() {
           >
             <div className="mb-3 flex items-center justify-between">
               <Dialog.Title className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/60">
-                Simulação ilustrativa
+                Prévia da publicação
               </Dialog.Title>
               <Dialog.Close aria-label="Fechar prévia" className="flex size-11 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white">
                 <X className="size-5" />
@@ -374,9 +374,7 @@ export function PresencaDigital() {
                   : `${OFERTA.reels} Reels e ${OFERTA.postsCarrosseis} posts em ${OFERTA.duracaoDias} dias. Toque em um dia.`}
               </p>
               <p className="mt-6 font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] text-black/50">
-                Simulação criativa · imagens ilustrativas.
-                <br />
-                Não são trabalhos realizados para {proposta.nomeEmFrase}.
+                Simulação criativa com conteúdos da Procreating.
               </p>
             </Reveal>
           </div>
