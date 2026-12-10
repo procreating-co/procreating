@@ -18,6 +18,9 @@ public/videos/*
 # Vídeo "Quem sou eu" da LP /lp/brunamontenegro (bloco Sobre, ~9.6MB) — mesma exceção.
 !public/videos/bruna/
 !public/videos/bruna/*.mp4
+# Fundo do hero da proposta /proposta/nicolekaspary (2 recortes, ~2.7MB no total) — mesma exceção.
+!public/videos/nicolekaspary/
+!public/videos/nicolekaspary/*.mp4
 
 # Apresentação offline (offline/, ver OFFLINE_PRESENTATION.md) — app separado, nunca vai pro deploy.
 offline/
