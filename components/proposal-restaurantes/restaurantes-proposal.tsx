@@ -7,6 +7,7 @@ import { ArrowDown, CalendarDays, Pause, Play } from "lucide-react";
 import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
 import { whatsappHref, type PropostaRestaurante } from "./config";
 import type { Video } from "./data";
+import { EstudoPerfil, Formatos, Oportunidades } from "./estudo";
 import { Posicionamento } from "./posicionamento";
 import { PresencaDigital } from "./presenca-digital";
 import { PropostaProvider, Reveal, VideoModal, WhatsappIcon, prefereMenosMovimento, useProposta } from "./primitives";
@@ -57,7 +58,7 @@ function Topo() {
 
 function Capa() {
   const { proposta } = useProposta();
-  const { abertura } = proposta;
+  const { abertura, estudo } = proposta;
   const ref = useRef<HTMLVideoElement>(null);
   const [tocando, setTocando] = useState(false);
   const pausadoPeloUsuario = useRef(false);
@@ -97,7 +98,7 @@ function Capa() {
   };
 
   return (
-    <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-black">
+    <section className={`relative flex flex-col justify-end overflow-hidden bg-black ${estudo ? "min-h-[82svh] lg:min-h-[86vh]" : "min-h-[100svh]"}`}>
       <video
         ref={ref}
         className="absolute inset-0 h-full w-full object-cover"
@@ -110,7 +111,8 @@ function Capa() {
         aria-hidden="true"
         tabIndex={-1}
       />
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20" aria-hidden="true" />
+      <div className={`absolute inset-0 ${estudo ? "bg-black/55" : "bg-gradient-to-t from-black via-black/40 to-black/20"}`} aria-hidden="true" />
+      {estudo && <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black to-transparent" aria-hidden="true" />}
 
       <div className={`relative ${PX} pb-14 pt-32 sm:pb-20 lg:pb-24`}>
         <div className={WRAP}>
@@ -121,6 +123,22 @@ function Capa() {
               </div>
             </Reveal>
           )}
+          {estudo ? (
+            <>
+              <Reveal delay={0.08}>
+                <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-white/70">Procreating Co. | {estudo.rotulo}</p>
+              </Reveal>
+              <Reveal delay={0.14}>
+                <h1 className="mt-6 max-w-[17ch] font-display text-[clamp(2.4rem,6.4vw,5.75rem)] font-light leading-[0.98] tracking-tight text-white">
+                  {estudo.capa.titulo}
+                </h1>
+              </Reveal>
+              <Reveal delay={0.22}>
+                <p className="mt-6 max-w-[52ch] text-[clamp(1rem,1.6vw,1.25rem)] leading-relaxed text-white/70 sm:mt-8">{estudo.capa.sub}</p>
+              </Reveal>
+            </>
+          ) : (
+          <>
           <Reveal delay={0.12}>
             <h1 className="font-display font-light tracking-tight text-white">
               <span className="block break-words text-[clamp(3rem,11vw,9.5rem)] leading-[0.9]">{proposta.nome},</span>{" "}
@@ -134,6 +152,8 @@ function Capa() {
               A vontade de conhecer seu restaurante começa muito antes da reserva.
             </h2>
           </Reveal>
+          </>
+          )}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -141,10 +161,10 @@ function Capa() {
             className="mt-8 flex flex-wrap items-center justify-between gap-6 sm:mt-12"
           >
             <a
-              href="#posicionamento"
+              href={estudo ? "#estudo" : "#posicionamento"}
               onClick={(e) => {
                 e.preventDefault();
-                rolarPara("posicionamento");
+                rolarPara(estudo ? "estudo" : "posicionamento");
               }}
               className="group inline-flex min-h-11 items-center gap-3 text-white/60 transition-colors hover:text-white"
             >
@@ -157,6 +177,11 @@ function Capa() {
       </div>
 
       <div className="absolute bottom-4 right-5 flex items-center gap-3 sm:right-8 lg:right-12">
+        {estudo && (
+          <span className="hidden font-mono text-[9px] uppercase tracking-[0.18em] text-white/45 sm:inline">
+            Imagens: produção Procreating Co. · referência
+          </span>
+        )}
         <button
           type="button"
           onClick={alternar}
@@ -174,7 +199,7 @@ function Capa() {
 // 06 · Encerramento
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
-function Encerramento() {
+function Encerramento({ n = "03" }: { n?: string }) {
   const { proposta } = useProposta();
   return (
     <section id="encerramento" className={`bg-black ${PX} pb-16 pt-24 text-white lg:pb-20 lg:pt-36`}>
@@ -182,7 +207,7 @@ function Encerramento() {
         <Reveal>
           <p className="flex items-center gap-3.5 font-mono text-[0.72rem] uppercase tracking-[0.28em] text-white/75 sm:text-[0.8rem]">
             <span className="h-px w-8 bg-white/35 sm:w-12" aria-hidden="true" />
-            03 — Procreating Co. × {proposta.nome}
+            {n} — Procreating Co. × {proposta.nome}
           </p>
         </Reveal>
         <Reveal delay={0.06}>
@@ -205,6 +230,17 @@ function Encerramento() {
             <CalendarDays className="size-5" />
             Agendar minha primeira produção.
           </a>
+          {proposta.estudo && (
+            <a
+              href={whatsappHref(proposta.whatsapp.digits, proposta.whatsapp.mensagem)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex min-h-14 items-center gap-3 border border-white/40 px-7 text-base font-medium text-white transition-colors hover:border-white sm:ml-4"
+            >
+              <WhatsappIcon className="size-5" />
+              Conversar pelo WhatsApp
+            </a>
+          )}
         </Reveal>
 
         <footer className="mt-28 border-t border-white/10 pt-10 lg:mt-40">
@@ -233,9 +269,9 @@ function CtaMovel() {
     };
     const calc = () => {
       raf = 0;
-      const presenca = document.getElementById("presenca")?.getBoundingClientRect();
+      const presenca = (document.getElementById("presenca") ?? document.getElementById("estudo"))?.getBoundingClientRect();
       const passou = !!presenca && presenca.bottom < 0;
-      setVisivel(passou && !naTela("encerramento") && !naTela("presenca") && !naTela("investimento"));
+      setVisivel(passou && !naTela("encerramento") && !naTela("presenca") && !naTela("estudo") && !naTela("investimento"));
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(calc);
@@ -284,11 +320,23 @@ export function RestaurantesProposal({ proposta }: { proposta: PropostaRestauran
           <Topo />
 
           <Capa />
-          <Posicionamento />
-          <PresencaDigital />
-          <Projeto2027 />
-          <Processo />
-          <Encerramento />
+          {proposta.estudo ? (
+            <>
+              <EstudoPerfil />
+              <Formatos />
+              <Projeto2027 n="03" compacto />
+              <Oportunidades n="04" />
+              <Encerramento n="05" />
+            </>
+          ) : (
+            <>
+              <Posicionamento />
+              <PresencaDigital />
+              <Projeto2027 />
+              <Processo />
+              <Encerramento />
+            </>
+          )}
 
           <CtaMovel />
           <VideoModal video={video} onClose={() => setVideo(null)} />

@@ -11,6 +11,7 @@ import {
   type TileComparacao,
   type Video,
 } from "./data";
+import type { Estudo } from "./estudos";
 
 /**
  * CONFIGURAÇÃO de uma proposta para restaurante. A página base (`/proposta/restaurantes`) usa
@@ -56,6 +57,8 @@ export type PropostaRestaurante = {
   /** Link de agendamento do CTA final ("Agendar minha primeira produção."). */
   agendamento: string;
   meta: { titulo: string; descricao: string; indexavel: boolean };
+  /** Estudo de prospecção personalizado (`estudos.ts`). `null` = página-modelo, sem estudo. */
+  estudo: Estudo | null;
 };
 
 export type PropostaEntrada = { slug: string | null; nome: string } & Partial<Omit<PropostaRestaurante, "slug" | "nome">>;
@@ -152,6 +155,7 @@ export function criarProposta(e: PropostaEntrada): PropostaRestaurante {
     investimento: e.investimento ?? INVESTIMENTO_PADRAO,
     whatsapp,
     agendamento: e.agendamento ?? AGENDAMENTO_PROCREATING,
+    estudo: e.estudo ?? null,
     meta: e.meta ?? {
       titulo: `Projeto Criativo ${e.ano ?? 2027} · ${e.nome} | Procreating Co.`,
       descricao: `Uma nova perspectiva para ${nomeEmFrase}. Projeto criativo da Procreating Co.`,

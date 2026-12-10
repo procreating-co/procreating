@@ -193,7 +193,8 @@ const entregaveis = (o: Oferta) => [
   { n: o.duracaoDias, rotulo: "Dias de conteúdo" },
 ];
 
-export function Projeto2027() {
+/** `compacto`: sem os pilares ilustrativos (versões personalizadas, para o investimento chegar antes). */
+export function Projeto2027({ n = "02", compacto = false }: { n?: string; compacto?: boolean }) {
   const { proposta } = useProposta();
   const o = proposta.oferta;
 
@@ -202,7 +203,7 @@ export function Projeto2027() {
     <section id="projeto" className="bg-[#f4f3f1] px-5 py-24 text-[#0a0a0a] sm:px-8 lg:px-12 lg:py-36">
       <div className="mx-auto w-full max-w-[1400px]">
         <Reveal>
-          <SectionLabel n="02" tone="light">
+          <SectionLabel n={n} tone="light">
             O que fazemos
           </SectionLabel>
         </Reveal>
@@ -223,6 +224,7 @@ export function Projeto2027() {
         </Reveal>
 
         {/* Pilares */}
+        {!compacto && (
         <div className="mt-16 grid gap-x-12 gap-y-16 lg:mt-24 lg:grid-cols-2 lg:gap-y-24">
           {pilares(o.duracaoDias).map((p, i) => (
             <Reveal key={p.n} delay={(i % 2) * 0.08}>
@@ -238,8 +240,10 @@ export function Projeto2027() {
           ))}
         </div>
 
+        )}
+
         {/* Entregáveis */}
-        <div id="entregaveis" className="mt-28 lg:mt-40">
+        <div id="entregaveis" className={compacto ? "mt-16 lg:mt-20" : "mt-28 lg:mt-40"}>
           <Reveal>
             <h3 className="max-w-[16ch] font-display text-[clamp(2rem,5vw,4.25rem)] font-light leading-[1] tracking-tight">
               Uma captação. Um mês inteiro de conteúdo.
