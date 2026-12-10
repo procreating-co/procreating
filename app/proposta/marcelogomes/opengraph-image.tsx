@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Procreating Co. — Proposta comercial: Projeto de Posicionamento";
+export const alt = "Procreating Co. — Projeto de Posicionamento para Marcelo Gomes | GETESP";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -17,14 +17,12 @@ export default function Image() {
             <circle cx="310" cy="200" r="90" fill="#0a0a0a" />
           </svg>
           <div style={{ display: "flex", fontSize: 22, letterSpacing: 7, textTransform: "uppercase", color: "rgba(255,255,255,0.8)" }}>
-            Proposta comercial · Projeto de posicionamento
+            Procreating Co.
           </div>
         </div>
-        <div style={{ display: "flex", fontSize: 92, lineHeight: 1, letterSpacing: -3, maxWidth: 980 }}>
-          O próximo passo de uma empresa que já é referência.
-        </div>
-        <div style={{ display: "flex", fontSize: 20, letterSpacing: 5, textTransform: "uppercase", color: "rgba(255,255,255,0.5)" }}>
-          Procreating Co. · Grandes negócios merecem grandeza.
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div style={{ display: "flex", fontSize: 104, lineHeight: 1, letterSpacing: -3 }}>Projeto de Posicionamento</div>
+          <div style={{ display: "flex", marginTop: 24, fontSize: 44, color: "rgba(255,255,255,0.6)" }}>para Marcelo Gomes | GETESP</div>
         </div>
       </div>
     ),

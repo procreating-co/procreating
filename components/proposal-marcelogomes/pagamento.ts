@@ -4,6 +4,9 @@
  * A taxa do cartão incide sobre o valor BRUTO da cobrança. Para a Procreating receber o líquido
  * com repasse integral da taxa:  bruto = líquido / (1 − taxa), arredondado PARA CIMA no centavo.
  * (Usar líquido × (1 + taxa) não preserva o líquido.)
+ *
+ * Parcelas iguais (padrão da tabela Nubank Link de Pagamento usada pela Procreating): a parcela é
+ * esse bruto ÷ n arredondado PARA CIMA no centavo, e o total cobrado = parcela × n.
  */
 
 export type Modalidade = "pix" | "cartao" | "combinado";
@@ -18,9 +21,9 @@ export type Simulacao = {
   parcelas: number;
   /** Valor bruto cobrado no cartão (0 quando não há cartão). */
   brutoCartao: number;
-  /** Valor de cada parcela, distribuindo os centavos restantes nas primeiras. */
+  /** Valor de cada parcela (todas iguais). */
   valoresParcelas: number[];
-  /** Parcela "aproximada" para exibição: bruto / parcelas, arredondado. */
+  /** Valor da parcela. */
   parcelaAprox: number;
   acrescimo: number;
   totalCliente: number;
@@ -69,7 +72,8 @@ export function simular({
   const n = soPix ? 0 : parcelas;
   const taxa = taxas[n];
   if (!soPix && taxa === undefined) throw new Error(`Sem taxa para ${parcelas}x.`);
-  const brutoCartao = soPix ? 0 : brutoParaLiquido(saldoLiquido, taxa);
+  const parcela = soPix ? 0 : divisaoParaCima(brutoParaLiquido(saldoLiquido, taxa), n);
+  const brutoCartao = parcela * n;
   const totalCliente = entrada + brutoCartao;
   return {
     modalidade,
@@ -78,8 +82,8 @@ export function simular({
     saldoLiquido,
     parcelas: n,
     brutoCartao,
-    valoresParcelas: soPix ? [] : dividirParcelas(brutoCartao, n),
-    parcelaAprox: soPix ? 0 : Math.round(brutoCartao / n),
+    valoresParcelas: soPix ? [] : Array.from({ length: n }, () => parcela),
+    parcelaAprox: parcela,
     acrescimo: totalCliente - base,
     totalCliente,
     soPix,

@@ -5,20 +5,20 @@ import { brl, brutoParaLiquido, dividirParcelas, lerReais, simular } from "./pag
 const { taxasCartao: taxas, investimento } = PROPOSTA_MARCELO;
 const base = investimento.valor;
 
-/** Tabela de referência do brief (R$ 3.825,00 líquidos). [parcela aproximada, total]. */
+/** Tabela "Nubank Link de Pagamento" enviada pela Procreating (R$ 3.825,00 líquidos). [parcela, total]. */
 const REFERENCIA: Record<number, [number, number]> = {
   1: [398397, 398397],
   2: [203436, 406872],
-  3: [137082, 411247],
-  4: [103816, 415265],
-  5: [83872, 419362],
-  6: [70512, 423073],
-  7: [61047, 427327],
-  8: [54019, 432155],
-  9: [49413, 444716],
-  10: [44995, 449948],
-  11: [41293, 454222],
-  12: [38169, 458029],
+  3: [137083, 411249],
+  4: [103817, 415268],
+  5: [83873, 419365],
+  6: [70513, 423078],
+  7: [61047, 427329],
+  8: [54020, 432160],
+  9: [49413, 444717],
+  10: [44995, 449950],
+  11: [41293, 454223],
+  12: [38170, 458040],
 };
 
 describe("marcelo · configuração", () => {
@@ -50,13 +50,14 @@ describe("marcelo · cartão (repasse integral da taxa)", () => {
     expect(s.valoresParcelas.reduce((a, b) => a + b, 0)).toBe(total);
   });
 
-  it("o líquido recebido nunca fica abaixo de R$ 3.825,00 (e passa no máximo 1 centavo)", () => {
+  it("o líquido recebido nunca fica abaixo de R$ 3.825,00; parcelas iguais; 1 centavo a menos na parcela não fecha", () => {
     for (let n = 1; n <= 12; n++) {
       const s = simular({ modalidade: "cartao", base, parcelas: n, taxas });
       const liquido = Math.floor((s.brutoCartao * (10000 - taxas[n])) / 10000);
       expect(liquido).toBeGreaterThanOrEqual(base);
-      const umCentavoAMenos = Math.floor(((s.brutoCartao - 1) * (10000 - taxas[n])) / 10000);
-      expect(umCentavoAMenos).toBeLessThan(base);
+      expect(new Set(s.valoresParcelas).size).toBe(1);
+      const parcelaMenor = Math.floor((((s.parcelaAprox - 1) * n) * (10000 - taxas[n])) / 10000);
+      expect(parcelaMenor).toBeLessThan(base);
     }
   });
 
@@ -88,16 +89,16 @@ describe("marcelo · PIX e PIX + cartão", () => {
   it("entrada parcial: taxa só sobre a parte do cartão", () => {
     const s = simular({ modalidade: "combinado", base, parcelas: 3, entradaPix: 150000, taxas });
     expect(s.saldoLiquido).toBe(232500);
-    expect(s.brutoCartao).toBe(brutoParaLiquido(232500, 699));
+    expect(s.brutoCartao).toBe(Math.ceil(brutoParaLiquido(232500, 699) / 3) * 3);
     expect(s.totalCliente).toBe(150000 + s.brutoCartao);
     expect(s.acrescimo).toBe(s.totalCliente - base);
-    expect(s.parcelaAprox).toBe(Math.round(s.brutoCartao / 3));
+    expect(s.parcelaAprox * 3).toBe(s.brutoCartao);
   });
 
   it("entrada com centavos", () => {
     const s = simular({ modalidade: "combinado", base, parcelas: 2, entradaPix: 100050, taxas });
     expect(s.saldoLiquido).toBe(282450);
-    expect(s.totalCliente).toBe(100050 + brutoParaLiquido(282450, 599));
+    expect(s.totalCliente).toBe(100050 + Math.ceil(brutoParaLiquido(282450, 599) / 2) * 2);
   });
 
   it("entrada integral (ou maior) = só PIX", () => {

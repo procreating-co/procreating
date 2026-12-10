@@ -3,13 +3,12 @@ import { PropostaMarcelo } from "@/components/proposal-marcelogomes/proposta-mar
 import { SITE_URL } from "@/components/proposal-restaurantes/data";
 
 /**
- * `/proposta/marcelogomes` — Proposta comercial "Projeto de Posicionamento" (Marcelo · educação
- * em saúde). Página one-off, fora do sistema de propostas do ERP (`/propostas/[slug]`).
+ * `/proposta/marcelogomes` — Proposta comercial "Projeto de Posicionamento" para Marcelo Gomes | GETESP. Página one-off, fora do sistema de propostas do ERP (`/propostas/[slug]`).
  * Material comercial enviado diretamente ao cliente: não indexável e fora da navegação pública.
  * (noindex não é controle de acesso — nada confidencial é publicado aqui.)
  */
-const titulo = "Projeto de Posicionamento · Proposta Comercial | Procreating Co.";
-const descricao = "O próximo passo de uma empresa que já é referência. Posicionamento, autoridade e estruturação digital em 30 dias.";
+const titulo = "Projeto de Posicionamento · Marcelo Gomes | GETESP · Procreating Co.";
+const descricao = "Proposta comercial: projeto de posicionamento para Marcelo Gomes | GETESP.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

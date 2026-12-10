@@ -24,7 +24,7 @@ const PARCELAS = Object.keys(PROPOSTA_MARCELO.taxasCartao)
 function mensagem(s: Simulacao, destinatario: string) {
   const ola = `Olá, ${destinatario}!`;
   if (s.soPix)
-    return `${ola} Analisei a proposta e gostaria de conversar sobre o projeto de posicionamento de ${PROPOSTA_MARCELO.duracaoDias} dias, no valor de ${brl(s.base)} via PIX.`;
+    return `${ola} Analisei a proposta e gostaria de conversar sobre o projeto de posicionamento, no valor de ${brl(s.base)} via PIX.`;
   if (s.modalidade === "cartao")
     return `${ola} Analisei a proposta e gostaria de conversar sobre o projeto de posicionamento utilizando a condição de pagamento em ${s.parcelas}x de aproximadamente ${brl(s.parcelaAprox)}, totalizando ${brl(s.totalCliente)}.`;
   return `${ola} Gostaria de conversar sobre a condição de pagamento com entrada de ${brl(s.entradaPix)} e o saldo em ${s.parcelas}x de aproximadamente ${brl(s.parcelaAprox)} no cartão.`;
@@ -162,7 +162,7 @@ export function SimuladorPagamento() {
           ) : (
             <div>
               <p className="font-display text-[clamp(1.9rem,6vw,3rem)] font-light leading-none tracking-tight">
-                {s.parcelas}x de <span className="tabular-nums">≈ {brl(s.parcelaAprox)}</span>
+                {s.parcelas}x de <span className="tabular-nums">{brl(s.parcelaAprox)}</span>
               </p>
               {s.modalidade === "combinado" && (
                 <p className="mt-2 text-sm text-black/60">
@@ -197,7 +197,7 @@ export function SimuladorPagamento() {
           }`}
         >
           <WhatsappIcon className="size-5 shrink-0" />
-          Escolher esta condição de pagamento
+          Escolher forma de pagamento
         </a>
         <p className="mt-4 text-xs leading-relaxed text-black/50">{cfg.avisoPagamento}</p>
       </div>

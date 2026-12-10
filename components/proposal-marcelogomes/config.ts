@@ -6,8 +6,9 @@ import { WHATSAPP_PROCREATING } from "../proposal-restaurantes/config";
  * nenhum desses dados espalhado. Valores monetários em CENTAVOS inteiros.
  *
  * Pendências antes da publicação definitiva (preencher aqui, sem mexer na arquitetura):
- *  - `cliente.empresa` / `cliente.instagram` / `cliente.logo`: ainda não confirmados → a página
- *    usa "sua empresa" e não mostra nome, sigla, logo ou @.
+ *  - `cliente.instagram` / `cliente.logo`: ainda não confirmados → a página não mostra logo nem @.
+ *  - `calendario[].data`: datas definidas com o cliente após a confirmação → enquanto `null`,
+ *    a etapa mostra "Data a definir".
  *  - `investimento.detalhamento[].valor`: divisão por categoria ainda não confirmada → enquanto
  *    houver `null`, a página mostra só o escopo e o total. Quando preenchido, a soma TEM de ser
  *    exatamente `investimento.valor` (garantido por teste) e o detalhamento aparece sozinho.
@@ -17,15 +18,15 @@ import { WHATSAPP_PROCREATING } from "../proposal-restaurantes/config";
 export const PROPOSTA_MARCELO = {
   rota: "/proposta/marcelogomes",
   cliente: {
-    /** Nome oficial da empresa — `null` até confirmação. */
-    empresa: null as string | null,
+    /** Nome da empresa. */
+    empresa: "GETESP" as string | null,
     /** @ do Instagram oficial — `null` até confirmação. */
     instagram: null as string | null,
     /** Logo do cliente (caminho em /public) — `null` até receber o material. */
     logo: null as { src: string; alt: string } | null,
     /** Como a página se refere à empresa enquanto o nome não é confirmado. */
     referencia: "sua empresa",
-    responsavel: "Marcelo",
+    responsavel: "Marcelo Gomes",
   },
   contato: {
     /** WhatsApp institucional confirmado da Procreating (o mesmo de /pros e da proposta de restaurantes). */
@@ -33,7 +34,17 @@ export const PROPOSTA_MARCELO = {
     /** Quem recebe a mensagem. */
     destinatario: "Santiago",
   },
-  duracaoDias: 30,
+  /**
+   * Calendário de planejamento. `data` em texto livre (ex.: "14 jan." ou "14 a 16 jan."),
+   * `null` = ainda não definida. Não preencher sem confirmação com o cliente.
+   */
+  calendario: [
+    { etapa: "Reunião de planejamento", texto: "Construção do mapa mental, definição das estratégias e direcionamento dos conteúdos.", data: null as string | null },
+    { etapa: "Pré-produção", texto: "Estruturação dos perfis, desenvolvimento dos roteiros e organização da captação.", data: null as string | null },
+    { etapa: "Captação", texto: "Produção audiovisual e fotográfica.", data: null as string | null },
+    { etapa: "Pós-produção", texto: "Edição e finalização dos seis vídeos.", data: null as string | null },
+    { etapa: "Distribuição", texto: "Organização dos conteúdos, publicações fixadas e direcionamento estratégico das publicações.", data: null as string | null },
+  ],
   investimento: {
     /** Valor comercial de referência (aproximado) — aparece de forma secundária. */
     referencia: 750_000,
