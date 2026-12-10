@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mensagemFechamento, simular } from "../proposal-marcelogomes/pagamento";
+import { brl, mensagemFechamento, simular } from "../proposal-marcelogomes/pagamento";
 import { PROPOSTA_NICOLE } from "./config";
 import { mensagemFormanda, totalMaquiagens, type Evento } from "./formandas";
 
@@ -119,5 +119,20 @@ describe("nicole · demonstração de formandas", () => {
     expect(m).toContain("EVENTO 02\nData: 20/03/2027 · Horário pretendido: 18:30\nPele Blindada — R$ 350,00\nInteresse em cabelo: Não.");
     expect(m).toContain("TOTAL DAS MAQUIAGENS: R$ 550,00");
     expect(m).toContain("Cabelo: valor e disponibilidade a confirmar");
+  });
+});
+
+describe("empilhamento de valor", () => {
+  const integral = PROPOSTA_NICOLE.integral.reduce((t, x) => t + x.valor, 0);
+  it("soma R$ 8.600,00 e mantém a base de cálculo em R$ 3.500,00", () => {
+    expect(integral).toBe(860_000);
+    expect(PROPOSTA_NICOLE.investimento.valor).toBe(350_000);
+    expect(brl(integral - PROPOSTA_NICOLE.investimento.valor)).toBe(brl(510_000));
+    expect((((integral - 350_000) / integral) * 100).toFixed(1)).toBe("59.3");
+  });
+  it("o simulador nunca usa o valor integral", () => {
+    const s = sim({ modalidade: "pix", parcelas: 1 });
+    expect(s.base).toBe(350_000);
+    expect(s.totalCliente).toBe(350_000);
   });
 });

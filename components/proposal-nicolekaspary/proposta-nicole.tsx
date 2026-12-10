@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, MotionConfig, animate, motion, useScroll, useSpring } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Check, Plus } from "lucide-react";
 import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
 import { Reveal, SectionLabel, VideoModal, prefereMenosMovimento, useEmVista } from "@/components/proposal-restaurantes/primitives";
@@ -29,27 +29,6 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 function rolarPara(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: prefereMenosMovimento() ? "auto" : "smooth", block: "start" });
-}
-
-function ContaAte({ n }: { n: number }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const visto = useEmVista(ref, { uma: true, limiar: 0.6 });
-  const [v, setV] = useState(0);
-  useEffect(() => {
-    if (!visto) return;
-    if (prefereMenosMovimento()) {
-      setV(n);
-      return;
-    }
-    const c = animate(0, n, { duration: 1.2, ease: EASE, onUpdate: (x) => setV(Math.round(x)) });
-    return () => c.stop();
-  }, [visto, n]);
-  return (
-    <span ref={ref} className="tabular-nums">
-      <span aria-hidden="true">{dois(v)}</span>
-      <span className="sr-only">{dois(n)}</span>
-    </span>
-  );
 }
 
 function Lista({ itens, tone = "light", className = "" }: { itens: readonly string[]; tone?: "light" | "dark"; className?: string }) {
@@ -144,30 +123,68 @@ function Navegacao() {
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
 function Header() {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [rodando, setRodando] = useState(false);
+  const { video, poster } = CFG.hero;
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || prefereMenosMovimento()) return;
+    v.muted = true;
+    // Só toca enquanto o hero está na tela: não disputa banda nem CPU com o resto da página.
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.05 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
   return (
-    <header className={`bg-[#f4f3f1] text-[#0a0a0a] ${PX} pb-10 pt-7 lg:pb-14 lg:pt-10`}>
-      <div className={WRAP}>
+    <header className="relative isolate flex min-h-[86svh] flex-col overflow-hidden bg-[#0a0a0a] text-white lg:min-h-[min(92vh,960px)]">
+      <div aria-hidden="true" className="absolute inset-0 -z-10">
+        <picture>
+          <source media="(orientation: portrait)" srcSet={poster.vertical} />
+          <img src={poster.horizontal} alt="" fetchPriority="high" className="absolute inset-0 size-full object-cover object-[60%_center]" />
+        </picture>
+        <motion.video
+          ref={ref}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          disablePictureInPicture
+          onPlaying={() => setRodando(true)}
+          initial={{ scale: 1.08 }}
+          animate={{ scale: 1, opacity: rodando ? 1 : 0 }}
+          transition={{ scale: { duration: 2.6, ease: EASE }, opacity: { duration: 1.2 } }}
+          className="absolute inset-0 size-full object-cover object-[60%_center]"
+        >
+          <source media="(orientation: portrait)" src={video.vertical} type="video/mp4" />
+          <source src={video.horizontal} type="video/mp4" />
+        </motion.video>
+        <div className="absolute inset-0 bg-black/55" />
+        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/70 to-transparent" />
+        <div className="absolute inset-y-0 left-0 w-2/3 bg-gradient-to-r from-black/50 to-transparent max-sm:hidden" />
+      </div>
+
+      <div className={`${WRAP} ${PX} flex flex-1 flex-col pb-10 pt-7 lg:px-0 lg:pb-16 lg:pt-10`}>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }} className="flex items-center gap-2.5">
           <ProcreatingMark className="size-5" />
           <span className="text-[11px] font-medium uppercase tracking-[0.3em]">Procreating Co.</span>
         </motion.div>
-        <h1 className="mt-14 font-display font-light tracking-tight sm:mt-20 lg:mt-24">
-          <LinhaMascara delay={0.1} className="text-[clamp(2.5rem,7.6vw,7.25rem)] leading-[0.92]">
+        <h1 className="mt-auto pt-24 font-display font-light tracking-tight">
+          <LinhaMascara delay={0.3} className="text-[clamp(2.5rem,7.6vw,7.25rem)] leading-[0.92]">
             Projeto de Posicionamento
           </LinhaMascara>{" "}
-          <LinhaMascara delay={0.2} className="text-[clamp(2.5rem,7.6vw,7.25rem)] leading-[0.92] text-black/40">
+          <LinhaMascara delay={0.42} className="text-[clamp(2.5rem,7.6vw,7.25rem)] leading-[0.92] text-white/45">
             e Estruturação Digital
           </LinhaMascara>{" "}
-          <LinhaMascara delay={0.38} className="mt-5 text-[clamp(1.35rem,2.8vw,2.3rem)] leading-tight sm:mt-7">
+          <LinhaMascara delay={0.62} className="mt-5 text-[clamp(1.35rem,2.8vw,2.3rem)] leading-tight sm:mt-7">
             para <span className={`italic ${SERIF}`}>Nicole Kaspary</span>
           </LinhaMascara>
         </h1>
         <motion.div
           aria-hidden="true"
-          className="mt-10 h-px origin-left bg-black/80 lg:mt-14"
+          className="mt-10 h-px origin-left bg-white/50 lg:mt-14"
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
-          transition={{ duration: 1.6, delay: 0.5, ease: [0.65, 0, 0.35, 1] }}
+          transition={{ duration: 1.6, delay: 0.8, ease: [0.65, 0, 0.35, 1] }}
         />
       </div>
     </header>
@@ -463,12 +480,6 @@ function Construir({ abrir }: { abrir: (v: Video) => void }) {
 // 02 · Investimento
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
-const INDICADORES = [
-  { n: 2, rotulo: "Sites desenvolvidos" },
-  { n: 3, rotulo: "Vídeos estratégicos produzidos e editados" },
-  { n: 1, rotulo: "Estrutura digital de atendimento e aquisição" },
-];
-
 const INCLUSO = [
   "Planejamento estratégico do projeto.",
   "Desenvolvimento do site oficial para noivas.",
@@ -489,34 +500,103 @@ const INCLUSO = [
   "Orientação para utilização das ferramentas.",
 ];
 
-function Preco() {
+const INTEGRAL = CFG.integral.reduce((t, x) => t + x.valor, 0);
+const ECONOMIA = INTEGRAL - CFG.investimento.valor;
+const REDUCAO = ((ECONOMIA / INTEGRAL) * 100).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** Linha que risca o valor integral depois que a pilha termina de entrar. */
+function Riscado({ children, ativo, delay }: { children: ReactNode; ativo: boolean; delay: number }) {
+  return (
+    <span className="relative inline-block">
+      <del className="no-underline">{children}</del>
+      <motion.span
+        aria-hidden="true"
+        initial={false}
+        animate={{ scaleX: ativo ? 1 : 0 }}
+        transition={{ duration: 0.7, delay: ativo ? delay : 0, ease: [0.65, 0, 0.35, 1] }}
+        className="absolute inset-x-[-0.08em] top-[54%] h-[0.06em] min-h-px origin-left bg-current"
+      />
+    </span>
+  );
+}
+
+function Empilhamento() {
   const ref = useRef<HTMLDivElement>(null);
-  const v = useEmVista(ref, { uma: true, limiar: 0.4 });
+  const v = useEmVista(ref, { uma: true, limiar: 0.25 });
+  const n = CFG.integral.length;
+  const fimPilha = 0.15 + n * 0.09;
   const max = Math.max(...Object.keys(CFG.taxasCartao).map(Number));
   return (
-    <div ref={ref}>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.2em] text-black/60">
-        {["02 sites", "+", "03 vídeos", "="].map((t, i) => (
-          <motion.span key={i} initial={false} animate={{ opacity: v ? 1 : 0, y: v ? 0 : 6 }} transition={{ duration: 0.4, delay: v ? i * 0.12 : 0 }}>
-            {t}
-          </motion.span>
-        ))}
+    <div ref={ref} className="mt-10 grid grid-cols-1 gap-12 lg:mt-14 lg:grid-cols-12 lg:gap-14">
+      <div className="lg:col-span-7">
+        <p className={`${ROTULO} text-black/55`}>Se cada serviço fosse contratado individualmente</p>
+        <ol className="mt-5">
+          {CFG.integral.map((x, i) => (
+            <motion.li
+              key={x.servico}
+              initial={false}
+              animate={{ opacity: v ? 1 : 0, y: v ? 0 : 10 }}
+              transition={{ duration: 0.55, delay: v ? 0.15 + i * 0.09 : 0, ease: EASE }}
+              className="group relative grid grid-cols-[2.25rem_1fr_auto] items-baseline gap-x-2 py-4 sm:grid-cols-[3rem_1fr_auto] sm:py-5"
+            >
+              <motion.span
+                aria-hidden="true"
+                initial={false}
+                animate={{ scaleX: v ? 1 : 0 }}
+                transition={{ duration: 0.9, delay: v ? 0.1 + i * 0.09 : 0, ease: EASE }}
+                className="absolute inset-x-0 top-0 h-px origin-left bg-black/15"
+              />
+              <span className="font-mono text-[11px] tabular-nums text-black/40">{dois(i + 1)}</span>
+              <span className="text-[15px] leading-snug text-black/80 sm:text-[17px]">{x.servico}</span>
+              <span className="whitespace-nowrap pl-3 text-[15px] tabular-nums text-black/80 sm:text-[17px]">{brl(x.valor)}</span>
+            </motion.li>
+          ))}
+        </ol>
+        <motion.div
+          initial={false}
+          animate={{ opacity: v ? 1 : 0 }}
+          transition={{ duration: 0.6, delay: v ? fimPilha : 0 }}
+          className="flex items-baseline justify-between gap-4 border-t border-black pt-5"
+        >
+          <span className={`${ROTULO} text-black/70`}>Valor integral do projeto</span>
+          <span className="whitespace-nowrap font-display text-[clamp(1.6rem,3vw,2.25rem)] font-light tabular-nums tracking-tight text-black/45">
+            <Riscado ativo={v} delay={fimPilha + 0.5}>
+              {brl(INTEGRAL)}
+            </Riscado>
+          </span>
+        </motion.div>
       </div>
-      <motion.p
-        initial={false}
-        animate={{ opacity: v ? 1 : 0, y: v ? 0 : 18 }}
-        transition={{ duration: 0.8, delay: v ? 0.55 : 0, ease: EASE }}
-        className="mt-3 whitespace-nowrap font-display text-[clamp(3.4rem,15vw,5.25rem)] font-light leading-[0.88] tracking-tight tabular-nums lg:text-[clamp(3.4rem,6vw,6rem)]"
-      >
-        {brl(CFG.investimento.valor)}
-      </motion.p>
-      <p className="mt-4 text-xl font-light">Projeto completo.</p>
-      <p className="mt-1 text-base text-black/65">Via PIX ou cartão de crédito em até {max}x.</p>
-      <div className="mt-8 space-y-3 border-t border-black/15 pt-5 text-[13px] leading-relaxed text-black/60">
-        <p>
-          <span className="text-black">Investimento pontual.</span> Não inclui contratação mensal de gestão de marketing.
-        </p>
-        <p>Custos de terceiros, como domínio, hospedagem, ferramentas externas, licenças e manutenção, serão esclarecidos antes da contratação definitiva.</p>
+
+      <div className="lg:col-span-5">
+        <div className="lg:sticky lg:top-20">
+          <motion.div
+            initial={false}
+            animate={{ opacity: v ? 1 : 0, y: v ? 0 : 16 }}
+            transition={{ duration: 0.8, delay: v ? fimPilha + 0.9 : 0, ease: EASE }}
+            className="relative bg-[#0a0a0a] p-7 text-white sm:p-10"
+          >
+            <p className={`${ROTULO} text-white/55`}>Condição especial para {CFG.cliente.primeiroNome}</p>
+            <p className="mt-5 text-[15px] tabular-nums text-white/40">
+              <Riscado ativo={v} delay={fimPilha + 0.5}>
+                {brl(INTEGRAL)}
+              </Riscado>
+            </p>
+            <p className="mt-2 whitespace-nowrap font-display text-[clamp(3.2rem,14vw,5.25rem)] font-light leading-[0.88] tracking-tight tabular-nums lg:text-[clamp(3.4rem,5.6vw,5.75rem)]">
+              {brl(CFG.investimento.valor)}
+            </p>
+            <div className="mt-7 border-t border-white/15 pt-5">
+              <p className={`text-[clamp(1.25rem,2vw,1.5rem)] leading-snug ${SERIF} italic`}>Uma economia de {brl(ECONOMIA)}.</p>
+              <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-white/50">{REDUCAO}% de redução sobre o valor integral</p>
+            </div>
+            <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.2em] text-white/45">02 sites + 03 vídeos cinematográficos</p>
+          </motion.div>
+          <div className="mt-6 space-y-3 text-[13px] leading-relaxed text-black/60">
+            <p>
+              <span className="text-black">Investimento pontual,</span> via PIX ou cartão de crédito em até {max}x. Não inclui contratação mensal de gestão de marketing.
+            </p>
+            <p>Custos de terceiros, como domínio, hospedagem, ferramentas externas, licenças e manutenção, serão esclarecidos antes da contratação definitiva.</p>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -537,50 +617,7 @@ function Investimento() {
           <h2 className={`${H2} mt-6`}>Investimento.</h2>
         </Reveal>
 
-        <ul className="mt-10 grid grid-cols-3 border-y border-black/15 lg:mt-14">
-          {INDICADORES.map((x, i) => (
-            <li key={x.rotulo} className={`py-6 pr-3 sm:py-8 ${i > 0 ? "border-l border-black/15 pl-3 sm:pl-6" : ""}`}>
-              <Reveal delay={i * 0.08}>
-                <p className="font-display text-[clamp(2.8rem,8vw,5.5rem)] font-light leading-[0.85] tracking-tight">
-                  <ContaAte n={x.n} />
-                </p>
-                <p className="mt-3 max-w-[22ch] font-mono text-[9px] uppercase leading-snug tracking-[0.16em] text-black/60 sm:text-[11px]">{x.rotulo}</p>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-12 grid grid-cols-1 gap-12 lg:mt-16 lg:grid-cols-12 lg:gap-14">
-          <div className="order-2 lg:order-1 lg:col-span-7">
-            <p className={`${ROTULO} text-black/55`}>Tudo o que está incluso</p>
-            <ul ref={listaRef} className="mt-4 grid grid-cols-1 border-t border-black/15 sm:grid-cols-2 sm:gap-x-8">
-              {INCLUSO.map((x, i) => (
-                <motion.li
-                  key={x}
-                  initial={false}
-                  animate={{ opacity: vista ? 1 : 0.15 }}
-                  transition={{ duration: 0.35, delay: vista ? i * 0.04 : 0 }}
-                  className="flex items-start gap-3 border-b border-black/10 py-2.5 text-[15px] leading-snug text-black/80"
-                >
-                  <motion.span
-                    initial={false}
-                    animate={{ scale: vista ? 1 : 0 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 22, delay: vista ? 0.08 + i * 0.04 : 0 }}
-                    className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-black text-white"
-                  >
-                    <Check className="size-2.5" strokeWidth={3} />
-                  </motion.span>
-                  {x}
-                </motion.li>
-              ))}
-            </ul>
-          </div>
-          <div className="order-1 lg:order-2 lg:col-span-5">
-            <div className="lg:sticky lg:top-20">
-              <Preco />
-            </div>
-          </div>
-        </div>
+        <Empilhamento />
 
         <div className="mt-14 grid grid-cols-1 gap-8 border-t border-black/15 pt-10 lg:mt-20 lg:grid-cols-12 lg:gap-14 lg:pt-14">
           <Reveal className="lg:col-span-5">
@@ -589,7 +626,7 @@ function Investimento() {
               Simule a condição que faz sentido para ti.
             </p>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-black/55">
-              PIX à vista, cartão em até 12x ou uma entrada via PIX com o saldo no cartão. A taxa incide só sobre a parte paga no cartão.
+              PIX à vista, cartão em até 12x ou uma entrada via PIX com o saldo no cartão. Todos os cálculos partem de {brl(CFG.investimento.valor)}; a taxa incide só sobre a parte paga no cartão.
             </p>
           </Reveal>
           <Reveal delay={0.08} className="lg:col-span-7">
@@ -597,6 +634,31 @@ function Investimento() {
               <SimuladorPagamento cfg={CFG} />
             </div>
           </Reveal>
+        </div>
+
+        <div className="mt-14 border-t border-black/15 pt-10 lg:mt-20 lg:pt-14">
+          <p className={`${ROTULO} text-black/55`}>Tudo o que está incluso</p>
+          <ul ref={listaRef} className="mt-4 grid grid-cols-1 border-t border-black/15 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+            {INCLUSO.map((x, i) => (
+              <motion.li
+                key={x}
+                initial={false}
+                animate={{ opacity: vista ? 1 : 0.15 }}
+                transition={{ duration: 0.35, delay: vista ? i * 0.04 : 0 }}
+                className="flex items-start gap-3 border-b border-black/10 py-2.5 text-[15px] leading-snug text-black/80"
+              >
+                <motion.span
+                  initial={false}
+                  animate={{ scale: vista ? 1 : 0 }}
+                  transition={{ type: "spring", stiffness: 420, damping: 22, delay: vista ? 0.08 + i * 0.04 : 0 }}
+                  className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-black text-white"
+                >
+                  <Check className="size-2.5" strokeWidth={3} />
+                </motion.span>
+                {x}
+              </motion.li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

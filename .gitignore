@@ -57,3 +57,7 @@ public/videos/*
 .vercel
 .env*
 supabase/.temp
+# public/videos/nicolekaspary/ (proposta /proposta/nicolekaspary — fundo do hero, recorte de 9 s
+# do Aftermovie Sophia XV comprimido: 2,0MB horizontal + 0,6MB vertical).
+!public/videos/nicolekaspary/
+!public/videos/nicolekaspary/*.mp4

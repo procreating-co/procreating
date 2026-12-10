@@ -19,6 +19,8 @@ export type ConfigSimulador = {
   contato: { whatsapp: string; destinatario: string };
   avisoPagamento: string;
   arredondamento?: Arredondamento;
+  /** Rótulo da linha-base no detalhamento (padrão: "Investimento original"). */
+  rotuloBase?: string;
 };
 
 const MODALIDADES: { id: Modalidade; n: string; rotulo: string }[] = [
@@ -186,7 +188,7 @@ export function SimuladorPagamento({ cfg = PROPOSTA_MARCELO }: { cfg?: ConfigSim
                 </p>
               )}
               <dl className="mt-6">
-                <Linha rotulo="Investimento original" valor={brl(s.base)} />
+                <Linha rotulo={cfg.rotuloBase ?? "Investimento original"} valor={brl(s.base)} />
                 {s.modalidade === "combinado" && <Linha rotulo="Entrada via PIX" valor={brl(s.entradaPix)} />}
                 <Linha rotulo={s.modalidade === "combinado" ? `Saldo no cartão (${s.parcelas}x)` : `Cartão (${s.parcelas}x)`} valor={brl(s.brutoCartao)} />
                 <Linha rotulo="Acréscimo do parcelamento" valor={brl(s.acrescimo)} />

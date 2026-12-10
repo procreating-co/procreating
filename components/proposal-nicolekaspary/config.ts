@@ -34,7 +34,26 @@ export const PROPOSTA_NICOLE = {
   projeto: "projeto de desenvolvimento dos dois sites e produção dos três vídeos",
   /** Mesmo WhatsApp oficial e destinatário da proposta GETESP. */
   contato: PROPOSTA_MARCELO.contato,
+  /**
+   * `valor` é a base de TODOS os cálculos de pagamento. `integral` é só referência
+   * (soma dos serviços contratados individualmente) e nunca entra no simulador.
+   */
   investimento: { valor: 350_000 },
+  integral: [
+    { servico: "Site oficial para noivas", valor: 250_000 },
+    { servico: "Site de vendas para formandas", valor: 250_000 },
+    { servico: "Captação audiovisual", valor: 120_000 },
+    { servico: "Edição do vídeo de apresentação para noivas", valor: 80_000 },
+    { servico: "Edição do vídeo de experiência da noiva", valor: 80_000 },
+    { servico: "Edição do vídeo para formandas", valor: 80_000 },
+  ],
+  /** Rótulo da base no detalhamento do simulador. */
+  rotuloBase: "Condição especial",
+  hero: {
+    /** Recorte de 9 s do "Aftermovie Sophia XV" (Procreating), comprimido para fundo. */
+    video: { horizontal: "/videos/nicolekaspary/hero-1280.mp4", vertical: "/videos/nicolekaspary/hero-540.mp4" },
+    poster: { horizontal: "/images/nicolekaspary/hero-1280.jpg", vertical: "/images/nicolekaspary/hero-540.jpg" },
+  },
   /** Link de Pagamento Nu Empresas, recebimento em 1 dia (consultadas em 10/12/2026). Pontos-base. */
   taxasCartao: { ...PROPOSTA_MARCELO.taxasCartao } as Record<number, number>,
   /** Tabela de referência da Nicole: total arredondado para cima; centavos distribuídos nas parcelas. */
