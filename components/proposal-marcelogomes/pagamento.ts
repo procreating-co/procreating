@@ -114,6 +114,19 @@ export function lerReais(texto: string): number | null {
   return Number.isSafeInteger(centavos) ? centavos : Number.NaN;
 }
 
+/** Resumo da escolha, no formato "quero fechar por…" (usado no botão e na mensagem do WhatsApp). */
+export function resumoFechamento(s: Simulacao) {
+  if (s.soPix) return `por ${brl(s.base)} à vista no PIX`;
+  const cartao = `${s.parcelas}x de ${brl(s.parcelaAprox)} no cartão`;
+  if (s.entradaPix === 0) return `em ${cartao}, totalizando ${brl(s.totalCliente)}`;
+  return `com entrada de ${brl(s.entradaPix)} no PIX + ${cartao}, totalizando ${brl(s.totalCliente)}`;
+}
+
+/** Mensagem enviada ao WhatsApp ao escolher a condição. */
+export function mensagemFechamento(s: Simulacao, destinatario: string, projeto: string) {
+  return `Olá, ${destinatario}! Quero fechar o ${projeto} ${resumoFechamento(s)}.`;
+}
+
 const FORMATO_BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
 /** Centavos → "R$ 3.825,00" (espaço comum, para caber em mensagens de texto). */

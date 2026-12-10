@@ -1,5 +1,3 @@
-import { WHATSAPP_PROCREATING } from "../proposal-restaurantes/config";
-
 /**
  * CONFIGURAÇÃO ÚNICA da proposta "Projeto Marcelo" (`/proposta/marcelogomes`).
  * Tudo que depende de confirmação do cliente ou da Procreating mora aqui — a página não tem
@@ -17,6 +15,8 @@ import { WHATSAPP_PROCREATING } from "../proposal-restaurantes/config";
 
 export const PROPOSTA_MARCELO = {
   rota: "/proposta/marcelogomes",
+  /** Como o projeto é citado na mensagem do WhatsApp. */
+  projeto: "Projeto de Posicionamento da GETESP",
   cliente: {
     /** Nome da empresa. */
     empresa: "GETESP" as string | null,
@@ -29,8 +29,8 @@ export const PROPOSTA_MARCELO = {
     responsavel: "Marcelo Gomes",
   },
   contato: {
-    /** WhatsApp institucional confirmado da Procreating (o mesmo de /pros e da proposta de restaurantes). */
-    whatsapp: WHATSAPP_PROCREATING,
+    /** WhatsApp oficial da Procreating (+55 51 98280-5917), confirmado pelo Santiago. */
+    whatsapp: "5551982805917",
     /** Quem recebe a mensagem. */
     destinatario: "Santiago",
   },

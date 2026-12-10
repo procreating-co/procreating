@@ -4,7 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { WhatsappIcon } from "@/components/proposal-restaurantes/primitives";
 import { whatsappHref } from "@/components/proposal-restaurantes/config";
 import { PROPOSTA_MARCELO } from "./config";
-import { brl, lerReais, reaisSemSimbolo, simular, type Modalidade, type Simulacao } from "./pagamento";
+import { brl, lerReais, mensagemFechamento, reaisSemSimbolo, resumoFechamento, simular, type Modalidade } from "./pagamento";
 
 /**
  * Simulador comercial de pagamento (PIX · cartão · PIX + cartão). Só simula: não cobra, não pede
@@ -20,15 +20,6 @@ const MODALIDADES: { id: Modalidade; n: string; rotulo: string }[] = [
 const PARCELAS = Object.keys(PROPOSTA_MARCELO.taxasCartao)
   .map(Number)
   .sort((a, b) => a - b);
-
-function mensagem(s: Simulacao, destinatario: string) {
-  const ola = `Olá, ${destinatario}!`;
-  if (s.soPix)
-    return `${ola} Analisei a proposta e gostaria de conversar sobre o projeto de posicionamento, no valor de ${brl(s.base)} via PIX.`;
-  if (s.modalidade === "cartao")
-    return `${ola} Analisei a proposta e gostaria de conversar sobre o projeto de posicionamento utilizando a condição de pagamento em ${s.parcelas}x de aproximadamente ${brl(s.parcelaAprox)}, totalizando ${brl(s.totalCliente)}.`;
-  return `${ola} Gostaria de conversar sobre a condição de pagamento com entrada de ${brl(s.entradaPix)} e o saldo em ${s.parcelas}x de aproximadamente ${brl(s.parcelaAprox)} no cartão.`;
-}
 
 function Linha({ rotulo, valor, forte = false }: { rotulo: string; valor: string; forte?: boolean }) {
   return (
@@ -184,15 +175,20 @@ export function SimuladorPagamento() {
         </div>
 
         {/* CTA */}
+        {valido && (
+          <p className="mt-8 border-l-2 border-black pl-3 text-sm leading-snug text-black/70" aria-live="polite">
+            Ao clicar, você envia: <span className="text-black">“Quero fechar {resumoFechamento(s).replace(/R\$ /g, "R$\u00a0")}.”</span>
+          </p>
+        )}
         <a
-          href={valido ? whatsappHref(cfg.contato.whatsapp, mensagem(s, cfg.contato.destinatario)) : undefined}
+          href={valido ? whatsappHref(cfg.contato.whatsapp, mensagemFechamento(s, cfg.contato.destinatario, cfg.projeto)) : undefined}
           target="_blank"
           rel="noopener noreferrer"
           aria-disabled={!valido}
           onClick={(e) => {
             if (!valido) e.preventDefault();
           }}
-          className={`mt-8 flex min-h-14 w-full items-center justify-center gap-3 px-6 text-center text-base font-medium transition-colors ${
+          className={`${valido ? "mt-4" : "mt-8"} flex min-h-14 w-full items-center justify-center gap-3 px-6 text-center text-base font-medium transition-colors ${
             valido ? "bg-black text-white hover:bg-black/85" : "cursor-not-allowed bg-black/15 text-black/40"
           }`}
         >

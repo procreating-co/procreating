@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PROPOSTA_MARCELO } from "./config";
-import { brl, brutoParaLiquido, dividirParcelas, lerReais, simular } from "./pagamento";
+import { brl, brutoParaLiquido, dividirParcelas, lerReais, mensagemFechamento, simular } from "./pagamento";
 
 const { taxasCartao: taxas, investimento } = PROPOSTA_MARCELO;
 const base = investimento.valor;
@@ -146,5 +146,33 @@ describe("marcelo · leitura do valor digitado", () => {
   it("formata em pt-BR", () => {
     expect(brl(382500)).toBe("R$ 3.825,00");
     expect(brl(41293)).toBe("R$ 412,93");
+  });
+});
+
+describe("marcelo · mensagem de fechamento (WhatsApp)", () => {
+  const msg = (o: Parameters<typeof simular>[0]) => mensagemFechamento(simular(o), "Santiago", PROPOSTA_MARCELO.projeto);
+  it("número oficial", () => {
+    expect(PROPOSTA_MARCELO.contato.whatsapp).toBe("5551982805917");
+  });
+  it("PIX", () => {
+    expect(msg({ modalidade: "pix", base, parcelas: 1, taxas })).toBe(
+      "Olá, Santiago! Quero fechar o Projeto de Posicionamento da GETESP por R$ 3.825,00 à vista no PIX.",
+    );
+  });
+  it("cartão 12x", () => {
+    expect(msg({ modalidade: "cartao", base, parcelas: 12, taxas })).toBe(
+      "Olá, Santiago! Quero fechar o Projeto de Posicionamento da GETESP em 12x de R$ 381,70 no cartão, totalizando R$ 4.580,40.",
+    );
+  });
+  it("PIX + cartão", () => {
+    const s = simular({ modalidade: "combinado", base, parcelas: 6, entradaPix: 200000, taxas });
+    expect(mensagemFechamento(s, "Santiago", PROPOSTA_MARCELO.projeto)).toBe(
+      `Olá, Santiago! Quero fechar o Projeto de Posicionamento da GETESP com entrada de R$ 2.000,00 no PIX + 6x de ${brl(s.parcelaAprox)} no cartão, totalizando ${brl(s.totalCliente)}.`,
+    );
+  });
+  it("PIX + cartão com entrada zero vira mensagem de cartão", () => {
+    expect(msg({ modalidade: "combinado", base, parcelas: 12, entradaPix: 0, taxas })).toBe(
+      "Olá, Santiago! Quero fechar o Projeto de Posicionamento da GETESP em 12x de R$ 381,70 no cartão, totalizando R$ 4.580,40.",
+    );
   });
 });
