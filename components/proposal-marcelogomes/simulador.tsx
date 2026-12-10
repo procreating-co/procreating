@@ -4,12 +4,22 @@ import { useId, useMemo, useState } from "react";
 import { WhatsappIcon } from "@/components/proposal-restaurantes/primitives";
 import { whatsappHref } from "@/components/proposal-restaurantes/config";
 import { PROPOSTA_MARCELO } from "./config";
-import { brl, lerReais, mensagemFechamento, reaisSemSimbolo, resumoFechamento, simular, type Modalidade } from "./pagamento";
+import { brl, lerReais, mensagemFechamento, reaisSemSimbolo, resumoFechamento, simular, type Arredondamento, type Modalidade } from "./pagamento";
 
 /**
  * Simulador comercial de pagamento (PIX · cartão · PIX + cartão). Só simula: não cobra, não pede
  * dados bancários. Taxas e valores vêm de `config.ts`; o cálculo, de `pagamento.ts`.
+ * Sem props, usa a proposta GETESP; outras propostas passam a própria configuração em `cfg`.
  */
+
+export type ConfigSimulador = {
+  projeto: string;
+  investimento: { valor: number };
+  taxasCartao: Record<number, number>;
+  contato: { whatsapp: string; destinatario: string };
+  avisoPagamento: string;
+  arredondamento?: Arredondamento;
+};
 
 const MODALIDADES: { id: Modalidade; n: string; rotulo: string }[] = [
   { id: "pix", n: "01", rotulo: "PIX à vista" },
@@ -17,9 +27,6 @@ const MODALIDADES: { id: Modalidade; n: string; rotulo: string }[] = [
   { id: "combinado", n: "03", rotulo: "PIX + cartão" },
 ];
 
-const PARCELAS = Object.keys(PROPOSTA_MARCELO.taxasCartao)
-  .map(Number)
-  .sort((a, b) => a - b);
 
 function Linha({ rotulo, valor, forte = false }: { rotulo: string; valor: string; forte?: boolean }) {
   return (
@@ -30,9 +37,15 @@ function Linha({ rotulo, valor, forte = false }: { rotulo: string; valor: string
   );
 }
 
-export function SimuladorPagamento() {
-  const cfg = PROPOSTA_MARCELO;
+export function SimuladorPagamento({ cfg = PROPOSTA_MARCELO }: { cfg?: ConfigSimulador }) {
   const base = cfg.investimento.valor;
+  const PARCELAS = useMemo(
+    () =>
+      Object.keys(cfg.taxasCartao)
+        .map(Number)
+        .sort((a, b) => a - b),
+    [cfg.taxasCartao],
+  );
   const id = useId();
   const [modalidade, setModalidade] = useState<Modalidade>("pix");
   const [parcelas, setParcelas] = useState(12);
@@ -51,8 +64,16 @@ export function SimuladorPagamento() {
             : null;
 
   const s = useMemo(
-    () => simular({ modalidade, base, parcelas, entradaPix: erroEntrada ? 0 : (entradaLida ?? 0), taxas: cfg.taxasCartao }),
-    [modalidade, base, parcelas, entradaLida, erroEntrada, cfg.taxasCartao],
+    () =>
+      simular({
+        modalidade,
+        base,
+        parcelas,
+        entradaPix: erroEntrada ? 0 : (entradaLida ?? 0),
+        taxas: cfg.taxasCartao,
+        arredondamento: cfg.arredondamento,
+      }),
+    [modalidade, base, parcelas, entradaLida, erroEntrada, cfg.taxasCartao, cfg.arredondamento],
   );
   const valido = !erroEntrada;
   const mostraParcelas = modalidade !== "pix" && !(modalidade === "combinado" && valido && s.soPix);
@@ -153,7 +174,11 @@ export function SimuladorPagamento() {
           ) : (
             <div>
               <p className="font-display text-[clamp(1.9rem,6vw,3rem)] font-light leading-none tracking-tight">
-                {s.parcelas}x de <span className="tabular-nums">{brl(s.parcelaAprox)}</span>
+                {s.parcelas}x de{" "}
+                <span className="tabular-nums">
+                  {new Set(s.valoresParcelas).size > 1 ? "≈ " : ""}
+                  {brl(s.parcelaAprox)}
+                </span>
               </p>
               {s.modalidade === "combinado" && (
                 <p className="mt-2 text-sm text-black/60">

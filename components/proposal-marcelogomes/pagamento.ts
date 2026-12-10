@@ -5,9 +5,14 @@
  * com repasse integral da taxa:  bruto = líquido / (1 − taxa), arredondado PARA CIMA no centavo.
  * (Usar líquido × (1 + taxa) não preserva o líquido.)
  *
- * Parcelas iguais (padrão da tabela Nubank Link de Pagamento usada pela Procreating): a parcela é
- * esse bruto ÷ n arredondado PARA CIMA no centavo, e o total cobrado = parcela × n.
+ * Arredondamento (`arredondamento`):
+ *  - "parcela" (padrão, proposta GETESP): parcelas iguais — a parcela é o bruto ÷ n arredondado
+ *    PARA CIMA no centavo, e o total cobrado = parcela × n.
+ *  - "total" (proposta Nicole Kaspary): o total é o bruto arredondado para cima; as parcelas
+ *    dividem esse total e os centavos restantes vão nas primeiras (soma = total).
  */
+
+export type Arredondamento = "parcela" | "total";
 
 export type Modalidade = "pix" | "cartao" | "combinado";
 
@@ -59,12 +64,14 @@ export function simular({
   parcelas,
   entradaPix = 0,
   taxas,
+  arredondamento = "parcela",
 }: {
   modalidade: Modalidade;
   base: number;
   parcelas: number;
   entradaPix?: number;
   taxas: Record<number, number>;
+  arredondamento?: Arredondamento;
 }): Simulacao {
   const entrada = modalidade === "pix" ? base : modalidade === "cartao" ? 0 : Math.min(Math.max(0, Math.round(entradaPix)), base);
   const saldoLiquido = base - entrada;
@@ -72,8 +79,10 @@ export function simular({
   const n = soPix ? 0 : parcelas;
   const taxa = taxas[n];
   if (!soPix && taxa === undefined) throw new Error(`Sem taxa para ${parcelas}x.`);
-  const parcela = soPix ? 0 : divisaoParaCima(brutoParaLiquido(saldoLiquido, taxa), n);
-  const brutoCartao = parcela * n;
+  const minimo = soPix ? 0 : brutoParaLiquido(saldoLiquido, taxa);
+  const porParcela = arredondamento === "parcela";
+  const parcela = soPix ? 0 : porParcela ? divisaoParaCima(minimo, n) : Math.round(minimo / n);
+  const brutoCartao = porParcela ? parcela * n : minimo;
   const totalCliente = entrada + brutoCartao;
   return {
     modalidade,
@@ -82,7 +91,7 @@ export function simular({
     saldoLiquido,
     parcelas: n,
     brutoCartao,
-    valoresParcelas: soPix ? [] : Array.from({ length: n }, () => parcela),
+    valoresParcelas: soPix ? [] : porParcela ? Array.from({ length: n }, () => parcela) : dividirParcelas(brutoCartao, n),
     parcelaAprox: parcela,
     acrescimo: totalCliente - base,
     totalCliente,
@@ -117,7 +126,8 @@ export function lerReais(texto: string): number | null {
 /** Resumo da escolha, no formato "quero fechar por…" (usado no botão e na mensagem do WhatsApp). */
 export function resumoFechamento(s: Simulacao) {
   if (s.soPix) return `por ${brl(s.base)} à vista no PIX`;
-  const cartao = `${s.parcelas}x de ${brl(s.parcelaAprox)} no cartão`;
+  const aprox = new Set(s.valoresParcelas).size > 1 ? "aproximadamente " : "";
+  const cartao = `${s.parcelas}x de ${aprox}${brl(s.parcelaAprox)} no cartão`;
   if (s.entradaPix === 0) return `em ${cartao}, totalizando ${brl(s.totalCliente)}`;
   return `com entrada de ${brl(s.entradaPix)} no PIX + ${cartao}, totalizando ${brl(s.totalCliente)}`;
 }
