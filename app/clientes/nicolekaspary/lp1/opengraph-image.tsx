@@ -13,10 +13,10 @@ export default function Image() {
           <span>Nicole Kaspary</span>
           <span style={{ color: "#b8b8b8" }}>Maquiadora de Noivas</span>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 104, lineHeight: 0.98, letterSpacing: -3, fontFamily: "serif" }}>
+        <div style={{ display: "flex", flexDirection: "column", fontSize: 104, lineHeight: 0.98, letterSpacing: -3, fontFamily: "sans-serif", fontWeight: 300 }}>
           <span>Seu grande dia</span>
           <span>merece sua</span>
-          <span style={{ fontStyle: "italic" }}>melhor versão.</span>
+          <span style={{ fontWeight: 700 }}>melhor versão.</span>
         </div>
       </div>
     ),

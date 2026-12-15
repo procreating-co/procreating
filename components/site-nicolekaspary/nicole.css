@@ -11,7 +11,7 @@
   --fg: #ffffff;
   --mute: #b8b8b8;
   --rule: rgba(255, 255, 255, 0.16);
-  --serif: var(--nk-serif), "Bodoni 72", "Didot", Georgia, serif;
+  --display: var(--nk-display), "Futura", "Century Gothic", "Helvetica Neue", sans-serif;
   --sans: var(--nk-sans), "Helvetica Neue", Arial, sans-serif;
   --pad: clamp(20px, 4.2vw, 64px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -99,8 +99,9 @@
   display: inline-block;
   white-space: nowrap;
 }
+/* acento: peso, não itálico */
 .nk-it {
-  font-style: italic;
+  font-weight: 400;
 }
 
 /* ───────── CTA ───────── */
@@ -219,8 +220,8 @@
   gap: 28px;
 }
 .nk-hero__h1 {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 200;
   font-size: clamp(2.55rem, 13.2vw, 6rem);
   line-height: 0.96;
   letter-spacing: -0.025em;
@@ -304,11 +305,11 @@
   padding-top: clamp(96px, 18vh, 200px);
 }
 .nk-port__t {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 200;
   font-size: clamp(4rem, 22.5vw, 15rem);
   line-height: 0.9;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
   padding: 0 var(--pad);
   margin-bottom: clamp(40px, 8vh, 96px);
 }
@@ -368,8 +369,8 @@
   align-self: end;
 }
 .nk-port__note {
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--display);
+  font-weight: 300;
   font-size: clamp(1.6rem, 7.4vw, 3.4rem);
   line-height: 1.05;
   letter-spacing: -0.015em;
@@ -500,11 +501,11 @@
   font-size: clamp(3.6rem, 19vw, 13rem);
 }
 .nk-artist__t {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 200;
   font-size: 1em;
   line-height: 0.9;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
 }
 .nk-artist__t .nk-line:nth-child(2) {
   display: block;
@@ -552,8 +553,8 @@
   gap: clamp(40px, 7vh, 72px);
 }
 .nk-serv__t {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 200;
   font-size: clamp(3rem, 15vw, 9rem);
   line-height: 0.92;
   letter-spacing: -0.03em;
@@ -586,7 +587,8 @@
 }
 .nk-serv__item summary {
   padding: 22px 0 20px;
-  font-family: var(--serif);
+  font-family: var(--display);
+  font-weight: 300;
   font-size: clamp(1.55rem, 6.6vw, 3rem);
   line-height: 1.05;
   letter-spacing: -0.015em;
@@ -701,15 +703,15 @@
   gap: 48px;
 }
 .nk-stories__t {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 200;
   font-size: clamp(3rem, 14vw, 8rem);
   line-height: 0.92;
   letter-spacing: -0.03em;
 }
 .nk-stories__item blockquote {
-  font-family: var(--serif);
-  font-style: italic;
+  font-family: var(--display);
+  font-weight: 300;
   font-size: clamp(1.4rem, 4vw, 2.6rem);
   line-height: 1.15;
   max-width: 30ch;
@@ -730,8 +732,8 @@
   gap: clamp(56px, 10vh, 120px);
 }
 .nk-end__t {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 200;
   font-size: clamp(2.3rem, 11.2vw, 11rem);
   line-height: 0.94;
   letter-spacing: -0.03em;
@@ -951,8 +953,8 @@
   display: none;
 }
 .nk-book__state h3 {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 200;
   font-size: clamp(1.9rem, 4.4vw, 3.2rem);
   line-height: 1.02;
   letter-spacing: -0.02em;
@@ -1076,16 +1078,16 @@
   padding: 48px var(--pad) 120px;
 }
 .nk-legal h1 {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 200;
   font-size: clamp(3rem, 12vw, 6rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
   margin: 56px 0 32px;
 }
 .nk-legal h2 {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 200;
   font-size: 1.6rem;
   margin: 44px 0 12px;
 }

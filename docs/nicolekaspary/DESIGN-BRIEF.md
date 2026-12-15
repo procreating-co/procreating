@@ -12,7 +12,7 @@ A V2 é um reset: escura, mínima, editorial, cinematográfica.
 - Fotos reais: perfil da Nicole e dois registros P&B de noivas (usados no site).
 
 ## Sistema
-- Tipografia: **Bodoni Moda** (didone, eixo óptico, normal/itálico) nos títulos; **Inter Tight** 300–500 no texto. Testadas contra Geist e Instrument Serif + Hanken Grotesk no hero real; a didone foi a única com personalidade de moda sem soar romântica.
+- Tipografia: **Jost** (geométrica, 200 fina + 400 como acento, sem itálico) nos títulos; **Inter Tight** 300–500 no texto. A didone (Bodoni Moda) da primeira versão da V2 foi reprovada pela cliente.
 - Paleta: #050505 / #080808 / #111111 / #FFFFFF / #B8B8B8. Fotos em cor natural. Sem gradientes, sombras, vidro ou dourado.
 - Sem menu, sem numeração, sem rótulos em inglês repetidos, sem CTA fixo. Dois convites para a reunião (hero e final).
 

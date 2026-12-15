@@ -1,19 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Inter_Tight } from "next/font/google";
+import { Inter_Tight, Jost } from "next/font/google";
 import "@/components/site-nicolekaspary/nicole.css";
 
 /**
  * Layout isolado do site da Nicole Kaspary (`/clientes/nicolekaspary/*`).
  * Tipografia própria, restrita a esta subárvore:
- * - Bodoni Moda (didone de alto contraste, eixo óptico) — títulos.
+ * - Jost (geométrica, variável; 200 fina + 400 de acento) — títulos.
  * - Inter Tight (variável; usada em 300–500) — texto e interface.
  * Ambas OFL (Google Fonts), servidas pelo próprio domínio via next/font.
  */
-const serif = Bodoni_Moda({
+const display = Jost({
   subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--nk-serif",
+  variable: "--nk-display",
   display: "swap",
 });
 
@@ -34,5 +32,5 @@ export const viewport: Viewport = {
 };
 
 export default function NicoleLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${serif.variable} ${sans.variable}`}>{children}</div>;
+  return <div className={`${display.variable} ${sans.variable}`}>{children}</div>;
 }
