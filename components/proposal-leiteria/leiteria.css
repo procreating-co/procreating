@@ -1,0 +1,596 @@
+/*
+ * Proposta Grupo Leiteria · /proposta/leiteria — abertura e tela da retrospectiva.
+ * Escopo `.lt` (não afeta nenhuma outra página). O resto da página usa o design system
+ * Tailwind das propostas (mesmo da proposta Marcelo Gomes).
+ *
+ * Técnica de revelação: a mesma do site da Nicole Kaspary — `view-timeline` nomeada no palco +
+ * filho `position: sticky`; cada camada tem sua faixa (`animation-range: contain …`). Rolagem
+ * nativa, sem JS de scroll. Sem suporte ou com movimento reduzido: hero e tela em sequência.
+ */
+
+.lt {
+  --ink: #0a0a0a;
+  --paper: #f4f3f1;
+  --pad: clamp(20px, 4vw, 48px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  /* largura da tela de cinema (16:9), deixando espaço para marcações e controles */
+  --fw: min(calc(100vw - 2 * var(--pad)), calc((100svh - 220px) * 16 / 9), 1280px);
+}
+
+/* ───────── Palco ───────── */
+
+.lt-stage {
+  position: relative;
+  background: var(--ink);
+}
+.lt-pin {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: clamp(72px, 12vh, 140px);
+  --s0: 1.4;
+}
+
+/* Tela de cinema */
+.lt-cine {
+  position: relative;
+  order: 2;
+  width: var(--fw);
+  aspect-ratio: 16 / 9;
+  margin-top: 64px;
+}
+.lt-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #050505;
+  transform-origin: 50% 50%;
+}
+.lt-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #050505;
+}
+.lt-video:fullscreen {
+  object-fit: contain;
+}
+.lt-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.74);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Contagem de película (tela sem filme configurado) */
+.lt-leader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 50%, #1c1c1c, #070707 72%);
+}
+.lt-leader > span {
+  position: absolute;
+}
+.lt-leader__ring {
+  width: 46%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+}
+.lt-leader__ring--2 {
+  width: 34%;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.lt-leader__sweep {
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(255, 255, 255, 0.1) 0deg, rgba(255, 255, 255, 0.1) 40deg, transparent 40deg);
+  animation: lt-sweep 2.4s linear infinite;
+}
+.lt-leader__cross {
+  inset: 0;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.1)) 0 50% / 100% 1px no-repeat;
+}
+@keyframes lt-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Marcações e controles */
+.lt-cine__ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lt-cine__ui :is(button, a, input) {
+  pointer-events: auto;
+}
+.lt-slate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 14px);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+}
+.lt-slate__rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+.lt-slate__rec i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff3b30;
+  animation: lt-blink 1.2s steps(1) infinite;
+}
+@keyframes lt-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+.lt-slate__mid {
+  display: none;
+}
+
+.lt-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 22px 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(10, 10, 10, 0.35);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+}
+.lt-play:hover {
+  background: #fff;
+  color: var(--ink);
+}
+.lt-play__ico,
+.lt-ico-play {
+  width: 0;
+  height: 0;
+  border-left: 11px solid currentColor;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  margin-left: 4px;
+}
+.lt-ico-pause {
+  width: 10px;
+  height: 12px;
+  border-left: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+}
+.lt-ico-som,
+.lt-ico-mudo,
+.lt-ico-full {
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--m) center / contain no-repeat;
+  mask: var(--m) center / contain no-repeat;
+}
+.lt-ico-som {
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z' fill='black'/%3E%3Cpath d='M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12'/%3E%3C/svg%3E");
+}
+.lt-ico-mudo {
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z' fill='black'/%3E%3Cpath d='M16 9l6 6M22 9l-6 6'/%3E%3C/svg%3E");
+}
+.lt-ico-full {
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E");
+}
+
+.lt-ctl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 10px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+}
+.lt-ctl__btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.3s;
+}
+.lt-ctl__btn:hover {
+  opacity: 1;
+}
+.lt-ctl__time {
+  flex: none;
+  padding: 0 8px;
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+.lt-ctl__time span {
+  color: rgba(255, 255, 255, 0.5);
+}
+.lt-ctl__bar {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.lt-ctl__bar:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.lt-ctl__bar::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, #fff calc(var(--p) * 100%), rgba(255, 255, 255, 0.2) 0);
+}
+.lt-ctl__bar::-moz-range-track {
+  height: 2px;
+  background: linear-gradient(90deg, #fff calc(var(--p) * 100%), rgba(255, 255, 255, 0.2) 0);
+}
+.lt-ctl__bar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: #fff;
+}
+.lt-ctl__bar::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.lt :is(button, a, input):focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 3px;
+}
+
+.lt-cine__state {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  text-align: center;
+}
+.lt-cine__state--off {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  width: min(86%, 420px);
+}
+.lt-cine__state-t {
+  font-family: var(--font-family-display, inherit);
+  font-weight: 300;
+  font-size: clamp(1.05rem, 2.4vw, 1.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.lt-cine__state-s,
+.lt-cine__link {
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+.lt-cine__link {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ───────── Hero ───────── */
+
+.lt-hero {
+  position: relative;
+  order: 1;
+  width: 100%;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: max(env(safe-area-inset-top), 24px) var(--pad) max(env(safe-area-inset-bottom), 22px);
+  color: #fff;
+  isolation: isolate;
+  pointer-events: none;
+}
+/* grão de película + vinheta: legibilidade e textura, com ou sem filme ao fundo */
+.lt-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(10, 10, 10, 0.55) 0%, rgba(10, 10, 10, 0) 30%, rgba(10, 10, 10, 0) 50%, rgba(10, 10, 10, 0.78) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+}
+.lt-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  animation: lt-in 1s var(--ease) 0.2s both;
+}
+.lt-hero__body {
+  grid-row: 3;
+  display: grid;
+  gap: clamp(18px, 3vh, 32px);
+  padding-bottom: clamp(56px, 9vh, 96px);
+}
+.lt-hero__h1 {
+  font-family: var(--font-family-display, inherit);
+  font-weight: 300;
+  font-size: clamp(2.5rem, 11.4vw, 9.6rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+.lt-l {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.lt-l > span {
+  display: block;
+  animation: lt-rise 1.2s var(--ease) both;
+  animation-delay: calc(0.3s + var(--i) * 0.12s);
+}
+.lt-hero__sub {
+  max-width: 34ch;
+  font-size: clamp(16px, 1.6vw, 21px);
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.78);
+  animation: lt-in 1s var(--ease) 0.85s both;
+}
+.lt-hero__cue {
+  position: absolute;
+  left: 50%;
+  bottom: max(env(safe-area-inset-bottom), 18px);
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  font-family: var(--font-mono, ui-monospace), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  animation: lt-in 1s var(--ease) 1.2s both;
+}
+.lt-hero__cue i {
+  width: 1px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.7);
+  transform-origin: top;
+  animation: lt-cue 2.4s var(--ease-io) 1.8s infinite;
+}
+@keyframes lt-cue {
+  0% {
+    transform: scaleY(0);
+  }
+  45%,
+  55% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+@keyframes lt-rise {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes lt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (min-width: 900px) {
+  .lt-slate {
+    font-size: 11px;
+  }
+  .lt-slate__mid {
+    display: inline;
+  }
+  .lt-hero__body {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    column-gap: 48px;
+  }
+  /* três linhas exatas: "A retrospectiva" / "do Grupo Leiteria" / "está aqui..." ao lado do subtítulo */
+  .lt-hero__h1 {
+    font-size: clamp(3.4rem, calc((100vw - 480px) / 8.2), 9rem);
+  }
+  .lt-l {
+    white-space: nowrap;
+  }
+  .lt-hero__sub {
+    padding-bottom: 0.9vw;
+    max-width: 28ch;
+  }
+}
+
+/*
+ * A revelação (rolagem natural + sticky). Faixas no palco:
+ *  0–22%  hero sai · 6–56% o filme sai do fundo e se assenta na tela (escala → 1, esmaecimento → 0)
+ *  44–62% marcações e controles aparecem · 62–100% a tela permanece, pronta para o play.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lt-stage {
+      height: 260svh;
+      view-timeline: --lt-stage block;
+    }
+    .lt-pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 520px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .lt-pin > * {
+      grid-area: 1 / 1;
+    }
+    .lt-cine {
+      margin: 0;
+      translate: 0 -10px;
+    }
+    .lt-hero {
+      align-self: stretch;
+      z-index: 2;
+      animation: lt-st-out linear both;
+      animation-timeline: --lt-stage;
+      animation-range: contain 0% contain 22%;
+    }
+    .lt-screen {
+      animation: lt-st-grow linear both;
+      animation-timeline: --lt-stage;
+      animation-range: contain 6% contain 56%;
+    }
+    .lt-dim {
+      animation: lt-st-undim linear both;
+      animation-timeline: --lt-stage;
+      animation-range: contain 6% contain 50%;
+    }
+    .lt-cine__ui {
+      animation: lt-st-ui linear both;
+      animation-timeline: --lt-stage;
+      animation-range: contain 44% contain 62%;
+    }
+  }
+}
+@keyframes lt-st-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6svh);
+    visibility: hidden;
+  }
+}
+@keyframes lt-st-grow {
+  from {
+    transform: scale(var(--s0));
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes lt-st-undim {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes lt-st-ui {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* ───────── Fechamento "olha para trás / olha para a frente": linha que avança com a rolagem ───────── */
+
+.lt-avanca {
+  transform-origin: left;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lt-avanca {
+      animation: lt-avanca linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 60%;
+    }
+    /* texto que se preenche com a rolagem (composição "Seis marcas…") */
+    .lt-preenche {
+      background: linear-gradient(90deg, currentColor 50%, rgba(255, 255, 255, 0.18) 50%) 100% 0 / 200% 100% no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: lt-preenche linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 55%;
+    }
+  }
+}
+@keyframes lt-avanca {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes lt-preenche {
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt *,
+  .lt *::before,
+  .lt *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
