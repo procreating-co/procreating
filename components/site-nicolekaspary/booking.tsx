@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AGENDAMENTO, CALENDLY_URL, CONTATO, CTA_PRINCIPAL, MARCA } from "./content";
+import { AGENDAMENTO, CALENDLY_URL, CONTATO, MARCA } from "./content";
 import { track } from "./analytics";
 import { abrirCamada, fecharCamada, prenderFoco } from "./overlay";
-import { Arrow } from "./plate";
+import { Arrow } from "./ui";
 
 const WIDGET_JS = "https://assets.calendly.com/assets/external/widget.js";
 const CALENDLY_ORIGIN = "https://calendly.com";
@@ -36,9 +36,9 @@ function carregarScript(): Promise<void> {
 function urlCalendly(base: string) {
   const u = new URL(base);
   u.searchParams.set("hide_gdpr_banner", "1");
-  u.searchParams.set("background_color", "f4f4f2");
-  u.searchParams.set("text_color", "080808");
-  u.searchParams.set("primary_color", "080808");
+  u.searchParams.set("background_color", "0b0b0b");
+  u.searchParams.set("text_color", "ffffff");
+  u.searchParams.set("primary_color", "ffffff");
   return u.toString();
 }
 
@@ -177,16 +177,10 @@ export function Booking() {
     <dialog ref={dlg} className="nk-book" aria-labelledby="nk-book-title" onClick={(e) => e.target === e.currentTarget && fechar()}>
       <div className="nk-book__panel">
         <div className="nk-book__bar">
-          <div className="nk-book__title">
-            <strong id="nk-book-title">Reunião personalizada</strong>
-            <span className="nk-label nk-muted">Noivas · Online</span>
-          </div>
-          <div className="nk-book__actions">
-            <button type="button" className="nk-lb__btn" onClick={fechar} autoFocus>
-              Fechar
-              <svg viewBox="0 0 16 16" style={{ width: 14, height: 14 }} aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" strokeWidth="1.4" /></svg>
-            </button>
-          </div>
+          <p id="nk-book-title">Reunião personalizada · {MARCA.nome}</p>
+          <button type="button" className="nk-book__close" onClick={fechar} autoFocus>
+            Fechar
+          </button>
         </div>
 
         <div className="nk-book__body">
@@ -195,7 +189,6 @@ export function Booking() {
           <div className="nk-book__state" hidden={estado === "pronto"} aria-live="polite">
             {estado === "carregando" && (
               <>
-                <span className="nk-label nk-muted">Agenda de {MARCA.nome}</span>
                 <h3>Preparando os horários disponíveis.</h3>
                 <div className="nk-loadbar" aria-hidden="true">
                   <i />
@@ -204,36 +197,30 @@ export function Booking() {
             )}
             {estado === "falha" && CALENDLY_URL && (
               <>
-                <span className="nk-label nk-muted">Agenda de {MARCA.nome}</span>
                 <h3>Abre a agenda em uma nova página.</h3>
-                <p className="nk-muted nk-measure">
-                  Neste navegador, o calendário não pôde ser exibido aqui. Na página oficial de agendamento, escolhes o melhor horário da mesma forma.
-                </p>
-                <div>
-                  <a className="nk-btn nk-btn--ink" href={urlCalendly(CALENDLY_URL)} target="_blank" rel="noopener noreferrer">
-                    Abrir a agenda <Arrow />
-                  </a>
-                </div>
+                <p>Neste navegador, o calendário não pôde ser exibido aqui. Na página oficial, escolhes o horário da mesma forma.</p>
+                <a className="nk-cta" href={urlCalendly(CALENDLY_URL)} target="_blank" rel="noopener noreferrer">
+                  <span>Abrir a agenda</span> <Arrow />
+                </a>
               </>
             )}
             {estado === "indisponivel" && (
               <>
-                <span className="nk-label nk-muted">Agenda de {MARCA.nome}</span>
                 <h3>{AGENDAMENTO.indisponivel.titulo}</h3>
-                <p className="nk-muted nk-measure">{AGENDAMENTO.indisponivel.texto}</p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+                <p>{AGENDAMENTO.indisponivel.texto}</p>
+                <div className="nk-book__alt">
                   {wa && (
-                    <a className="nk-btn nk-btn--ink" href={wa} target="_blank" rel="noopener noreferrer" data-track-click="whatsapp_click" data-location="booking">
-                      Conversar pelo WhatsApp <Arrow />
+                    <a className="nk-cta" href={wa} target="_blank" rel="noopener noreferrer" data-track-click="whatsapp_click" data-location="booking">
+                      <span>Conversar pelo WhatsApp</span> <Arrow />
                     </a>
                   )}
                   {CONTATO.instagram && (
-                    <a className="nk-link" href={CONTATO.instagram} target="_blank" rel="noopener noreferrer" data-track-click="instagram_click" data-location="booking">
-                      <span className="nk-u">Instagram</span>
+                    <a className="nk-textlink" href={CONTATO.instagram} target="_blank" rel="noopener noreferrer" data-track-click="instagram_click" data-location="booking">
+                      Instagram
                     </a>
                   )}
-                  <button type="button" className="nk-link" onClick={fechar}>
-                    <span className="nk-u">Voltar ao site</span>
+                  <button type="button" className="nk-textlink" onClick={fechar}>
+                    Voltar ao site
                   </button>
                 </div>
               </>
@@ -243,49 +230,13 @@ export function Booking() {
 
         {CALENDLY_URL && (
           <div className="nk-book__foot">
-            <span className="nk-caption nk-muted">{inApp ? "Se preferires, abre a agenda no navegador." : "Agendamento seguro via Calendly."}</span>
-            <a className="nk-link" href={urlCalendly(CALENDLY_URL)} target="_blank" rel="noopener noreferrer">
-              <span className="nk-u">Abrir em nova aba</span>
+            <span>{inApp ? "Se preferires, abre a agenda no navegador." : "Agendamento seguro via Calendly."}</span>
+            <a className="nk-textlink" href={urlCalendly(CALENDLY_URL)} target="_blank" rel="noopener noreferrer">
+              Abrir em nova aba
             </a>
           </div>
         )}
       </div>
     </dialog>
-  );
-}
-
-/** CTA contextual mobile: aparece após o hero; some no agendamento/rodapé e sob qualquer camada. */
-export function MobileCta() {
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const hero = document.getElementById("topo");
-    const fim = document.getElementById("agendamento");
-    if (!hero || !fim) return;
-    let passouHero = false;
-    let noFim = false;
-    const upd = () => setShow(passouHero && !noFim);
-    const io1 = new IntersectionObserver(([e]) => {
-      passouHero = !e.isIntersecting;
-      upd();
-    });
-    // a partir do encerramento comercial (que já tem CTA grande) até o fim da página
-    const io2 = new IntersectionObserver(([e]) => {
-      noFim = e.isIntersecting || e.boundingClientRect.top < 0;
-      upd();
-    });
-    io1.observe(hero);
-    io2.observe(fim);
-    return () => {
-      io1.disconnect();
-      io2.disconnect();
-    };
-  }, []);
-  return (
-    <div className="nk-sticky" data-show={show ? "true" : "false"} aria-hidden={!show} inert={!show}>
-      <a href="#agendamento" data-booking="mobile_sticky">
-        <span>{CTA_PRINCIPAL}</span>
-        <Arrow />
-      </a>
-    </div>
   );
 }

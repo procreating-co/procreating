@@ -15,18 +15,18 @@ export const metadata: Metadata = {
 export default function PrivacidadePage() {
   const contato = CONTATO.email;
   return (
-    <div className="nk nk-light" style={{ background: "var(--nk-paper)" }}>
-      <main className="nk-legal nk-wrap">
-        <a className="nk-link" href={MARCA.rota}>
-          <span className="nk-u">← {MARCA.nome}</span>
+    <div className="nk">
+      <main className="nk-legal">
+        <a className="nk-textlink" href={MARCA.rota}>
+          ← {MARCA.nome}
         </a>
-        <h1 className="nk-display">Privacidade.</h1>
+        <h1>Privacidade.</h1>
         {MARCA.emAprovacao && (
-          <p className="nk-notice nk-caption">
+          <p className="nk-notice">
             Versão preliminar em validação. Este texto ainda não passou por revisão jurídica e será atualizado antes da publicação definitiva do site.
           </p>
         )}
-        <div className="nk-body">
+        <div>
           <p>
             Este site apresenta o trabalho de {MARCA.nome}, {MARCA.descritor.toLowerCase()}, e permite agendar uma reunião de
             apresentação dos serviços. Esta página explica quais informações podem ser tratadas e com qual finalidade.

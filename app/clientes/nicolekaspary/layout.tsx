@@ -1,17 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Bodoni_Moda, Inter_Tight } from "next/font/google";
 import "@/components/site-nicolekaspary/nicole.css";
 
 /**
  * Layout isolado do site da Nicole Kaspary (`/clientes/nicolekaspary/*`).
- * Fonte própria (Archivo Variable com eixo de largura) exposta como `--nk-archivo`, restrita a
- * esta subárvore — não altera fontes, cores nem metadados de nenhuma outra página.
- * Ícones próprios em `icon.svg` / `apple-icon.tsx` desta pasta (sobrepõem os ícones da raiz).
+ * Tipografia própria, restrita a esta subárvore:
+ * - Bodoni Moda (didone de alto contraste, eixo óptico) — títulos.
+ * - Inter Tight (variável; usada em 300–500) — texto e interface.
+ * Ambas OFL (Google Fonts), servidas pelo próprio domínio via next/font.
  */
-const archivo = Archivo({
+const serif = Bodoni_Moda({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--nk-archivo",
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--nk-serif",
+  display: "swap",
+});
+
+const sans = Inter_Tight({
+  subsets: ["latin"],
+  variable: "--nk-sans",
   display: "swap",
 });
 
@@ -20,11 +28,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080808",
-  colorScheme: "dark light",
+  themeColor: "#050505",
+  colorScheme: "dark",
   viewportFit: "cover",
 };
 
 export default function NicoleLayout({ children }: { children: React.ReactNode }) {
-  return <div className={archivo.variable}>{children}</div>;
+  return <div className={`${serif.variable} ${sans.variable}`}>{children}</div>;
 }

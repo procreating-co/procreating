@@ -6,19 +6,17 @@ import { HERO_VIDEO } from "./content";
 type Conn = { saveData?: boolean; effectiveType?: string };
 
 /**
- * Mídia do hero. Ordem de carregamento: HTML/CSS → fonte → pôster (servidor, LCP) → vídeo
- * (somente após hidratação, apenas UMA orientação, nunca em economia de dados/2G/movimento reduzido).
- * Sem vídeo configurado: luz de estúdio ambiente em CSS.
- * O controle "Pausar movimento" pausa o vídeo ou a luz ambiente.
+ * Filme do hero. Ordem: HTML/CSS → pôster (servidor, LCP) → vídeo só após a hidratação,
+ * apenas UMA orientação, nunca em economia de dados / 2G / movimento reduzido.
+ * Só reproduz enquanto o hero está visível.
  */
 export function HeroMedia() {
-  const temVideo = Boolean(HERO_VIDEO.horizontal || HERO_VIDEO.vertical);
   const ref = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string | null>(null);
+  const [tocando, setTocando] = useState(false);
   const [falhou, setFalhou] = useState(false);
 
   useEffect(() => {
-    if (!temVideo) return;
     const conn = (navigator as Navigator & { connection?: Conn }).connection;
     const economia = conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "");
     const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -26,12 +24,26 @@ export function HeroMedia() {
       document.querySelector(".nk")?.setAttribute("data-motion", "paused");
       return;
     }
-    const retrato = window.matchMedia("(orientation: portrait)").matches;
-    const escolha = (retrato ? HERO_VIDEO.vertical ?? HERO_VIDEO.horizontal : HERO_VIDEO.horizontal ?? HERO_VIDEO.vertical)!;
-    setSrc(escolha.mp4);
-  }, [temVideo]);
+    const retrato = window.matchMedia("(max-aspect-ratio: 1/1)").matches;
+    const mp4 = (retrato ? HERO_VIDEO.vertical : HERO_VIDEO.horizontal).mp4;
+    // O pôster já ocupa a tela: o filme só entra depois do carregamento e da hidratação,
+    // em um momento ocioso, para não disputar a thread principal.
+    let idle = 0;
+    let timer = 0;
+    const iniciar = () => {
+      const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+      if (ric) idle = ric(() => setSrc(mp4), { timeout: 2000 });
+      else timer = window.setTimeout(() => setSrc(mp4), 600);
+    };
+    if (document.readyState === "complete") iniciar();
+    else window.addEventListener("load", iniciar, { once: true });
+    return () => {
+      window.removeEventListener("load", iniciar);
+      if (idle) (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idle);
+      window.clearTimeout(timer);
+    };
+  }, []);
 
-  // Só reproduz enquanto o hero está visível (economiza CPU e bateria)
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
@@ -44,24 +56,11 @@ export function HeroMedia() {
     return () => io.disconnect();
   }, [src]);
 
-  if (!temVideo) {
-    return (
-      <div className="nk-ambient" aria-hidden="true">
-        <div className="nk-ambient__light" />
-        <div className="nk-ambient__light nk-ambient__light--2" />
-        <div className="nk-ambient__floor" />
-        <div className="nk-grain" />
-      </div>
-    );
-  }
-
-  const h = HERO_VIDEO.horizontal;
-  const v = HERO_VIDEO.vertical;
   return (
-    <>
+    <div className="nk-hero__media" data-playing={tocando && !falhou ? "true" : undefined}>
       <picture>
-        {v && <source media="(orientation: portrait)" srcSet={v.poster} />}
-        <img src={(h ?? v)!.poster} alt="" fetchPriority="high" decoding="async" />
+        <source media="(max-aspect-ratio: 1/1)" srcSet={HERO_VIDEO.vertical.poster} width={720} height={1280} />
+        <img src={HERO_VIDEO.horizontal.poster} alt="" width={1280} height={720} fetchPriority="high" decoding="async" />
       </picture>
       {src && !falhou && (
         <video
@@ -71,25 +70,23 @@ export function HeroMedia() {
           loop
           playsInline
           autoPlay
-          preload="metadata"
+          preload="auto"
           aria-hidden="true"
           tabIndex={-1}
           disablePictureInPicture
+          onPlaying={() => setTocando(true)}
           onError={() => setFalhou(true)}
-          style={{ position: "absolute", inset: 0 }}
         />
       )}
-      <div className="nk-grain" aria-hidden="true" />
-    </>
+    </div>
   );
 }
 
-/** Botão discreto "Pausar movimento" — controla o vídeo (se houver) e a luz ambiente. */
+/** Controle discreto do filme (pausar / reproduzir). */
 export function MotionToggle() {
   const [pausado, setPausado] = useState(false);
   useEffect(() => {
-    const root = document.querySelector(".nk");
-    if (root?.getAttribute("data-motion") === "paused") setPausado(true);
+    if (document.querySelector(".nk")?.getAttribute("data-motion") === "paused") setPausado(true);
   }, []);
   const alternar = () => {
     const root = document.querySelector(".nk");
@@ -105,11 +102,9 @@ export function MotionToggle() {
     }
   };
   return (
-    <button type="button" className="nk-motion-ctl" aria-pressed={pausado} onClick={alternar}>
-      <span className="nk-motion-ctl__ico" aria-hidden="true">
-        <i />
-      </span>
-      {pausado ? "Retomar movimento" : "Pausar movimento"}
+    <button type="button" className="nk-pause" aria-pressed={pausado} onClick={alternar}>
+      <span className="nk-pause__ico" aria-hidden="true" data-state={pausado ? "play" : "pause"} />
+      <span className="nk-sr">{pausado ? "Reproduzir o filme" : "Pausar o filme"}</span>
     </button>
   );
 }

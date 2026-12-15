@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { CALENDLY_URL, DEPOIMENTOS, HERO, HERO_VIDEO, MARCA, PORTFOLIO, SERVICOS, SEO } from "./content";
+import { CALENDLY_URL, DEPOIMENTOS, HERO, HERO_VIDEO, MARCA, PORTFOLIO, RETRATO, SERVICOS, SEO } from "./content";
 
 const DIR = __dirname;
 const ROTA = path.join(DIR, "../../app/clientes/nicolekaspary");
@@ -11,7 +11,8 @@ const fontes = [...arquivos(DIR), ...arquivos(ROTA)].filter((f) => /\.(tsx?|css|
 
 describe("site Nicole Kaspary — regras de conteúdo", () => {
   it("mantém a H1 aprovada", () => {
-    expect(HERO.h1.join(" ").toUpperCase()).toBe("A EXPRESSÃO MÁXIMA DA TUA BELEZA.");
+    expect(HERO.h1.join(" ")).toBe("Seu grande dia merece sua melhor versão.");
+    expect(HERO.sub).toBe("Maquiagem para noivas que sonham alto.");
   });
 
   it("usa 'Maquiadora de Noivas' como descritor (nunca 'Bridal Beauty')", () => {
@@ -25,10 +26,13 @@ describe("site Nicole Kaspary — regras de conteúdo", () => {
 
   it("não publica preços, depoimentos ou mídia inventados", () => {
     expect(DEPOIMENTOS).toEqual([]);
-    for (const s of SERVICOS.itens) expect(`${s.titulo} ${s.texto} ${s.detalhes.join(" ")}`).not.toMatch(/R\$\s?\d/);
-    // Nenhuma fotografia/vídeo de outras clientes: só caminhos do acervo da Nicole (ou reservado).
-    for (const f of PORTFOLIO) expect(f.src === null || f.src.includes("nicolekaspary/site")).toBe(true);
-    for (const v of [HERO_VIDEO.horizontal, HERO_VIDEO.vertical]) expect(v === null || v.mp4.includes("nicolekaspary/site")).toBe(true);
+    for (const s of [...SERVICOS.itens, ...SERVICOS.etapas]) expect(`${s.titulo} ${s.texto}`).not.toMatch(/R\$\s?\d/);
+    // Nenhuma fotografia/vídeo de outras clientes: só o acervo do site da Nicole, e os arquivos existem.
+    const pub = path.join(DIR, "../../public");
+    for (const src of [...PORTFOLIO.map((f) => f.src), RETRATO.src, HERO_VIDEO.horizontal.mp4, HERO_VIDEO.vertical.mp4, HERO_VIDEO.horizontal.poster, HERO_VIDEO.vertical.poster]) {
+      expect(src).toMatch(/nicolekaspary\/site\//);
+      expect(fs.existsSync(path.join(pub, src)), src).toBe(true);
+    }
   });
 
   it("aceita apenas URL https do calendly.com", () => {

@@ -81,7 +81,15 @@ export function NkMotion() {
     };
     document.addEventListener("click", onClick);
 
+    // Perguntas frequentes (<details> nativo): uma medição por abertura, sem dados pessoais.
+    const onToggle = (ev: Event) => {
+      const d = ev.target as HTMLDetailsElement;
+      if (d.matches?.("details[data-faq]") && d.open) track("faq_open", { question: d.querySelector("summary")?.textContent?.slice(0, 60) ?? "" });
+    };
+    root.addEventListener("toggle", onToggle, true);
+
     return () => {
+      root.removeEventListener("toggle", onToggle, true);
       io.disconnect();
       vio.disconnect();
       document.removeEventListener("click", onClick);

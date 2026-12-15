@@ -61,3 +61,6 @@ supabase/.temp
 # do Aftermovie Sophia XV comprimido: 2,0MB horizontal + 0,6MB vertical).
 !public/videos/nicolekaspary/
 !public/videos/nicolekaspary/*.mp4
+# Hero do site /clientes/nicolekaspary/lp1 (2 recortes P&B, ~2MB no total) — mesma exceção.
+!public/videos/nicolekaspary/site/
+!public/videos/nicolekaspary/site/*.mp4

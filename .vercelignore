@@ -21,6 +21,9 @@ public/videos/*
 # Fundo do hero da proposta /proposta/nicolekaspary (2 recortes, ~2.7MB no total) — mesma exceção.
 !public/videos/nicolekaspary/
 !public/videos/nicolekaspary/*.mp4
+# Hero do site /clientes/nicolekaspary/lp1 (2 recortes P&B, ~2MB no total) — mesma exceção.
+!public/videos/nicolekaspary/site/
+!public/videos/nicolekaspary/site/*.mp4
 
 # Apresentação offline (offline/, ver OFFLINE_PRESENTATION.md) — app separado, nunca vai pro deploy.
 offline/
