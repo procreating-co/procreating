@@ -35,6 +35,12 @@ import { PORTAL_LOGIN_PATH, PORTAL_SESSION_COOKIE, PORTAL_SIGNUP_PATH } from "@/
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Site público da cliente Nicole Kaspary (`app/clientes/nicolekaspary/**`): casa com o matcher
+  // `/clientes/:path*` do ERP, mas é página pública — nunca faz auto-login nem grava cookie de sessão.
+  if (pathname === "/clientes/nicolekaspary" || pathname.startsWith("/clientes/nicolekaspary/")) {
+    return NextResponse.next();
+  }
+
   // Portal do cliente — INALTERADO. Continua com login próprio (cookie e páginas públicas
   // próprios); a abertura do painel interno não toca nele.
   if (pathname.startsWith("/portal")) {
