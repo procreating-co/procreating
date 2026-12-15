@@ -52,31 +52,62 @@ function sanitizeCalendly(raw: string | undefined): string | null {
 /* ───────────── Fotografias ───────────── */
 
 /** Arquivos em /public/images/nicolekaspary/site/. `foco` = object-position. */
-export type Foto = { id: string; src: string; alt: string; largura: number; altura: number; foco?: string };
+/** `pb` = exibir em preto e branco (identidade monocromática) — usado no retrato colorido. */
+export type Foto = { id: string; src: string; alt: string; largura: number; altura: number; foco?: string; pb?: boolean };
 
 const IMG = "/images/nicolekaspary/site";
 
 /**
  * Portfólio — somente fotografias reais do trabalho da Nicole, com autorização de uso.
- * A primeira abre a seção em tela cheia; as seguintes entram na sequência assimétrica.
+ * É a ordem da visualização ampliada (setas / toque / teclado).
  */
-export const PORTFOLIO: Foto[] = [
-  {
-    id: "noiva-perfume",
-    src: `${IMG}/noiva.jpg`,
-    alt: "Noiva de véu e vestido tomara que caia, em preto e branco, olhando para a luz.",
-    largura: 1824,
-    altura: 2736,
-    foco: "50% 40%",
-  },
-  {
-    id: "noiva-batom",
-    src: `${IMG}/fotonoiva.jpg`,
-    alt: "Batom sendo finalizado em uma noiva de véu, em preto e branco.",
-    largura: 1824,
-    altura: 2736,
-    foco: "50% 38%",
-  },
+const NOIVA: Foto = {
+  id: "noiva-perfume",
+  src: `${IMG}/noiva.jpg`,
+  alt: "Noiva de véu e vestido tomara que caia, em preto e branco, olhando para a luz.",
+  largura: 1824,
+  altura: 2736,
+  foco: "50% 40%",
+};
+const NOIVA_BATOM: Foto = {
+  id: "noiva-batom",
+  src: `${IMG}/fotonoiva.jpg`,
+  alt: "Batom sendo finalizado em uma noiva de véu, em preto e branco.",
+  largura: 1824,
+  altura: 2736,
+  foco: "50% 38%",
+};
+/** Recortes editoriais das MESMAS fotografias (não são trabalhos novos). */
+const NOIVA_PANO: Foto = {
+  id: "noiva-perfume-pano",
+  src: `${IMG}/noiva-pano.jpg`,
+  alt: "Detalhe do rosto da noiva de véu, em preto e branco.",
+  largura: 1824,
+  altura: 776,
+  foco: "70% 50%",
+};
+const NOIVA_CLOSE: Foto = {
+  id: "noiva-batom-close",
+  src: `${IMG}/noiva-batom-close.jpg`,
+  alt: "Close do batom sendo aplicado na noiva, em preto e branco.",
+  largura: 791,
+  altura: 988,
+  foco: "50% 40%",
+};
+
+export const PORTFOLIO: Foto[] = [NOIVA, NOIVA_BATOM];
+
+/**
+ * Composição editorial do portfólio, depois da fotografia de abertura (PORTFOLIO[0]).
+ * `abre` = índice em PORTFOLIO que a visualização ampliada mostra.
+ * `pos`: "close" (detalhe ao lado do texto) · "alta" (vertical com espaço negativo) ·
+ *        "pano" (panorâmica que sangra para fora do grid) · "media" (vertical deslocada).
+ */
+export type Posicao = "close" | "alta" | "pano" | "media";
+export const PORTFOLIO_SEQUENCIA: { foto: Foto; abre: number; pos: Posicao }[] = [
+  { foto: NOIVA_CLOSE, abre: 1, pos: "close" },
+  { foto: NOIVA_BATOM, abre: 1, pos: "alta" },
+  { foto: NOIVA_PANO, abre: 0, pos: "pano" },
 ];
 
 /** Retrato da Nicole (seção "Nicole Kaspary."). */
@@ -87,6 +118,7 @@ export const RETRATO: Foto = {
   largura: 1333,
   altura: 2000,
   foco: "50% 30%",
+  pb: true,
 };
 
 /* ───────────── Vídeo do hero (único vídeo do site, sem áudio) ───────────── */
@@ -106,12 +138,13 @@ export const HERO_VIDEO = {
 export const CTA_PRINCIPAL = "Agendar minha reunião";
 
 export const HERO = {
-  h1: ["Seu grande dia", "merece sua", "melhor versão."],
-  sub: "Maquiagem para noivas que sonham alto.",
+  /** H1 aprovada — exatamente "A expressão máxima da tua beleza." (quebras = composição). */
+  h1: ["A expressão", "máxima da", "tua beleza."],
+  sub: "Maquiagem e planejamento de beleza para noivas.",
 };
 
 export const PORTFOLIO_COPY = {
-  h2: "Selected Brides.",
+  h2: ["Selected", "Brides."],
   complemento: "Diferentes mulheres. Nenhuma beleza igual.",
 };
 
@@ -120,27 +153,44 @@ export const ARTISTA = {
   texto: "Técnica, sensibilidade e precisão para revelar a tua beleza em sua máxima expressão.",
 };
 
-/** Categorias preliminares — não são pacotes oficiais. Sem preços no site. */
+/** Categorias de atendimento — não são pacotes oficiais. Sem preços no site. */
 export const SERVICOS = {
   h2: ["A tua beleza.", "Sob medida."],
   itens: [
-    { titulo: "Maquiagem para noivas", texto: "Uma produção pensada para a tua identidade e para a importância do momento." },
-    { titulo: "Planejamento de beleza", texto: "Referências, estilo e detalhes do casamento alinhados antes do grande dia." },
-    { titulo: "Atendimento personalizado", texto: "Formatos apresentados individualmente, conforme cada casamento." },
+    {
+      titulo: "Maquiagem para noivas",
+      texto: "Uma produção que valoriza teus traços e tua identidade.",
+      foto: { ...NOIVA_BATOM, foco: "40% 30%" },
+    },
+    {
+      titulo: "Planejamento de beleza",
+      texto: "Cada escolha alinhada ao teu estilo e ao teu casamento.",
+      foto: { ...NOIVA, foco: "55% 32%" },
+    },
+    {
+      titulo: "Atendimento personalizado",
+      texto: "Uma experiência construída a partir das tuas necessidades.",
+      foto: { ...RETRATO, foco: "50% 24%" },
+    },
   ],
+};
+
+/** Antes do grande dia — quatro etapas (a numeração 01–04 é funcional: indica o progresso). */
+export const PLANEJAMENTO = {
+  h2: ["Antes do", "grande dia."],
   etapas: [
-    { titulo: "Primeiro encontro", texto: "Conheço a tua história e o que desejas para o dia." },
-    { titulo: "Planejamento", texto: "Alinhamos referências, estilo e os detalhes do casamento." },
-    { titulo: "Definição da beleza", texto: "Consolidamos cada escolha com segurança." },
-    { titulo: "Grande dia", texto: "Tudo o que planejamos ganha forma." },
+    { titulo: "O primeiro encontro.", texto: "Conheço tua história, tuas expectativas e teu casamento.", foto: { ...RETRATO, foco: "50% 26%" } },
+    { titulo: "O planejamento.", texto: "Alinhamos referências, estilo e os detalhes da tua produção.", foto: { ...NOIVA_PANO, foco: "64% 50%" } },
+    { titulo: "A definição.", texto: "Construímos a beleza que melhor traduz tua identidade.", foto: NOIVA_CLOSE },
+    { titulo: "O grande dia.", texto: "Tudo o que planejamos ganha forma.", foto: { ...NOIVA, foco: "50% 46%" } },
   ],
 };
 
 /**
- * DEPOIMENTOS REAIS — só com autorização da noiva. Lista vazia = a seção não aparece.
+ * DEPOIMENTOS REAIS — só com autorização da noiva (texto, nome e foto). Lista vazia = a seção não aparece.
  * Nunca preencher com textos fictícios.
  */
-export type Depoimento = { nome: string; texto: string };
+export type Depoimento = { nome: string; texto: string; foto?: Foto };
 export const DEPOIMENTOS_COPY = { h2: "Por quem viveu." };
 export const DEPOIMENTOS: Depoimento[] = [];
 
@@ -169,9 +219,12 @@ export const FAQ = [
   },
 ];
 
+/** Crédito de desenvolvimento no rodapé (pedido no briefing da V3). */
+export const CREDITO = "Developed by Procreating Co.";
+
 export const SEO = {
   titulo: "Nicole Kaspary | Maquiagem para Noivas",
   descricao: "Maquiagem e planejamento de beleza personalizados para noivas. Conheça o trabalho de Nicole Kaspary e agende uma reunião.",
-  ogTitulo: "Seu grande dia merece sua melhor versão.",
+  ogTitulo: "A expressão máxima da tua beleza.",
   ogDescricao: "Nicole Kaspary — Maquiadora de Noivas.",
 };

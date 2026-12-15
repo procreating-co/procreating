@@ -7,6 +7,8 @@ export type NkEvent =
   | "portfolio_view"
   | "portfolio_image_open"
   | "services_view"
+  | "service_select"
+  | "planning_step"
   | "faq_open"
   | "booking_cta_click"
   | "calendly_open"

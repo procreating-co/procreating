@@ -4,15 +4,19 @@ Rota: `/clientes/nicolekaspary/lp1` · Privacidade: `/clientes/nicolekaspary/lp1
 Todo o conteúdo editável está em **`components/site-nicolekaspary/content.ts`**.
 
 ## Alterar textos
-Edite as constantes de `content.ts` (`HERO`, `PORTFOLIO_COPY`, `ARTISTA`, `SERVICOS`, `DEPOIMENTOS_COPY`, `AGENDAMENTO`, `FAQ`, `SEO`).
-A H1 aprovada ("Seu grande dia merece sua melhor versão.") e a linha de apoio são verificadas por teste (`site.test.ts`).
-Regra da V2: pouco texto. Cada bloco tem um título e, no máximo, uma frase.
+Edite as constantes de `content.ts` (`HERO`, `PORTFOLIO_COPY`, `ARTISTA`, `SERVICOS`, `PLANEJAMENTO`, `DEPOIMENTOS_COPY`, `AGENDAMENTO`, `FAQ`, `CREDITO`, `SEO`).
+A H1 aprovada ("A expressão máxima da tua beleza.") e a subheadline ("Maquiagem e planejamento de beleza para noivas.") são verificadas por teste (`site.test.ts`). As quebras de linha da H1 (`HERO.h1`) fazem parte da composição em escada do hero.
+Regra: pouco texto. Cada bloco tem um título e, no máximo, uma frase.
 
 ## Alterar fotografias
 1. Exporte em JPG de alta qualidade (lado maior ≥ 2000px; o Next gera AVIF/WebP e tamanhos responsivos).
 2. Salve em `public/images/nicolekaspary/site/`.
-3. Em `content.ts`, acrescente em `PORTFOLIO` `{ id, src, largura, altura, alt, foco? }`. A primeira foto abre a seção em tela cheia; as seguintes entram em ciclo nas posições direita / esquerda / direita pequena / sangrada.
-   `RETRATO` é a foto da Nicole (recorte 4:5).
+3. Em `content.ts`:
+   - `PORTFOLIO` = as fotografias originais, na ordem da visualização ampliada. A primeira é a que sobe dentro da janela na transição do hero ("Selected Brides.").
+   - `PORTFOLIO_SEQUENCIA` = a composição editorial depois da abertura: `{ foto, abre, pos }`, onde `abre` é o índice em `PORTFOLIO` mostrado ao ampliar e `pos` é `close` (detalhe ao lado do texto), `alta` (vertical com espaço negativo), `pano` (panorâmica que sangra até a borda) ou `media` (vertical deslocada).
+   - Hoje há só 2 fotografias de noivas; `noiva-pano.jpg` e `noiva-batom-close.jpg` são **recortes das mesmas fotos** (não trabalhos novos). Com novas fotos, substitua os recortes por trabalhos diferentes.
+   - `RETRATO` é a foto da Nicole (`pb: true` = exibida em preto e branco).
+   - `SERVICOS.itens[].foto` e `PLANEJAMENTO.etapas[].foto` escolhem a fotografia de cada serviço/etapa (hoje reaproveitam as 3 fotos existentes, com enquadramentos diferentes via `foco`).
 Somente material real e autorizado da Nicole (fotógrafo e noiva). Nunca as imagens de referência/moodboard, bancos de imagem como "portfólio", IA ou fotos de outras clientes.
 
 ## Filme do hero
@@ -38,15 +42,15 @@ O widget oficial só é baixado quando a noiva clica em agendar. Se o calendári
 ## Conectar Google Agenda e Google Meet
 Feito pela própria Nicole no Calendly (fluxo OAuth oficial, sem compartilhar senha): *Calendly → Integrations → Google Calendar → Connect* (marcar "check for conflicts" e "add to calendar"); depois *Integrations → Google Meet → Connect* e escolher Google Meet como local do evento. Verificar com uma reunião de teste criada pela própria Nicole.
 
-## Atualizar serviços
-`SERVICOS.itens` e `SERVICOS.etapas` em `content.ts` — as 3 categorias atuais são **preliminares** (não são os pacotes oficiais). Uma frase por item. Não publicar preços (valores apresentados na reunião).
+## Atualizar serviços e planejamento
+`SERVICOS.itens` (3 serviços: título, frase, foto) e `PLANEJAMENTO.etapas` (4 etapas: título, frase, foto) em `content.ts`. As categorias atuais são **preliminares** (não são os pacotes oficiais). Uma frase por item. Não publicar preços (valores apresentados na reunião).
 
 ## Adicionar depoimentos
-`DEPOIMENTOS` em `content.ts`: `{ nome, texto }` — somente relatos reais, com autorização escrita. Lista vazia = a seção "Por quem viveu." não aparece.
+`DEPOIMENTOS` em `content.ts`: `{ nome, texto, foto? }` — somente relatos reais, com autorização escrita (texto, nome e foto). Lista vazia = a seção "Por quem viveu." não aparece. Com mais de um relato, aparecem setas e contador.
 
 ## Contatos e analytics
 - `CONTATO.instagram`, `CONTATO.whatsapp` (só dígitos, com 55), `CONTATO.email` — links só aparecem quando preenchidos.
-- Eventos prontos em `window.dataLayer` (GTM/GA4) e encaminhados a `gtag`/`fbq` se instalados: `portfolio_view`, `portfolio_image_open`, `services_view`, `faq_open`, `booking_cta_click` (com `source`: hero, appointment, deeplink), `calendly_open`, `calendly_date_selected`, `appointment_scheduled` (do evento oficial `calendly.event_scheduled`, origem validada, deduplicado), `whatsapp_click`, `instagram_click`. Nenhum dado pessoal é enviado.
+- Eventos prontos em `window.dataLayer` (GTM/GA4) e encaminhados a `gtag`/`fbq` se instalados: `portfolio_view`, `portfolio_image_open`, `services_view`, `service_select` (com `service`: 1–3), `planning_step` (com `step`: 1–4, uma vez por etapa), `faq_open`, `booking_cta_click` (com `source`: hero, appointment, deeplink), `calendly_open`, `calendly_date_selected`, `appointment_scheduled` (do evento oficial `calendly.event_scheduled`, origem validada, deduplicado), `whatsapp_click`, `instagram_click`. Nenhum dado pessoal é enviado.
 - Para ativar GA4/Meta Pixel: instalar via GTM respeitando consentimento (banner de cookies) e atualizar a política de privacidade.
 
 ## Publicação definitiva

@@ -1,28 +1,33 @@
-# Nicole Kaspary — Direção de arte (V2)
+# Nicole Kaspary — Direção de arte (V3)
 
-V1 (11 seções, menu, numeração, muito texto) fica recuperável no git (commit `b39ca95`).
-A V2 é um reset: escura, mínima, editorial, cinematográfica.
+V1 = inovação (commit `b39ca95`) · V2 = minimalismo (`5defb89`, `6cf7552`) · **V3 = as duas juntas**.
+A V3 mantém a estética da V2 e recupera a inteligência de interação da V1, sem a poluição dela. As duas versões anteriores continuam recuperáveis pelo git.
 
 ## Referências analisadas (`~/Desktop/nicole-k`, não publicadas)
-- 3 moodboards P&B: retratos em close com luz dura, feixes de luz diagonais, tecido/véu, lírio, grão, preto profundo.
-- Mockup mobile: retrato P&B em tela cheia, quase nenhuma interface.
-- Julien Vallon: contraste de escala (foto gigante × foto pequena), interface mínima.
-- Alaïa mobile: imagem domina, texto discreto, um link de agendamento.
-- Referência de fonte: grotesca fina + didone de alto contraste sobre preto.
-- Fotos reais: perfil da Nicole e dois registros P&B de noivas (usados no site).
+- Moodboards P&B → escalas fotográficas contrastantes, close de detalhe, panorâmica, preto profundo entre as imagens.
+- Julien Vallon → fotografia grande + fotografia pequena sobre a própria imagem ampliada e desfocada (visualização do portfólio), contador "01 / 02".
+- Referência de fonte → títulos em escada (linhas em alinhamentos diferentes, pesos contrastantes) — H1, "Selected Brides.", "Nicole Kaspary.".
+- Mockup mobile → CTA como barra fina com seta, linha vertical de rolagem, retrato em tela cheia.
+- Alaïa mobile → "serviços" como fotografia principal com seletor simples abaixo.
 
-## Sistema
-- Tipografia: **Jost** (geométrica, 200 fina + 400 como acento, sem itálico) nos títulos; **Inter Tight** 300–500 no texto. A didone (Bodoni Moda) da primeira versão da V2 foi reprovada pela cliente.
-- Paleta: #050505 / #080808 / #111111 / #FFFFFF / #B8B8B8. Fotos em cor natural. Sem gradientes, sombras, vidro ou dourado.
-- Sem menu, sem numeração, sem rótulos em inglês repetidos, sem CTA fixo. Dois convites para a reunião (hero e final).
+## Sistema (preservado da V2)
+- Tipografia: **Jost** (títulos, 200 + 400 como acento) e **Inter Tight** (texto). Mesmas famílias e arquivos da V2.
+- Paleta: #050505 / #080808 / #111111 / #FFFFFF / #B8B8B8 (+ #8C8C8C para estados inativos, contraste AA). Retrato exibido em P&B.
+- Sem menu, sem CTA fixo, sem eyebrows, sem manifesto/pilares. Numeração só onde informa posição (serviços 01/03, etapas 01–04, galeria 01/02).
+
+## Recuperado da V1 (funcional) × descartado (decorativo)
+- Recuperado: seletor de serviços que troca a fotografia; planejamento com fotografia fixa + contador + progresso; galeria assimétrica em escalas diferentes; carrossel de relatos (preparado, oculto).
+- Descartado: molduras-placeholder, manifesto, pilares, rótulos "N°", monogramas, textos longos, menu.
 
 ## Sequência
-1. Filme P&B em tela cheia + H1 "Seu grande dia merece sua melhor versão." + "Maquiagem para noivas que sonham alto."
-2. "Selected Brides." gigante → a primeira foto se abre de um recorte até a tela cheia com a rolagem (momento-assinatura) → sequência assimétrica, ampliação imersiva.
-3. "Nicole Kaspary." cruzando o retrato + uma frase.
-4. "A tua beleza. Sob medida." (título fixo no desktop) + 3 itens expansíveis + 4 etapas em uma linha.
-5. "Por quem viveu." só com relatos reais (hoje oculta).
-6. "Vamos falar sobre o teu casamento?" monumental + CTA + 3 perguntas.
+1. Hero de campanha: filme P&B, H1 "A expressão / máxima da / tua beleza." em escada, subheadline + CTA.
+2. **Ativação 01 — Campaign transition**: ao rolar, o filme se fecha numa janela vertical, a primeira fotografia sobe dentro dela e "Selected Brides." se compõe ao redor (difference blend).
+3. Portfólio editorial: detalhe ao lado da frase, vertical com espaço negativo, panorâmica que sangra; cada formato com sua revelação. Visualização ampliada com continuidade (FLIP a partir do recorte), toque, teclado.
+4. Nicole: página de revista — retrato P&B, nome atravessando a imagem em sentidos opostos com a rolagem.
+5. **Ativação 02 — Interactive services**: abas acessíveis; a fotografia troca por cortina direcional, o nome do serviço sobe na imagem. Mobile: foto + seletor em linhas largas + gesto.
+6. **Ativação 03 — Beauty journey** ("Antes do grande dia."): desktop com fotografia fixa que se abre de uma janela a cada etapa, numeral gigante, marcadores 01–04 navegáveis; mobile com carrossel nativo por toque, setas e marcadores.
+7. "Por quem viveu." — só com relatos reais (hoje oculta).
+8. Conversa: título monumental, CTA em barra que se preenche, 3 perguntas. Rodapé discreto com crédito.
 
 ## Movimento
-Máscara por linha nos títulos, revelação de imagem a partir do preto (clip-path), abertura do portfólio guiada pela rolagem (CSS scroll-driven, sem sequestro de rolagem), microinteração do CTA (linha recolhe, seta avança). Tudo desligado com `prefers-reduced-motion`; o site continua completo sem animação e sem JS.
+Técnicas diferentes por momento: máscara (sombra animada só com transform) na abertura do filme, timeline de rolagem nomeada no palco sticky, clip-path por formato no portfólio, deriva paralaxe dentro dos recortes, translate oposto no nome, cortina direcional nos serviços, janela que se abre na jornada, view-timeline inline no carrossel. Sem sequestro de rolagem. `prefers-reduced-motion` e navegadores sem scroll-driven animations recebem a sequência estática completa.
