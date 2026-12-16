@@ -41,6 +41,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Páginas do projeto GETESP (`app/clientes/marcelogomes/**`): acesso próprio por código, conferido no
+  // banco (`lib/reuniao-estrategica/servidor.ts`). O cliente nunca pode ganhar daqui a sessão owner do ERP.
+  if (pathname.startsWith("/clientes/marcelogomes/")) {
+    return NextResponse.next();
+  }
+
   // Portal do cliente — INALTERADO. Continua com login próprio (cookie e páginas públicas
   // próprios); a abertura do painel interno não toca nele.
   if (pathname.startsWith("/portal")) {
