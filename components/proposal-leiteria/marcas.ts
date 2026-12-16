@@ -1,7 +1,8 @@
 /**
  * As seis marcas do Grupo Leiteria — copy aprovada no briefing.
- * `midia`: fotografias/vídeos reais de cada marca (caminho em /public ou URL pública do R2).
- * Enquanto `null`, o bloco usa a composição tipográfica/cinematográfica (nunca imagem de banco).
+ * `midia`: fotografia real de cada marca (caminho em /public). Fontes: quadros do filme da retrospectiva
+ * (Procreating) e fotos de imprensa do Jornal do Comércio (crédito exibido). Trocar por material próprio
+ * do grupo quando houver. Com `null`, o bloco volta à composição tipográfica (nunca imagem de banco).
  * `formato`: proporção do quadro cinematográfico da marca. `tom`: fundo do bloco.
  */
 
@@ -20,7 +21,7 @@ export type Marca = {
   /** Acento discreto (linha, ponto, timecode) — a única variação de cor do bloco. */
   acento: string;
   formato: "2.39 : 1" | "16 : 9" | "4 : 5" | "1.85 : 1";
-  midia: { tipo: "video" | "foto"; src: string; poster?: string; alt: string } | null;
+  midia: { tipo: "video" | "foto"; src: string; poster?: string; alt: string; credito?: string } | null;
 };
 
 export const MARCAS: Marca[] = [
@@ -48,7 +49,7 @@ export const MARCAS: Marca[] = [
     tom: "claro",
     acento: "#b0855b",
     formato: "16 : 9",
-    midia: null,
+    midia: { tipo: "foto", src: "/images/proposta-leiteria/marca-espaco.jpg", alt: "Salão do Espaço Leiteria, com os balcões de pizza, parrilla e xis", credito: "Foto: Nathan Lemos/JC" },
   },
   {
     slug: "buteco",
@@ -74,7 +75,7 @@ export const MARCAS: Marca[] = [
     tom: "escuro",
     acento: "#e3b341",
     formato: "4 : 5",
-    midia: null,
+    midia: { tipo: "foto", src: "/images/proposta-leiteria/marca-buteco.jpg", alt: "Mesas na calçada do Buteco do Leite", credito: "Quadro do filme Retrospectiva — Procreating Co." },
   },
   {
     slug: "churrascada",
@@ -100,7 +101,7 @@ export const MARCAS: Marca[] = [
     tom: "escuro",
     acento: "#d4541c",
     formato: "2.39 : 1",
-    midia: null,
+    midia: { tipo: "foto", src: "/images/proposta-leiteria/marca-churrascada.jpg", alt: "Entrada da Leiteria Churrascada, com o letreiro da marca", credito: "Foto: Isadora Jacoby/Especial/JC" },
   },
   {
     slug: "madre",
@@ -126,7 +127,7 @@ export const MARCAS: Marca[] = [
     tom: "claro",
     acento: "#b4593f",
     formato: "1.85 : 1",
-    midia: null,
+    midia: { tipo: "foto", src: "/images/proposta-leiteria/marca-madre.jpg", alt: "Fachada vermelha do Madre Restaurante", credito: "Foto: Jornal do Comércio" },
   },
   {
     slug: "ferro",
@@ -152,7 +153,7 @@ export const MARCAS: Marca[] = [
     tom: "escuro",
     acento: "#ff3b30",
     formato: "4 : 5",
-    midia: null,
+    midia: { tipo: "foto", src: "/images/proposta-leiteria/marca-ferro.jpg", alt: "Xis da Ferro Xiseria na embalagem da marca", credito: "Foto: Nathan Lemos/JC" },
   },
   {
     slug: "ferradura",
@@ -179,6 +180,6 @@ export const MARCAS: Marca[] = [
     tom: "claro",
     acento: "#6f8a4e",
     formato: "16 : 9",
-    midia: null,
+    midia: { tipo: "foto", src: "/images/proposta-leiteria/marca-ferradura.jpg", alt: "Pizza de mortadela, burrata e pistache da Ferradura Pizzaria", credito: "Foto: Júlia Fernandes/Especial/JC" },
   },
 ];

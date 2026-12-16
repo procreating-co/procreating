@@ -22,6 +22,7 @@ const tempo = (s: number) => {
  * Um único <video>: o mesmo arquivo do R2 é fundo e filme (um download só).
  * "Assistir" reinicia o filme do começo, com som (gesto da pessoa) e sem loop.
  * Sem scroll-driven animations ou com movimento reduzido: hero e tela em sequência, sem autoplay.
+ * No celular (< 768px) o fundo é o pôster; o filme carrega só quando a pessoa dá o play.
  */
 export function Retrospectiva() {
   const url = CFG.retrospectiva.url;
@@ -59,7 +60,9 @@ export function Retrospectiva() {
     const conn = (navigator as Navigator & { connection?: Conn }).connection;
     const economia = conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? "");
     const reduz = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (economia || reduz) {
+    // Celular: o filme é pesado (1080p, ~250 MB) — o hero mostra o pôster e o vídeo só carrega no play.
+    const celular = !window.matchMedia("(min-width: 768px)").matches;
+    if (economia || reduz || celular) {
       setSrc(url);
       return;
     }

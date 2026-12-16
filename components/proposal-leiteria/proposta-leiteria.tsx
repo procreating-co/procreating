@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, animate, motion, useScroll, useSpring } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
 import { Reveal, SectionLabel, WhatsappIcon, prefereMenosMovimento, useEmVista } from "@/components/proposal-restaurantes/primitives";
 import { whatsappHref } from "@/components/proposal-restaurantes/config";
 import { PROPOSTA_LEITERIA as CFG } from "./config";
-import { ACRESCIMO_CARTAO, MAX_PARCELAS, MENSAL, OPCOES, TOTAL_CARTAO, TOTAL_HABITUAL, TOTAL_SERVICOS, brl, brlInteiro, mensagemEscolha, parcela } from "./pagamento";
+import { DESCONTO_PIX_PCT, ECONOMIA_PIX, MAX_PARCELAS, MENSAL, MIN_PARCELAS, PIX, TOTAL_CARTAO, TOTAL_HABITUAL, TOTAL_PIX, TOTAL_SERVICOS, brl, brlInteiro, cartao, mensagemEscolha, parcela } from "./pagamento";
 import { MARCAS, type Marca } from "./marcas";
 import { Retrospectiva } from "./retrospectiva";
 import "./leiteria.css";
@@ -17,7 +18,7 @@ import "./leiteria.css";
  * entregáveis → investimento → convite.
  * Linguagem visual: a da proposta Marcelo Gomes (tipografia display, blocos preto/papel, rótulos
  * mono numerados, animações que explicam). Abertura: técnica de revelação do site da Nicole.
- * Sem fotos do grupo disponíveis: composições tipográficas/cinematográficas (nunca banco de imagens).
+ * Imagens: quadros do filme da retrospectiva e fotos de imprensa das marcas (com crédito) — nunca banco de imagens.
  */
 
 const PX = "px-5 sm:px-8 lg:px-12";
@@ -64,6 +65,132 @@ function Lista({ itens, tone = "light", className = "" }: { itens: readonly stri
   );
 }
 
+/** Quadros do próprio filme, em ordem: a linha do tempo de 2026 que a retrospectiva conta. */
+const QUADROS_FILME = [10, 25, 34, 49, 70, 85, 118, 130, 142].map((s) => ({
+  src: `/images/proposta-leiteria/filme-${String(s).padStart(3, "0")}.jpg`,
+  tc: `00:${dois(Math.floor(s / 60))}:${dois(s % 60)}`,
+}));
+
+/** Película: a rolagem vertical puxa o filme na horizontal (sem sequestrar a rolagem). */
+function Pelicula() {
+  const sec = useRef<HTMLDivElement>(null);
+  const trilho = useRef<HTMLOListElement>(null);
+  const [desloc, setDesloc] = useState(0);
+  useEffect(() => {
+    const medir = () => {
+      const t = trilho.current;
+      if (t) setDesloc(Math.max(0, t.scrollWidth - window.innerWidth));
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, []);
+  const { scrollYProgress } = useScroll({ target: sec, offset: ["start end", "end start"] });
+  const x = useTransform(scrollYProgress, [0.1, 0.9], [0, -desloc]);
+  return (
+    <div ref={sec} className="relative -mx-5 mt-20 sm:-mx-8 lg:-mx-12 lg:mt-32" aria-label="Quadros do filme da retrospectiva" role="group">
+      <div className="mb-4 flex items-baseline justify-between px-5 sm:px-8 lg:px-12">
+        <p className={`${ROTULO} text-black/55`}>2026, em quadros</p>
+        <p className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-black/40 sm:block">Trechos da retrospectiva</p>
+      </div>
+      <div className="overflow-hidden bg-[#0a0a0a] py-3 [background-image:radial-gradient(circle,#f4f3f1_32%,transparent_36%),radial-gradient(circle,#f4f3f1_32%,transparent_36%)] [background-position:0_4px,0_calc(100%-4px)] [background-repeat:repeat-x] [background-size:16px_8px]">
+        <motion.ol ref={trilho} style={{ x }} className="flex w-max gap-2 px-2 py-3 motion-reduce:transform-none">
+          {QUADROS_FILME.map((q, k) => (
+            <li key={q.src} className="relative w-[64vw] shrink-0 sm:w-[38vw] lg:w-[26vw]">
+              <div className="relative aspect-video overflow-hidden bg-black">
+                <Image src={q.src} alt="" fill loading="eager" sizes="(min-width:1024px) 26vw, (min-width:640px) 38vw, 64vw" className="object-cover" />
+              </div>
+              <p className="mt-2 flex justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-white/45">
+                <span>Q{dois(k + 1)}</span>
+                <span className="tabular-nums">{q.tc}</span>
+              </p>
+            </li>
+          ))}
+        </motion.ol>
+      </div>
+    </div>
+  );
+}
+
+/** Índice das marcas: no desktop, a foto da marca acompanha o cursor. */
+function IndiceMarcas() {
+  const [ativa, setAtiva] = useState<number | null>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 260, damping: 28, mass: 0.4 });
+  const sy = useSpring(my, { stiffness: 260, damping: 28, mass: 0.4 });
+  const ref = useRef<HTMLOListElement>(null);
+  const mover = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    mx.set(e.clientX - r.left);
+    my.set(e.clientY - r.top);
+  };
+  const m = ativa === null ? null : MARCAS[ativa];
+  return (
+    <ol ref={ref} onPointerMove={mover} onPointerLeave={() => setAtiva(null)} className="relative mt-16 border-t border-white/15 lg:mt-20">
+      {MARCAS.map((mc, i) => (
+        <li key={mc.slug} className="border-b border-white/15">
+          <a
+            href={`#marca-${mc.slug}`}
+            onPointerEnter={(e) => e.pointerType === "mouse" && setAtiva(i)}
+            className="group relative z-10 flex min-h-16 items-center gap-5 py-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:gap-8"
+          >
+            <span className="w-[2.2ch] font-mono text-[11px] text-white/45">{dois(i + 1)}</span>
+            <span className="flex-1 font-display text-[clamp(1.5rem,3.4vw,2.8rem)] font-light leading-none tracking-tight transition-transform duration-300 group-hover:translate-x-2 motion-reduce:transition-none">
+              {mc.nome}
+            </span>
+            <span className="hidden max-w-[30ch] text-right text-[14px] text-white/50 md:block">{mc.posicionamento}</span>
+            <span className="size-2 shrink-0 rounded-full transition-transform duration-300 group-hover:scale-150" style={{ background: mc.acento }} aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+      <AnimatePresence>
+        {m?.midia && (
+          <motion.div
+            key="preview"
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 z-0 hidden w-[300px] overflow-hidden md:block"
+            style={{ x: sx, y: sy, translateX: "-50%", translateY: "-50%" }}
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.85 }}
+            transition={{ duration: 0.25, ease: EASE }}
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div key={m.slug} initial={{ clipPath: "inset(100% 0 0 0)" }} animate={{ clipPath: "inset(0% 0 0 0)" }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: EASE }} className="relative aspect-[4/3]">
+                <Image src={m.midia.src} alt="" fill sizes="300px" className="object-cover" />
+              </motion.div>
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </ol>
+  );
+}
+
+/** Pessoas por trás do grupo — abre a frente de autoridade institucional. */
+function Fundadores() {
+  return (
+    <figure className="mt-16 grid grid-cols-1 gap-6 lg:mt-24 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <Reveal className="lg:col-span-7">
+        <div className="relative aspect-[3/2] overflow-hidden bg-black/10">
+          <Image src="/images/proposta-leiteria/grupo-fundadores.jpg" alt="Tiago Leite e Fernanda Carpenedo no Espaço Leiteria" fill sizes="(min-width:1024px) 58vw, 100vw" className="object-cover" />
+        </div>
+      </Reveal>
+      <Reveal delay={0.08} className="lg:col-span-5">
+        <figcaption>
+          <p className="font-display text-[clamp(1.5rem,2.6vw,2.2rem)] font-light leading-[1.15] tracking-tight">
+            Por trás de cada marca, as mesmas pessoas e a mesma visão.
+          </p>
+          <p className="mt-4 text-[15px] text-black/60">Tiago Leite e Fernanda Carpenedo, à frente do Grupo Leiteria.</p>
+          <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.16em] text-black/40">Foto: Evandro Oliveira/JC</p>
+        </figcaption>
+      </Reveal>
+    </figure>
+  );
+}
+
 // ────────────────────────────────────────────────────────────────────────────────────────────
 // Agradecimento
 // ────────────────────────────────────────────────────────────────────────────────────────────
@@ -96,6 +223,8 @@ function Agradecimento() {
             </Reveal>
           </div>
         </div>
+
+        <Pelicula />
 
         {/* Fechamento: olha para trás → olha para a frente (a linha avança com a rolagem) */}
         <div className="mt-24 border-t border-black/15 pt-10 lg:mt-40 lg:pt-14">
@@ -229,6 +358,8 @@ function Construir() {
           </Reveal>
         </div>
 
+        <Fundadores />
+
         <ol className="mt-16 grid grid-cols-1 border-t border-black/15 md:grid-cols-3 lg:mt-24">
           {FRENTES.map((f, i) => (
             <li key={f.nome} className={`border-b border-black/15 py-10 md:border-b-0 md:py-12 ${i > 0 ? "md:border-l md:pl-8 lg:pl-10" : ""} md:pr-8`}>
@@ -259,7 +390,7 @@ function Construir() {
 // 03 · Cada marca tem sua história
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Quadro cinematográfico da marca: letterbox, cantos, REC, timecode e as linhas editoriais em cena. */
+/** Quadro cinematográfico da marca: foto real em letterbox, REC, timecode e as linhas editoriais como legenda do filme. */
 function QuadroMarca({ marca, i }: { marca: Marca; i: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const visto = useEmVista(ref, { limiar: 0.35 });
@@ -270,7 +401,7 @@ function QuadroMarca({ marca, i }: { marca: Marca; i: number }) {
   const [quadro, setQuadro] = useState(0);
   useEffect(() => {
     if (!ativo) return;
-    const a = window.setInterval(() => setCena((c) => (c + 1) % 3), 2600);
+    const a = window.setInterval(() => setCena((c) => (c + 1) % 3), 2800);
     const b = window.setInterval(() => setQuadro((q) => q + 1), 1000 / 24);
     return () => {
       window.clearInterval(a);
@@ -280,61 +411,72 @@ function QuadroMarca({ marca, i }: { marca: Marca; i: number }) {
   const tc = `0${i + 1}:00:${dois(Math.floor(quadro / 24) % 60)}:${dois(quadro % 24)}`;
   const aspecto = { "2.39 : 1": "aspect-[2.39/1]", "16 : 9": "aspect-video", "4 : 5": "aspect-[4/5]", "1.85 : 1": "aspect-[1.85/1]" }[marca.formato];
   const m = marca.midia;
+  const vertical = marca.formato === "4 : 5";
   return (
-    <div ref={ref} className={`relative w-full overflow-hidden bg-[radial-gradient(ellipse_at_35%_40%,#262626,#0a0a0a_72%)] text-white ${aspecto}`} aria-hidden="true">
-      {m ? (
-        m.tipo === "video" ? (
-          <video src={m.src} poster={m.poster} muted loop playsInline autoPlay={ativo} preload="none" className="absolute inset-0 size-full object-cover" />
+    <figure className="m-0">
+      <div ref={ref} className={`relative w-full overflow-hidden bg-[radial-gradient(ellipse_at_35%_40%,#262626,#0a0a0a_72%)] text-white ${aspecto}`}>
+        {m ? (
+          <motion.div
+            className="absolute inset-0"
+            initial={false}
+            animate={{ scale: ativo ? 1.08 : 1 }}
+            transition={{ duration: ativo ? 14 : 0.6, ease: "linear" }}
+          >
+            <Image src={m.src} alt={m.alt} fill sizes={vertical ? "(min-width:1024px) 34vw, 100vw" : "(min-width:1024px) 70vw, 100vw"} className="object-cover" />
+          </motion.div>
         ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={m.src} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
-        )
-      ) : (
-        <div className="absolute inset-0 grid grid-cols-3 grid-rows-3">
-          {Array.from({ length: 9 }, (_, k) => (
-            <span key={k} className="border-[0.5px] border-white/[0.06]" />
+          <div className="absolute inset-0 grid grid-cols-3 grid-rows-3" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, k) => (
+              <span key={k} className="border-[0.5px] border-white/[0.06]" />
+            ))}
+          </div>
+        )}
+        <div aria-hidden="true">
+          {m && <span className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.78),rgba(0,0,0,0.05)_55%,rgba(0,0,0,0.25))]" />}
+          {["left-[6%] top-[16%] border-l border-t", "right-[6%] top-[16%] border-r border-t", "bottom-[16%] left-[6%] border-b border-l", "bottom-[16%] right-[6%] border-b border-r"].map((c) => (
+            <span key={c} className={`absolute size-4 border-white/55 sm:size-5 ${c}`} />
           ))}
+          <span className="absolute inset-x-0 top-0 h-[9%] bg-black" />
+          <span className="absolute inset-x-0 bottom-0 h-[9%] bg-black" />
+          <div className="absolute inset-x-0 top-0 flex h-[9%] items-center justify-between px-3 font-mono text-[9px] uppercase tracking-[0.18em] text-white/70 sm:px-4">
+            <span className="flex items-center gap-1.5">
+              <motion.span
+                className="size-1.5 rounded-full"
+                style={{ background: marca.acento }}
+                animate={ativo ? { opacity: [1, 0.2, 1] } : { opacity: 1 }}
+                transition={{ duration: 1.2, repeat: Infinity }}
+              />
+              Rec {dois(i + 2)}
+            </span>
+            <span className="tabular-nums">{tc}</span>
+          </div>
+          <div className="absolute inset-x-0 bottom-0 flex h-[9%] items-center justify-between px-3 font-mono text-[9px] uppercase tracking-[0.18em] text-white/50 sm:px-4">
+            <span>{marca.curto}</span>
+            <span>{marca.formato}</span>
+          </div>
+          {/* Linha editorial como legenda do filme (lower third) */}
+          <div className={`absolute inset-x-[7%] bottom-[13%] ${m ? "" : "top-0 flex flex-col items-center justify-center text-center"}`}>
+            <p className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.2em] text-white/60">
+              <span className="h-px w-5" style={{ background: marca.acento }} />
+              Linha editorial {dois(cena + 1)}
+            </p>
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={cena}
+                initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
+                transition={{ duration: 0.6, ease: EASE }}
+                className={`mt-2 font-display font-light leading-[1.05] tracking-tight ${vertical ? "text-[clamp(1.3rem,2.4vw,2rem)]" : "text-[clamp(1.3rem,3vw,2.6rem)]"}`}
+              >
+                {marca.editoriais[cena]}
+              </motion.p>
+            </AnimatePresence>
+          </div>
         </div>
-      )}
-      {["left-[6%] top-[16%] border-l border-t", "right-[6%] top-[16%] border-r border-t", "bottom-[16%] left-[6%] border-b border-l", "bottom-[16%] right-[6%] border-b border-r"].map((c) => (
-        <span key={c} className={`absolute size-4 border-white/55 sm:size-5 ${c}`} />
-      ))}
-      <span className="absolute inset-x-0 top-0 h-[11%] bg-black" />
-      <span className="absolute inset-x-0 bottom-0 h-[11%] bg-black" />
-      <div className="absolute inset-x-0 top-0 flex h-[11%] items-center justify-between px-3 font-mono text-[9px] uppercase tracking-[0.18em] text-white/70 sm:px-4">
-        <span className="flex items-center gap-1.5">
-          <motion.span
-            className="size-1.5 rounded-full"
-            style={{ background: marca.acento }}
-            animate={ativo ? { opacity: [1, 0.2, 1] } : { opacity: 1 }}
-            transition={{ duration: 1.2, repeat: Infinity }}
-          />
-          Rec {dois(i + 2)}
-        </span>
-        <span className="tabular-nums">{tc}</span>
       </div>
-      <div className="absolute inset-x-0 bottom-0 flex h-[11%] items-center justify-between px-3 font-mono text-[9px] uppercase tracking-[0.18em] text-white/50 sm:px-4">
-        <span>{marca.curto}</span>
-        <span>{marca.formato}</span>
-      </div>
-      {!m && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center px-[12%] text-center">
-          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/45">Linha editorial {dois(cena + 1)}</p>
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={cena}
-              initial={{ opacity: 0, y: 10, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
-              transition={{ duration: 0.6, ease: EASE }}
-              className="mt-3 font-display text-[clamp(1.3rem,3vw,2.4rem)] font-light leading-[1.05] tracking-tight"
-            >
-              {marca.editoriais[cena]}
-            </motion.p>
-          </AnimatePresence>
-        </div>
-      )}
-    </div>
+      {m?.credito && <figcaption className="mt-2 font-mono text-[9px] uppercase tracking-[0.16em] opacity-45">{m.credito}</figcaption>}
+    </figure>
   );
 }
 
@@ -447,23 +589,7 @@ function Marcas() {
               <p className="text-[17px] leading-relaxed text-white/70">O que une essas marcas é a origem. O que as diferencia é a experiência que cada uma entrega.</p>
             </Reveal>
           </div>
-          <ol className="mt-16 border-t border-white/15 lg:mt-20">
-            {MARCAS.map((m, i) => (
-              <li key={m.slug} className="border-b border-white/15">
-                <a
-                  href={`#marca-${m.slug}`}
-                  className="group flex min-h-16 items-center gap-5 py-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:gap-8"
-                >
-                  <span className="w-[2.2ch] font-mono text-[11px] text-white/45">{dois(i + 1)}</span>
-                  <span className="flex-1 font-display text-[clamp(1.5rem,3.4vw,2.8rem)] font-light leading-none tracking-tight transition-transform duration-300 group-hover:translate-x-2 motion-reduce:transition-none">
-                    {m.nome}
-                  </span>
-                  <span className="hidden max-w-[30ch] text-right text-[14px] text-white/50 md:block">{m.posicionamento}</span>
-                  <span className="size-2 shrink-0 rounded-full transition-transform duration-300 group-hover:scale-150" style={{ background: m.acento }} aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ol>
+          <IndiceMarcas />
           <p className="mt-6 text-[13px] leading-relaxed text-white/45">
             O Espaço Leiteria é a expressão operacional da marca Leiteria. A comunicação institucional do Grupo Leiteria atravessa todo o projeto.
           </p>
@@ -759,15 +885,10 @@ function Consolidado() {
     <div className="mt-16 lg:mt-24">
       <p className={`${ROTULO} text-white/50`}>Investimento consolidado</p>
       <ol className="mt-6 grid grid-cols-2 gap-px bg-white/15 sm:grid-cols-4">
-        {passos.map((p, i) => (
-          <li key={p.rotulo} className="relative bg-[#0a0a0a] p-5 sm:p-6">
+        {passos.map((p) => (
+          <li key={p.rotulo} className="bg-[#0a0a0a] p-5 sm:p-6">
             <p className="font-display text-[clamp(1.8rem,3.6vw,3rem)] font-light leading-none tracking-tight tabular-nums">{p.valor}</p>
             <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">{p.rotulo}</p>
-            {i < passos.length - 1 && (
-              <span className="absolute right-3 top-3 font-mono text-[11px] text-white/35" aria-hidden="true">
-                {i === 1 ? "=" : "×"}
-              </span>
-            )}
           </li>
         ))}
       </ol>
@@ -777,105 +898,181 @@ function Consolidado() {
           <span className="block text-[0.42em] leading-tight text-white/70">de investimento total em serviços.</span>
         </p>
         <p className="text-sm text-white/45 sm:text-right">
-          Referência habitual para seis contas por três meses: <span className="tabular-nums text-white/70 line-through decoration-[#ff3b30]">{brl(TOTAL_HABITUAL)}</span>
+          Referência habitual para seis contas por três meses:{" "}
+          <span className="whitespace-nowrap tabular-nums text-white/70 line-through decoration-[#ff3b30]">{brl(TOTAL_HABITUAL)}</span>
         </p>
       </div>
     </div>
   );
 }
 
-function Cartao() {
+/** As duas formas, lado a lado, em uma frase cada. */
+function Formas() {
   return (
-    <div>
-      <p className={`${ROTULO} text-white/50`}>Pagamento no cartão</p>
-      <dl className="mt-5">
-        {[
-          ["Investimento", brl(TOTAL_SERVICOS)],
-          [`Acréscimo operacional de ${I.acrescimoCartaoBp / 100}%`, brl(ACRESCIMO_CARTAO)],
-        ].map(([r, v]) => (
-          <div key={r} className="flex items-baseline justify-between gap-4 border-t border-white/12 py-3">
-            <dt className="text-[15px] text-white/65">{r}</dt>
-            <dd className="tabular-nums text-white/90">{v}</dd>
-          </div>
-        ))}
-        <div className="flex items-baseline justify-between gap-4 border-y border-white/40 py-3">
-          <dt className="text-[15px] text-white">Total</dt>
-          <dd className="text-lg font-medium tabular-nums">{brl(TOTAL_CARTAO)}</dd>
-        </div>
-      </dl>
-      <p className="mt-8 font-display text-[clamp(2.4rem,5.6vw,4.2rem)] font-light leading-[0.95] tracking-tight">
-        Até {MAX_PARCELAS}x de <span className="whitespace-nowrap tabular-nums">{brl(parcela(MAX_PARCELAS))}.</span>
-      </p>
-      <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-white/65">
-        Parcelas fixas, sem juros adicionais sobre o valor total já ajustado com a taxa operacional de {I.acrescimoCartaoBp / 100}%.
-      </p>
-      {I.pix && (
-        <p className="mt-8 flex items-center gap-3 border-t border-white/15 pt-6 text-[15px] text-white/85">
+    <div className="grid grid-cols-1 gap-px bg-white/15">
+      <div className="bg-[#0a0a0a] py-8">
+        <p className="flex items-center gap-3">
           <span className="bg-white px-2 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-black">PIX</span>
-          <span>
-            <span className="tabular-nums">{brl(TOTAL_SERVICOS)}</span> à vista no PIX, sem taxa de parcelamento.
+          <span className={`${ROTULO} text-white/55`}>À vista</span>
+        </p>
+        <p className="mt-5 whitespace-nowrap font-display text-[clamp(2.4rem,4.6vw,3.8rem)] font-light leading-none tracking-tight tabular-nums">{brl(TOTAL_PIX)}</p>
+        <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-white/65">
+          {DESCONTO_PIX_PCT}% abaixo do valor no cartão — economia de <span className="whitespace-nowrap tabular-nums text-white">{brl(ECONOMIA_PIX)}</span>.
+        </p>
+      </div>
+      <div className="bg-[#0a0a0a] py-8">
+        <p className="flex items-center gap-3">
+          <span className="border border-white/50 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.18em]">Cartão</span>
+          <span className={`${ROTULO} text-white/55`}>
+            De {MIN_PARCELAS}x a {MAX_PARCELAS}x sem juros
           </span>
         </p>
-      )}
+        <p className="mt-5 whitespace-nowrap font-display text-[clamp(2.4rem,4.6vw,3.8rem)] font-light leading-none tracking-tight">
+          {MAX_PARCELAS}x <span className="whitespace-nowrap tabular-nums">{brl(parcela(MAX_PARCELAS))}</span>
+        </p>
+        <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-white/65">
+          Valor no cartão: <span className="whitespace-nowrap tabular-nums text-white">{brl(TOTAL_CARTAO)}</span>, em parcelas fixas.
+        </p>
+      </div>
     </div>
   );
 }
 
+/** Número que troca dígito a dígito (como um contador mecânico). */
+function Rolo({ texto, className = "" }: { texto: string; className?: string }) {
+  return (
+    <span className={`inline-flex overflow-hidden tabular-nums ${className}`} aria-hidden="true">
+      {texto.split("").map((c, k) => (
+        <span key={k} className="relative inline-block">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={c}
+              className="inline-block whitespace-pre"
+              initial={{ y: "70%", opacity: 0 }}
+              animate={{ y: "0%", opacity: 1 }}
+              exit={{ y: "-70%", opacity: 0 }}
+              transition={{ duration: 0.32, ease: EASE, delay: k * 0.012 }}
+            >
+              {c}
+            </motion.span>
+          </AnimatePresence>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * Simulador: uma decisão por vez. PIX ou cartão; no cartão, um único controle (2x–12x) com a régua
+ * de meses mostrando quantas parcelas — e a comparação com o PIX sempre à mão.
+ */
 function Simulador() {
-  const id = useId();
-  const [escolha, setEscolha] = useState(OPCOES.find((o) => o.parcelas === MAX_PARCELAS)?.id ?? OPCOES[0].id);
-  const o = OPCOES.find((x) => x.id === escolha) ?? OPCOES[0];
+  const [forma, setForma] = useState<"pix" | "cartao">("cartao");
+  const [n, setN] = useState<number>(MAX_PARCELAS);
+  const o = forma === "pix" ? PIX : cartao(n);
+  const porMarcaMes = Math.round(o.total / (I.contas * I.meses));
+  const falado = forma === "pix" ? `${brl(o.total)} à vista no PIX` : `${n} parcelas de ${brl(o.parcela)}, sem juros`;
   return (
     <div className="bg-white text-[#0a0a0a]">
-      <fieldset className="border-b border-black/10">
-        <legend className="sr-only">Forma de pagamento</legend>
-        <div className="grid grid-cols-5">
-          {OPCOES.map((x) => (
-            <label key={x.id} className="relative cursor-pointer border-r border-black/10 last:border-r-0">
-              <input type="radio" name={`${id}-forma`} value={x.id} checked={escolha === x.id} onChange={() => setEscolha(x.id)} className="peer sr-only" />
-              <span className="flex min-h-14 flex-col items-center justify-center sm:items-start sm:justify-between gap-2 px-2 py-3 text-black/70 transition-colors peer-checked:bg-black peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-4 peer-focus-visible:outline-black sm:min-h-20 sm:px-4 sm:py-4">
-                <span className="hidden font-mono text-[10px] tracking-[0.2em] opacity-60 sm:block">{x.tipo === "pix" ? "À vista" : "Cartão"}</span>
-                <span className="text-[13px] font-medium leading-tight sm:text-sm">{x.tipo === "pix" ? "PIX" : `${x.parcelas}x`}</span>
-              </span>
-            </label>
+      <div className="flex items-center justify-between gap-4 border-b border-black/10 px-5 py-4 sm:px-8">
+        <p className={`${ROTULO} text-black/55`}>Simule</p>
+        <div role="radiogroup" aria-label="Forma de pagamento" className="relative grid grid-cols-2 rounded-full bg-black/[0.06] p-1">
+          {(["pix", "cartao"] as const).map((f) => (
+            <button
+              key={f}
+              type="button"
+              role="radio"
+              aria-checked={forma === f}
+              onClick={() => setForma(f)}
+              className="relative z-10 min-h-9 rounded-full px-4 text-[13px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:px-5"
+              style={{ color: forma === f ? "#fff" : "rgba(0,0,0,0.65)" }}
+            >
+              {forma === f && <motion.span layoutId="lt-forma" className="absolute inset-0 -z-10 rounded-full bg-black" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+              {f === "pix" ? "PIX" : "Cartão"}
+            </button>
           ))}
         </div>
-      </fieldset>
-      <div className="p-5 sm:p-8" aria-live="polite">
-        {o.tipo === "pix" ? (
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-black/55">PIX à vista</p>
-            <p className="mt-2 font-display text-[clamp(2.4rem,7vw,3.5rem)] font-light leading-none tracking-tight tabular-nums">{brl(o.total)}</p>
-            <p className="mt-3 text-sm text-black/60">Pagamento à vista, sem taxa de parcelamento.</p>
-          </div>
-        ) : (
-          <div>
-            <p className="font-display text-[clamp(1.9rem,6vw,3rem)] font-light leading-none tracking-tight">
-              {o.parcelas}x de <span className="whitespace-nowrap tabular-nums">{brl(o.parcela)}</span>
-            </p>
-            <dl className="mt-6">
-              {[
-                ["Investimento em serviços", brl(TOTAL_SERVICOS)],
-                [`Acréscimo operacional (${I.acrescimoCartaoBp / 100}%)`, brl(ACRESCIMO_CARTAO)],
-              ].map(([r, v]) => (
-                <div key={r} className="flex items-baseline justify-between gap-4 border-t border-black/10 py-3">
-                  <dt className="text-sm text-black/60">{r}</dt>
-                  <dd className="text-right text-sm tabular-nums text-black/80">{v}</dd>
-                </div>
-              ))}
-              <div className="flex items-baseline justify-between gap-4 border-t border-black/10 py-3">
-                <dt className="text-sm text-black/60">Total no cartão</dt>
-                <dd className="text-right text-lg font-medium tabular-nums">{brl(o.total)}</dd>
+      </div>
+
+      <div className="px-5 pb-6 pt-8 sm:px-8 sm:pt-10">
+        <p className="sr-only" aria-live="polite">
+          {falado}
+        </p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-black/50">{forma === "pix" ? "À vista" : `${n} parcelas sem juros`}</p>
+        <p className="mt-3 flex flex-wrap items-baseline gap-x-3 font-display text-[clamp(2.6rem,8vw,4.6rem)] font-light leading-none tracking-tight">
+          {forma === "cartao" && <Rolo texto={`${n}x`} className="text-black/35" />}
+          <Rolo texto={brl(o.parcela)} />
+        </p>
+
+        <AnimatePresence initial={false} mode="wait">
+          {forma === "cartao" ? (
+            <motion.div key="c" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
+              <div className="pt-8">
+                <input
+                  type="range"
+                  min={MIN_PARCELAS}
+                  max={MAX_PARCELAS}
+                  step={1}
+                  value={n}
+                  onChange={(e) => setN(Number(e.target.value))}
+                  aria-label="Número de parcelas"
+                  aria-valuetext={`${n} parcelas de ${brl(cartao(n).parcela)}`}
+                  className="lt-parcelas w-full"
+                  style={{ ["--p" as string]: (n - MIN_PARCELAS) / (MAX_PARCELAS - MIN_PARCELAS) }}
+                />
+                {/* Régua de meses: cada traço é uma parcela */}
+                <ol className="mt-3 grid grid-cols-12 gap-1" aria-hidden="true">
+                  {Array.from({ length: MAX_PARCELAS }, (_, k) => (
+                    <li key={k} className="flex flex-col items-center gap-1.5">
+                      <motion.span
+                        className="block h-6 w-full origin-bottom"
+                        initial={false}
+                        animate={{ backgroundColor: k < n ? "#0a0a0a" : "rgba(0,0,0,0.08)", scaleY: k < n ? 1 : 0.35 }}
+                        transition={{ duration: 0.25, delay: k * 0.015 }}
+                      />
+                      <span className={`font-mono text-[9px] tabular-nums ${k + 1 === n ? "text-black" : "text-black/35"}`}>{k + 1}</span>
+                    </li>
+                  ))}
+                </ol>
               </div>
-            </dl>
-            <p className="mt-1 text-xs text-black/50">Parcelas fixas, sem juros adicionais sobre o total ajustado.</p>
+            </motion.div>
+          ) : (
+            <motion.div key="p" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
+              <p className="pt-6 text-[15px] leading-relaxed text-black/65">
+                {DESCONTO_PIX_PCT}% abaixo do valor no cartão. Você economiza <span className="whitespace-nowrap font-medium tabular-nums text-black">{brl(ECONOMIA_PIX)}</span>.
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <dl className="mt-8 grid grid-cols-2 border-t border-black/10">
+          <div className="border-r border-black/10 py-4 pr-4">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-black/50">Total</dt>
+            <dd className="mt-1.5 text-lg font-medium tabular-nums">{brl(o.total)}</dd>
           </div>
+          <div className="py-4 pl-4">
+            <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-black/50">Por marca / mês</dt>
+            <dd className="mt-1.5 text-lg font-medium tabular-nums">{brl(porMarcaMes)}</dd>
+          </div>
+        </dl>
+        {forma === "cartao" && (
+          <button
+            type="button"
+            onClick={() => setForma("pix")}
+            className="mt-1 flex w-full items-center justify-between gap-3 border border-dashed border-black/25 px-4 py-3 text-left text-[13px] text-black/70 transition-colors hover:border-black hover:text-black"
+          >
+            <span>
+              No PIX à vista: <span className="whitespace-nowrap font-medium tabular-nums text-black">{brl(TOTAL_PIX)}</span>
+            </span>
+            <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.18em]">−{DESCONTO_PIX_PCT}%</span>
+          </button>
         )}
+
         <a
           href={whatsappHref(CFG.contato.whatsapp, mensagemEscolha(o))}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-8 flex min-h-14 w-full items-center justify-center gap-3 bg-black px-6 text-center text-base font-medium text-white transition-colors hover:bg-black/85"
+          className="mt-6 flex min-h-14 w-full items-center justify-center gap-3 bg-black px-6 text-center text-base font-medium text-white transition-colors hover:bg-black/85"
         >
           <WhatsappIcon className="size-5 shrink-0" />
           Conversar sobre esta condição
@@ -913,11 +1110,16 @@ function Investimento() {
         <Consolidado />
 
         <div className="mt-14 grid grid-cols-1 gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-14">
-          <Reveal className="lg:col-span-5">
-            <Cartao />
+          <Reveal className="lg:col-span-6">
+            <p className={`${ROTULO} text-white/50`}>Como pagar</p>
+            <p className="mt-4 max-w-[26ch] font-display text-[clamp(1.6rem,2.8vw,2.3rem)] font-light leading-[1.15] tracking-tight">
+              No PIX, à vista. Ou no cartão, de {MIN_PARCELAS}x a {MAX_PARCELAS}x sem juros.
+            </p>
+            <div className="mt-8">
+              <Formas />
+            </div>
           </Reveal>
-          <Reveal delay={0.08} className="lg:col-span-7">
-            <p className={`${ROTULO} mb-4 text-white/50`}>Simule a condição</p>
+          <Reveal delay={0.08} className="lg:col-span-6">
             <Simulador />
           </Reveal>
         </div>

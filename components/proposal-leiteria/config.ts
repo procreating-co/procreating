@@ -17,15 +17,17 @@ function urlPublica(raw: string | undefined): string | null {
 
 /**
  * RETROSPECTIVA — vídeo principal da página, hospedado no Cloudflare R2 (URL PÚBLICA do objeto,
- * nunca credenciais). Definir no Vercel (Production + Preview) e fazer um novo deploy:
- *   NEXT_PUBLIC_LEITERIA_RETROSPECTIVA_URL = https://pub-….r2.dev/retrospectiva-grupo-leiteria.mp4
- *   NEXT_PUBLIC_LEITERIA_RETROSPECTIVA_POSTER = https://pub-….r2.dev/retrospectiva-poster.jpg (opcional)
- * (ou colar a URL diretamente abaixo no lugar de `process.env…`).
- * Sem URL, a página mostra a tela de exibição "em preparação" — nunca um vídeo de outro cliente.
- * O MESMO arquivo é o fundo do hero (mudo, em loop, esmaecido) e o filme do player: um único download.
+ * nunca credenciais). A variável de ambiente, se definida, tem prioridade:
+ *   NEXT_PUBLIC_LEITERIA_RETROSPECTIVA_URL / NEXT_PUBLIC_LEITERIA_RETROSPECTIVA_POSTER
+ * O MESMO arquivo é o fundo do hero (mudo, esmaecido) e o filme do player: um único download.
+ * Obs.: o nome do objeto tem "ç" — a URL usa a forma codificada (NFC) do nome.
  */
-export const RETROSPECTIVA_VIDEO_URL: string | null = urlPublica(process.env.NEXT_PUBLIC_LEITERIA_RETROSPECTIVA_URL);
-export const RETROSPECTIVA_POSTER_URL: string | null = urlPublica(process.env.NEXT_PUBLIC_LEITERIA_RETROSPECTIVA_POSTER);
+const R2_PUBLICO = "https://pub-8c331f12dd7541d8b9857ef33c481b7d.r2.dev";
+export const RETROSPECTIVA_VIDEO_URL: string | null =
+  urlPublica(process.env.NEXT_PUBLIC_LEITERIA_RETROSPECTIVA_URL) ?? `${R2_PUBLICO}/Espa%C3%A7o%20Leiteria%20-%20Retrospectiva%20esse.mp4`;
+/** Quadro do próprio filme (0:40), servido pelo site. */
+export const RETROSPECTIVA_POSTER_URL: string | null =
+  urlPublica(process.env.NEXT_PUBLIC_LEITERIA_RETROSPECTIVA_POSTER) ?? "/images/proposta-leiteria/retrospectiva-poster.jpg";
 
 export const PROPOSTA_LEITERIA = {
   rota: "/proposta/leiteria",
@@ -48,11 +50,14 @@ export const PROPOSTA_LEITERIA = {
     especialPorConta: 100_000,
     contas: 6,
     meses: 3,
-    /** Acréscimo operacional do cartão, em pontos-base (1400 = 14%), sobre o total. */
-    acrescimoCartaoBp: 1400,
-    /** Opções de parcelamento exibidas no simulador. */
-    parcelas: [3, 6, 10, 12],
-    pix: true,
+    /**
+     * O valor no cartão é a referência; o PIX à vista sai 15% abaixo dele (pontos-base).
+     * Interno: o cartão é calculado a partir do PIX (PIX ÷ 0,85) — nenhuma taxa é exibida na página.
+     */
+    descontoPixBp: 1500,
+    /** Parcelamento no cartão, sem juros: de 2x a 12x. */
+    parcelasMin: 2,
+    parcelasMax: 12,
   },
   avisoPagamento: "Condição de pagamento apresentada para esta proposta, sujeita à confirmação no momento da contratação.",
 } as const;

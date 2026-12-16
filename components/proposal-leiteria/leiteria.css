@@ -594,3 +594,50 @@
     transition: none !important;
   }
 }
+
+/* Simulador: controle único de parcelas (2x–12x) */
+.lt .lt-parcelas {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.lt .lt-parcelas::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, #0a0a0a calc(var(--p) * 100%), rgba(0, 0, 0, 0.15) calc(var(--p) * 100%));
+}
+.lt .lt-parcelas::-moz-range-track {
+  height: 2px;
+  background: rgba(0, 0, 0, 0.15);
+}
+.lt .lt-parcelas::-moz-range-progress {
+  height: 2px;
+  background: #0a0a0a;
+}
+.lt .lt-parcelas::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 1px #0a0a0a;
+  transition: transform 0.2s;
+}
+.lt .lt-parcelas::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 1px #0a0a0a;
+}
+.lt .lt-parcelas:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+.lt .lt-parcelas:focus-visible {
+  outline: 2px solid #0a0a0a;
+  outline-offset: 4px;
+}

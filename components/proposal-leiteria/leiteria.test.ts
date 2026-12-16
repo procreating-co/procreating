@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { PROPOSTA_LEITERIA, RETROSPECTIVA_VIDEO_URL } from "./config";
-import { ACRESCIMO_CARTAO, MENSAL, OPCOES, TOTAL_CARTAO, TOTAL_HABITUAL, TOTAL_SERVICOS, brl, mensagemEscolha, parcela } from "./pagamento";
+import { ECONOMIA_PIX, MENSAL, OPCOES, TOTAL_CARTAO, TOTAL_HABITUAL, TOTAL_PIX, brl, mensagemEscolha, parcela } from "./pagamento";
 import { MARCAS } from "./marcas";
 
 describe("proposta Grupo Leiteria — valores", () => {
@@ -10,43 +10,49 @@ describe("proposta Grupo Leiteria — valores", () => {
     expect(PROPOSTA_LEITERIA.investimento.habitualPorConta).toBe(350_000);
     expect(PROPOSTA_LEITERIA.investimento.especialPorConta).toBe(100_000);
     expect(MENSAL).toBe(600_000);
-    expect(TOTAL_SERVICOS).toBe(1_800_000);
+    expect(TOTAL_PIX).toBe(1_800_000);
     expect(TOTAL_HABITUAL).toBe(6_300_000);
   });
 
-  it("cartão: 14% sobre R$ 18.000 = R$ 2.520 → total R$ 20.520", () => {
-    expect(ACRESCIMO_CARTAO).toBe(252_000);
-    expect(TOTAL_CARTAO).toBe(2_052_000);
-    expect(brl(TOTAL_CARTAO)).toBe("R$ 20.520,00");
+  it("PIX R$ 18.000 é 15% abaixo do valor no cartão (R$ 21.176,47)", () => {
+    expect(brl(TOTAL_CARTAO)).toBe("R$ 21.176,47");
+    expect(Math.abs(TOTAL_PIX / TOTAL_CARTAO - 0.85)).toBeLessThan(0.00001);
+    expect(brl(ECONOMIA_PIX)).toBe("R$ 3.176,47");
   });
 
-  it("parcelas exatas e todas somando R$ 20.520", () => {
-    expect(parcela(3)).toBe(684_000);
-    expect(parcela(6)).toBe(342_000);
-    expect(parcela(10)).toBe(205_200);
-    expect(parcela(12)).toBe(171_000);
-    for (const o of OPCOES.filter((x) => x.tipo === "cartao")) expect(o.parcela * o.parcelas).toBe(TOTAL_CARTAO);
-    expect(brl(parcela(12))).toBe("R$ 1.710,00");
+  it("cartão de 2x a 12x sem juros, parcelas cobrindo o total", () => {
+    const cartoes = OPCOES.filter((o) => o.tipo === "cartao");
+    expect(cartoes.map((o) => o.parcelas)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    for (const o of cartoes) {
+      expect(o.parcela * o.parcelas).toBeGreaterThanOrEqual(TOTAL_CARTAO);
+      expect(o.parcela * o.parcelas - TOTAL_CARTAO).toBeLessThan(o.parcelas);
+    }
+    expect(brl(parcela(12))).toBe("R$ 1.764,71");
+    expect(() => parcela(13)).toThrow();
   });
 
-  it("PIX é R$ 18.000 sem taxa", () => {
-    const pix = OPCOES.find((o) => o.tipo === "pix")!;
-    expect(pix.total).toBe(TOTAL_SERVICOS);
+  it("nenhuma taxa ou acréscimo aparece no texto da página", () => {
+    const pagina = fs.readFileSync(path.join(__dirname, "proposta-leiteria.tsx"), "utf8");
+    expect(pagina).not.toMatch(/14\s?%|20\s?%|acr[ée]scimo|taxa operacional/i);
+    const pix = OPCOES[0];
     expect(mensagemEscolha(pix)).toContain("R$ 18.000,00 à vista no PIX");
+    expect(mensagemEscolha(OPCOES.at(-1)!)).not.toMatch(/taxa|acr[ée]scimo/i);
   });
 
   it("contato oficial da Procreating", () => {
     expect(PROPOSTA_LEITERIA.contato.whatsapp).toBe("5551982805917");
   });
 
-  it("vídeo da retrospectiva: só URL https configurada (nunca inventada)", () => {
-    expect(RETROSPECTIVA_VIDEO_URL === null || RETROSPECTIVA_VIDEO_URL.startsWith("https://")).toBe(true);
-    const src = fs.readFileSync(path.join(__dirname, "config.ts"), "utf8");
-    expect(src).not.toMatch(/https:\/\/pub-[a-z0-9]+\.r2\.dev/);
+  it("vídeo da retrospectiva: URL https pública do R2", () => {
+    expect(RETROSPECTIVA_VIDEO_URL).toMatch(/^https:\/\/pub-[a-z0-9]+\.r2\.dev\/.+\.mp4$/);
   });
 
-  it("seis marcas, com três linhas editoriais cada", () => {
+  it("seis marcas, com três linhas editoriais e foto local cada", () => {
     expect(MARCAS.map((m) => m.nome)).toEqual(["Espaço Leiteria", "Buteco do Leite", "Leiteria Churrascada", "Madre Restaurante", "Ferro Xiseria", "Ferradura Pizzaria"]);
-    for (const m of MARCAS) expect(m.editoriais).toHaveLength(3);
+    for (const m of MARCAS) {
+      expect(m.editoriais).toHaveLength(3);
+      expect(m.midia).not.toBeNull();
+      expect(fs.existsSync(path.join(__dirname, "../../public", m.midia!.src))).toBe(true);
+    }
   });
 });
