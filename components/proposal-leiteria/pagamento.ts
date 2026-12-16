@@ -1,54 +1,89 @@
 import { PROPOSTA_LEITERIA } from "./config";
 
 /**
- * Números da proposta Grupo Leiteria — tudo derivado de `config.ts`, em CENTAVOS inteiros.
- * Modelo: R$ 18.000 é o valor à vista no PIX. O valor no cartão é aquele do qual o PIX fica
- * 15% abaixo (PIX ÷ 0,85 = R$ 21.176,47), parcelável de 2x a 12x sem juros.
- * A página nunca menciona taxa — só "PIX com 15% de desconto sobre o valor no cartão".
+ * Cálculo da proposta Grupo Leiteria — fonte única de todos os números da página, em CENTAVOS inteiros.
+ * Tudo parte da QUANTIDADE de empresas escolhidas (`calcularPlano`) e da forma de pagamento (`calcularPagamento`).
+ * A economia comercial compara serviços com serviços (habitual × contratado), nunca PIX × cartão.
  */
 
 const I = PROPOSTA_LEITERIA.investimento;
 
-/** R$ 1.000 × 6 contas = R$ 6.000 por mês. */
-export const MENSAL = I.especialPorConta * I.contas;
-/** R$ 6.000 × 3 meses = R$ 18.000 — investimento total em serviços, valor à vista no PIX. */
-export const TOTAL_SERVICOS = MENSAL * I.meses;
-export const TOTAL_PIX = TOTAL_SERVICOS;
-/** Referência habitual: R$ 3.500 × 6 contas × 3 meses = R$ 63.000. */
-export const TOTAL_HABITUAL = I.habitualPorConta * I.contas * I.meses;
-/** Valor no cartão: o PIX é 15% abaixo dele → R$ 21.176,47. */
-export const TOTAL_CARTAO = Math.round((TOTAL_PIX * 10_000) / (10_000 - I.descontoPixBp));
-/** Economia escolhendo o PIX: R$ 3.176,47. */
-export const ECONOMIA_PIX = TOTAL_CARTAO - TOTAL_PIX;
+export const MESES_CONTRATO = I.meses;
+export const REELS_MES = I.reelsPorMes;
+export const PRECO_HABITUAL = I.precoPorEmpresa[0];
+export const PRECO_PISO = I.precoPorEmpresa[I.precoPorEmpresa.length - 1];
+/** Quantidade a partir da qual vale o melhor preço (6). */
+export const QTD_PISO = I.precoPorEmpresa.length;
 export const DESCONTO_PIX_PCT = I.descontoPixBp / 100;
 export const MIN_PARCELAS = I.parcelasMin;
 export const MAX_PARCELAS = I.parcelasMax;
 
-export type Opcao = { id: string; tipo: "pix" | "cartao"; parcelas: number; parcela: number; total: number };
-
-/** Parcela fixa sem juros: total no cartão ÷ n, arredondada ao centavo para cima. */
-export function parcela(n: number) {
-  if (!Number.isInteger(n) || n < MIN_PARCELAS || n > MAX_PARCELAS) throw new Error("Número de parcelas fora da condição.");
-  return Math.ceil(TOTAL_CARTAO / n);
+/** Preço por empresa / mês para uma quantidade (6 ou mais → piso). */
+export function precoUnitario(qtd: number): number {
+  if (!Number.isInteger(qtd) || qtd < 1) throw new Error("Quantidade de empresas inválida.");
+  return I.precoPorEmpresa[Math.min(qtd, QTD_PISO) - 1];
 }
 
-export const PIX: Opcao = { id: "pix", tipo: "pix", parcelas: 1, parcela: TOTAL_PIX, total: TOTAL_PIX };
-export const cartao = (n: number): Opcao => ({ id: `${n}x`, tipo: "cartao", parcelas: n, parcela: parcela(n), total: TOTAL_CARTAO });
-export const OPCOES: Opcao[] = [PIX, ...Array.from({ length: MAX_PARCELAS - MIN_PARCELAS + 1 }, (_, k) => cartao(MIN_PARCELAS + k))];
+export function calcularPlano(qtd: number) {
+  const unitario = precoUnitario(qtd);
+  const mensal = qtd * unitario;
+  const total = mensal * I.meses;
+  const habitualMensal = qtd * PRECO_HABITUAL;
+  const economiaMensal = habitualMensal - mensal;
+  return {
+    qtd,
+    unitario,
+    mensal,
+    /** Serviços nos três meses = valor no PIX. */
+    total,
+    habitualMensal,
+    economiaMensal,
+    economiaTotal: economiaMensal * I.meses,
+    descontoPct: (1 - unitario / PRECO_HABITUAL) * 100,
+    reelsMes: qtd * I.reelsPorMes,
+    reelsTotal: qtd * I.reelsPorMes * I.meses,
+    totalCartao: Math.round((total * 10_000) / (10_000 - I.descontoPixBp)),
+  };
+}
+export type Plano = ReturnType<typeof calcularPlano>;
+
+export type Forma = "pix" | "cartao";
+
+/** Parcelas iguais arredondadas ao centavo; a última absorve a diferença e a soma é exatamente o total. */
+export function parcelar(total: number, n: number) {
+  if (!Number.isInteger(n) || n < MIN_PARCELAS || n > MAX_PARCELAS) throw new Error("Número de parcelas fora da condição.");
+  const parcela = Math.round(total / n);
+  return { n, parcela, ultima: total - parcela * (n - 1) };
+}
 
 const FORMATO = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const FORMATO_INTEIRO = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 /** Centavos → "R$ 1.764,71" (espaço comum). */
 export const brl = (centavos: number) => FORMATO.format(centavos / 100).replace(/\s/g, " ");
 /** Centavos → "R$ 1.000" (sem centavos, para títulos). */
-export const brlInteiro = (centavos: number) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(centavos / 100).replace(/\s/g, " ");
+export const brlInteiro = (centavos: number) => FORMATO_INTEIRO.format(centavos / 100).replace(/\s/g, " ");
+/** 71.43 → "71,4%"; 60 → "60%". */
+export const pct = (v: number) => `${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
 
-/** Texto da escolha, usado no resumo e na mensagem do WhatsApp. */
-export function resumo(o: Opcao) {
-  if (o.tipo === "pix") return `${brl(o.total)} à vista no PIX`;
-  return `${o.parcelas}x de ${brl(o.parcela)} sem juros no cartão (total ${brl(o.total)})`;
-}
+const EXTENSO = ["", "uma", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
+export const extenso = (n: number) => EXTENSO[n] ?? String(n);
+export const empresas = (n: number) => (n === 1 ? "empresa" : "empresas");
 
-export function mensagemEscolha(o: Opcao) {
-  return `Olá! Gostaríamos de conversar sobre a proposta de posicionamento e marketing para o Grupo Leiteria, na condição de ${resumo(o)}.`;
+/** ["A","B","C"] → "A, B e C". */
+export const listar = (nomes: string[]) => (nomes.length < 2 ? nomes.join("") : `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`);
+
+/** Mensagem do WhatsApp: reflete exatamente a seleção e a forma de pagamento. */
+export function mensagemPlano({ nomes, outras, forma, parcelas }: { nomes: string[]; outras: number; forma: Forma; parcelas: number }) {
+  const p = calcularPlano(nomes.length + outras);
+  const lista = outras > 0 ? [...nomes, outras === 1 ? "mais uma marca a definir" : `mais ${extenso(outras)} marcas a definir`] : nomes;
+  const c = parcelar(p.totalCartao, parcelas);
+  return [
+    "Olá! Gostaria de conversar sobre a proposta do Grupo Leiteria.",
+    `${p.qtd === 1 ? "Empresa selecionada" : "Empresas selecionadas"}: ${listar(lista)}.`,
+    `Investimento mensal: ${brl(p.mensal)}.`,
+    `Investimento total de ${I.meses} meses: ${brl(p.total)}.`,
+    `Entregas: ${p.reelsMes} Reels por mês, ${p.reelsTotal} Reels no contrato.`,
+    ...(p.economiaTotal > 0 ? [`Economia em três meses: ${brl(p.economiaTotal)}.`] : []),
+    forma === "pix" ? "Forma de pagamento: PIX." : `Forma de pagamento: cartão, ${c.n}x de ${brl(c.parcela)} (total no cartão: ${brl(p.totalCartao)}).`,
+  ].join("\n\n");
 }

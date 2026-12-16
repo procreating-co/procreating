@@ -41,24 +41,25 @@ export const PROPOSTA_LEITERIA = {
   contato: {
     /** WhatsApp oficial da Procreating (+55 51 98280-5917) — o mesmo das propostas existentes. */
     whatsapp: "5551982805917",
-    mensagem: "Olá! Gostaríamos de conversar sobre a proposta de posicionamento e marketing para o Grupo Leiteria.",
   },
   investimento: {
-    /** Investimento habitual por conta / mês. */
-    habitualPorConta: 350_000,
-    /** Condição Grupo Leiteria por conta / mês. */
-    especialPorConta: 100_000,
-    contas: 6,
-    meses: 3,
     /**
-     * O valor no cartão é a referência; o PIX à vista sai 15% abaixo dele (pontos-base).
-     * Interno: o cartão é calculado a partir do PIX (PIX ÷ 0,85) — nenhuma taxa é exibida na página.
+     * Preço por empresa / mês conforme a quantidade de empresas no contrato (posição 0 = 1 empresa).
+     * A última faixa é o piso: vale para 6, 7, 8… empresas, sem limite máximo.
+     * A primeira faixa é o investimento habitual, referência de toda a economia exibida.
      */
+    precoPorEmpresa: [350_000, 250_000, 180_000, 140_000, 115_000, 100_000],
+    meses: 3,
+    /** 01 Reels por semana para CADA empresa: base comercial de quatro por mês. */
+    reelsPorMes: 4,
+    /** O PIX (total dos serviços) fica 15% abaixo do total no cartão, em pontos-base: cartão = PIX ÷ 0,85. */
     descontoPixBp: 1500,
-    /** Parcelamento no cartão, sem juros: de 2x a 12x. */
+    /** Parcelamento no cartão: de 2x a 12x. */
     parcelasMin: 2,
     parcelasMax: 12,
   },
+  /** Marca inicial e obrigatória da simulação (slug em `marcas.ts`). */
+  marcaInicial: "leiteria",
   avisoPagamento: "Condição de pagamento apresentada para esta proposta, sujeita à confirmação no momento da contratação.",
 } as const;
 

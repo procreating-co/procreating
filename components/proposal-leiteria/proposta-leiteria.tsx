@@ -6,9 +6,9 @@ import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useScro
 import { ArrowUpRight } from "lucide-react";
 import { ProcreatingMark } from "@/components/dashboard/procreating-mark";
 import { Reveal, SectionLabel, WhatsappIcon, prefereMenosMovimento, useEmVista } from "@/components/proposal-restaurantes/primitives";
-import { whatsappHref } from "@/components/proposal-restaurantes/config";
-import { PROPOSTA_LEITERIA as CFG } from "./config";
-import { DESCONTO_PIX_PCT, ECONOMIA_PIX, MAX_PARCELAS, MENSAL, MIN_PARCELAS, PIX, TOTAL_CARTAO, TOTAL_HABITUAL, TOTAL_PIX, TOTAL_SERVICOS, brl, brlInteiro, cartao, mensagemEscolha, parcela } from "./pagamento";
+import { CLARO, EASE, ESCURO, H2, PX, ROTULO, WRAP, dois } from "./estilo";
+import { MESES_CONTRATO, REELS_MES, brl, empresas, extenso } from "./pagamento";
+import { Investimento, PlanoProvider, usePlano } from "./plano";
 import { MARCAS, type Marca } from "./marcas";
 import { Retrospectiva } from "./retrospectiva";
 import "./leiteria.css";
@@ -21,27 +21,25 @@ import "./leiteria.css";
  * Imagens: quadros do filme da retrospectiva e fotos de imprensa das marcas (com crédito) — nunca banco de imagens.
  */
 
-const PX = "px-5 sm:px-8 lg:px-12";
-const WRAP = "mx-auto w-full max-w-[1240px]";
-const CLARO = `bg-[#f4f3f1] text-[#0a0a0a] ${PX} py-20 lg:py-32`;
-const ESCURO = `bg-[#0a0a0a] text-white ${PX} py-20 lg:py-32`;
-const H2 = "font-display text-[clamp(2.4rem,6vw,5.25rem)] font-light leading-[0.98] tracking-tight";
-const ROTULO = "font-mono text-[11px] uppercase tracking-[0.22em]";
-const EASE = [0.22, 1, 0.36, 1] as const;
-const dois = (n: number) => String(n).padStart(2, "0");
-const I = CFG.investimento;
-
 function ContaAte({ n }: { n: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const visto = useEmVista(ref, { uma: true, limiar: 0.6 });
   const [v, setV] = useState(0);
+  const atual = useRef(0);
   useEffect(() => {
     if (!visto) return;
     if (prefereMenosMovimento()) {
       setV(n);
       return;
     }
-    const c = animate(0, n, { duration: 1.3, ease: EASE, onUpdate: (x) => setV(Math.round(x)) });
+    const c = animate(atual.current, n, {
+      duration: 1.3,
+      ease: EASE,
+      onUpdate: (x) => {
+        atual.current = x;
+        setV(Math.round(x));
+      },
+    });
     return () => c.stop();
   }, [visto, n]);
   return (
@@ -593,6 +591,7 @@ function Marcas() {
           <p className="mt-6 text-[13px] leading-relaxed text-white/45">
             O Espaço Leiteria é a expressão operacional da marca Leiteria. A comunicação institucional do Grupo Leiteria atravessa todo o projeto.
           </p>
+          <p className="mt-3 text-[15px] leading-relaxed text-white/75">Cada marca pode ser incluída individualmente no projeto, conforme a prioridade do grupo.</p>
         </div>
       </div>
       {MARCAS.map((m, i) => (
@@ -627,13 +626,13 @@ const BLOCOS = [
       "Direcionamento dos conteúdos fixados.",
       "Calendário editorial.",
       "Organização e agendamento das publicações.",
-      "Administração editorial das seis contas.",
+      "Administração editorial das contas incluídas no projeto.",
     ],
   },
   {
     nome: "Produção audiovisual",
     itens: [
-      "Uma produção em vídeo por semana para cada negócio, considerando quatro publicações mensais por marca.",
+      "01 Reels por semana para cada empresa contratada: quatro por mês, doze em três meses.",
       "Planejamento de captação.",
       "Desenvolvimento de pautas e roteiros.",
       "Direção criativa.",
@@ -718,22 +717,42 @@ function Trabalho() {
 // Números do projeto
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
-const NUMEROS = [
-  { n: I.contas, rotulo: "Marcas trabalhadas" },
-  { n: 1, rotulo: "Vídeo por semana, por marca" },
-  { n: I.contas * 4, rotulo: "Vídeos por mês" },
-  { n: I.contas * 4 * I.meses, rotulo: "Vídeos em três meses" },
-  { n: I.meses, rotulo: "Meses de planejamento e execução" },
-];
-
 function Numeros() {
+  const { plano: p } = usePlano();
+  const numeros = [
+    { n: p.qtd, rotulo: p.qtd === 1 ? "Empresa no projeto" : "Empresas no projeto" },
+    { n: 1, rotulo: "Reels por semana, por empresa" },
+    { n: p.reelsMes, rotulo: "Reels por mês" },
+    { n: p.reelsTotal, rotulo: `Reels em ${extenso(MESES_CONTRATO)} meses` },
+    { n: MESES_CONTRATO, rotulo: "Meses de planejamento e execução" },
+  ];
   return (
-    <section aria-label="Números do projeto" className={ESCURO}>
+    <section aria-labelledby="numeros-t" className={ESCURO}>
       <div className={WRAP}>
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+          <Reveal className="lg:col-span-7">
+            <h2 id="numeros-t" className={H2}>
+              Uma marca bem posicionada precisa de consistência.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.06} className="lg:col-span-5 lg:pt-3">
+            <p className="text-[17px] leading-relaxed text-white/70">
+              Por isso, cada empresa incluída recebe uma produção semanal em Reels, acompanhada de planejamento, posicionamento e direção estratégica.
+            </p>
+          </Reveal>
+        </div>
+        <Reveal className="my-16 lg:my-24">
+          <p className="font-display text-[clamp(2rem,5.2vw,4.4rem)] font-light leading-[1.02] tracking-tight">
+            01 Reels por semana. <span className="sm:block">Para cada marca.</span>
+          </p>
+          <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-white/70">
+            Quatro conteúdos mensais por empresa, planejados a partir de uma identidade editorial própria.
+          </p>
+        </Reveal>
         <ul className="grid grid-cols-2 border-t border-white/15 lg:grid-cols-5">
-          {NUMEROS.map((x, i) => (
+          {numeros.map((x, i) => (
             <li
-              key={x.rotulo}
+              key={i}
               className={`border-b border-white/15 py-7 pr-4 lg:border-b-0 lg:py-10 ${i % 2 === 1 ? "pl-4 lg:pl-0" : ""} ${i > 0 ? "lg:border-l lg:pl-6" : ""} ${i === 4 ? "col-span-2 lg:col-span-1" : ""}`}
             >
               <Reveal delay={i * 0.06}>
@@ -746,7 +765,13 @@ function Numeros() {
           ))}
         </ul>
         <div className="mt-10 grid grid-cols-1 gap-6 text-[15px] leading-relaxed text-white/60 md:grid-cols-3 md:gap-10">
-          <p>Os 72 vídeos são quatro publicações por mês para cada uma das seis marcas, durante três ciclos mensais — vídeos estratégicos, com formatos e níveis de produção definidos no planejamento.</p>
+<p>
+            Com {extenso(p.qtd)} {empresas(p.qtd)}, são {p.reelsMes} Reels por mês e {p.reelsTotal} em {extenso(MESES_CONTRATO)} meses: {REELS_MES} por mês para cada uma, com formatos e níveis de
+            produção definidos no planejamento.{" "}
+            <a href="#simulador" className="text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+              Escolher as marcas
+            </a>
+          </p>
           <p>Os conteúdos de posicionamento institucional são integrados ao volume contratado, conforme planejamento com o grupo.</p>
           <p>A distribuição das captações e a logística são organizadas em conjunto após a aprovação da proposta.</p>
         </div>
@@ -836,303 +861,11 @@ function Planejamento() {
 }
 
 // ────────────────────────────────────────────────────────────────────────────────────────────
-// 06 · Investimento
-// ────────────────────────────────────────────────────────────────────────────────────────────
-
-function Comparativo() {
-  const ref = useRef<HTMLDivElement>(null);
-  const v = useEmVista(ref, { uma: true, limiar: 0.5 });
-  return (
-    <div ref={ref} className="grid grid-cols-1 gap-10 border-t border-white/15 pt-10 md:grid-cols-12 md:gap-8">
-      <div className="md:col-span-4">
-        <p className={`${ROTULO} text-white/50`}>Investimento habitual</p>
-        <p className="mt-4 text-[clamp(1.6rem,3vw,2.2rem)] font-light text-white/55">
-          <span className="relative inline-block tabular-nums">
-            {brl(I.habitualPorConta)}
-            <motion.span
-              aria-hidden="true"
-              initial={false}
-              animate={{ scaleX: v ? 1 : 0 }}
-              transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
-              className="absolute inset-x-[-4%] top-1/2 h-[2px] origin-left -rotate-3 bg-[#ff3b30]"
-            />
-          </span>
-        </p>
-        <p className="mt-2 text-sm text-white/45">por conta / mês.</p>
-      </div>
-      <motion.div
-        className="md:col-span-8"
-        initial={false}
-        animate={{ opacity: v ? 1 : 0, y: v ? 0 : 16 }}
-        transition={{ duration: 0.7, delay: 0.6, ease: EASE }}
-      >
-        <p className={`${ROTULO} text-white`}>Condição Grupo Leiteria</p>
-        <p className="mt-3 whitespace-nowrap font-display text-[clamp(3.6rem,13vw,9rem)] font-light leading-[0.85] tracking-tight tabular-nums">{brl(I.especialPorConta)}</p>
-        <p className="mt-4 text-lg text-white/75">por conta / mês.</p>
-      </motion.div>
-    </div>
-  );
-}
-
-function Consolidado() {
-  const passos = [
-    { valor: dois(I.contas), rotulo: "Marcas" },
-    { valor: brlInteiro(I.especialPorConta), rotulo: "Por marca / mês" },
-    { valor: brlInteiro(MENSAL), rotulo: "Por mês" },
-    { valor: dois(I.meses), rotulo: "Meses" },
-  ];
-  return (
-    <div className="mt-16 lg:mt-24">
-      <p className={`${ROTULO} text-white/50`}>Investimento consolidado</p>
-      <ol className="mt-6 grid grid-cols-2 gap-px bg-white/15 sm:grid-cols-4">
-        {passos.map((p) => (
-          <li key={p.rotulo} className="bg-[#0a0a0a] p-5 sm:p-6">
-            <p className="font-display text-[clamp(1.8rem,3.6vw,3rem)] font-light leading-none tracking-tight tabular-nums">{p.valor}</p>
-            <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/55">{p.rotulo}</p>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-8 flex flex-col gap-3 border-b border-white/15 pb-10 sm:flex-row sm:items-end sm:justify-between">
-        <p className="font-display text-[clamp(2.2rem,5.4vw,4.4rem)] font-light leading-[0.95] tracking-tight">
-          <span className="tabular-nums">{brlInteiro(TOTAL_SERVICOS)}</span>
-          <span className="block text-[0.42em] leading-tight text-white/70">de investimento total em serviços.</span>
-        </p>
-        <p className="text-sm text-white/45 sm:text-right">
-          Referência habitual para seis contas por três meses:{" "}
-          <span className="whitespace-nowrap tabular-nums text-white/70 line-through decoration-[#ff3b30]">{brl(TOTAL_HABITUAL)}</span>
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/** As duas formas, lado a lado, em uma frase cada. */
-function Formas() {
-  return (
-    <div className="grid grid-cols-1 gap-px bg-white/15">
-      <div className="bg-[#0a0a0a] py-8">
-        <p className="flex items-center gap-3">
-          <span className="bg-white px-2 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-black">PIX</span>
-          <span className={`${ROTULO} text-white/55`}>À vista</span>
-        </p>
-        <p className="mt-5 whitespace-nowrap font-display text-[clamp(2.4rem,4.6vw,3.8rem)] font-light leading-none tracking-tight tabular-nums">{brl(TOTAL_PIX)}</p>
-        <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-white/65">
-          {DESCONTO_PIX_PCT}% abaixo do valor no cartão — economia de <span className="whitespace-nowrap tabular-nums text-white">{brl(ECONOMIA_PIX)}</span>.
-        </p>
-      </div>
-      <div className="bg-[#0a0a0a] py-8">
-        <p className="flex items-center gap-3">
-          <span className="border border-white/50 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.18em]">Cartão</span>
-          <span className={`${ROTULO} text-white/55`}>
-            De {MIN_PARCELAS}x a {MAX_PARCELAS}x sem juros
-          </span>
-        </p>
-        <p className="mt-5 whitespace-nowrap font-display text-[clamp(2.4rem,4.6vw,3.8rem)] font-light leading-none tracking-tight">
-          {MAX_PARCELAS}x <span className="whitespace-nowrap tabular-nums">{brl(parcela(MAX_PARCELAS))}</span>
-        </p>
-        <p className="mt-4 max-w-[34ch] text-[15px] leading-relaxed text-white/65">
-          Valor no cartão: <span className="whitespace-nowrap tabular-nums text-white">{brl(TOTAL_CARTAO)}</span>, em parcelas fixas.
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/** Número que troca dígito a dígito (como um contador mecânico). */
-function Rolo({ texto, className = "" }: { texto: string; className?: string }) {
-  return (
-    <span className={`inline-flex overflow-hidden tabular-nums ${className}`} aria-hidden="true">
-      {texto.split("").map((c, k) => (
-        <span key={k} className="relative inline-block">
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={c}
-              className="inline-block whitespace-pre"
-              initial={{ y: "70%", opacity: 0 }}
-              animate={{ y: "0%", opacity: 1 }}
-              exit={{ y: "-70%", opacity: 0 }}
-              transition={{ duration: 0.32, ease: EASE, delay: k * 0.012 }}
-            >
-              {c}
-            </motion.span>
-          </AnimatePresence>
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/**
- * Simulador: uma decisão por vez. PIX ou cartão; no cartão, um único controle (2x–12x) com a régua
- * de meses mostrando quantas parcelas — e a comparação com o PIX sempre à mão.
- */
-function Simulador() {
-  const [forma, setForma] = useState<"pix" | "cartao">("cartao");
-  const [n, setN] = useState<number>(MAX_PARCELAS);
-  const o = forma === "pix" ? PIX : cartao(n);
-  const porMarcaMes = Math.round(o.total / (I.contas * I.meses));
-  const falado = forma === "pix" ? `${brl(o.total)} à vista no PIX` : `${n} parcelas de ${brl(o.parcela)}, sem juros`;
-  return (
-    <div className="bg-white text-[#0a0a0a]">
-      <div className="flex items-center justify-between gap-4 border-b border-black/10 px-5 py-4 sm:px-8">
-        <p className={`${ROTULO} text-black/55`}>Simule</p>
-        <div role="radiogroup" aria-label="Forma de pagamento" className="relative grid grid-cols-2 rounded-full bg-black/[0.06] p-1">
-          {(["pix", "cartao"] as const).map((f) => (
-            <button
-              key={f}
-              type="button"
-              role="radio"
-              aria-checked={forma === f}
-              onClick={() => setForma(f)}
-              className="relative z-10 min-h-9 rounded-full px-4 text-[13px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black sm:px-5"
-              style={{ color: forma === f ? "#fff" : "rgba(0,0,0,0.65)" }}
-            >
-              {forma === f && <motion.span layoutId="lt-forma" className="absolute inset-0 -z-10 rounded-full bg-black" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-              {f === "pix" ? "PIX" : "Cartão"}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="px-5 pb-6 pt-8 sm:px-8 sm:pt-10">
-        <p className="sr-only" aria-live="polite">
-          {falado}
-        </p>
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-black/50">{forma === "pix" ? "À vista" : `${n} parcelas sem juros`}</p>
-        <p className="mt-3 flex flex-wrap items-baseline gap-x-3 font-display text-[clamp(2.6rem,8vw,4.6rem)] font-light leading-none tracking-tight">
-          {forma === "cartao" && <Rolo texto={`${n}x`} className="text-black/35" />}
-          <Rolo texto={brl(o.parcela)} />
-        </p>
-
-        <AnimatePresence initial={false} mode="wait">
-          {forma === "cartao" ? (
-            <motion.div key="c" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
-              <div className="pt-8">
-                <input
-                  type="range"
-                  min={MIN_PARCELAS}
-                  max={MAX_PARCELAS}
-                  step={1}
-                  value={n}
-                  onChange={(e) => setN(Number(e.target.value))}
-                  aria-label="Número de parcelas"
-                  aria-valuetext={`${n} parcelas de ${brl(cartao(n).parcela)}`}
-                  className="lt-parcelas w-full"
-                  style={{ ["--p" as string]: (n - MIN_PARCELAS) / (MAX_PARCELAS - MIN_PARCELAS) }}
-                />
-                {/* Régua de meses: cada traço é uma parcela */}
-                <ol className="mt-3 grid grid-cols-12 gap-1" aria-hidden="true">
-                  {Array.from({ length: MAX_PARCELAS }, (_, k) => (
-                    <li key={k} className="flex flex-col items-center gap-1.5">
-                      <motion.span
-                        className="block h-6 w-full origin-bottom"
-                        initial={false}
-                        animate={{ backgroundColor: k < n ? "#0a0a0a" : "rgba(0,0,0,0.08)", scaleY: k < n ? 1 : 0.35 }}
-                        transition={{ duration: 0.25, delay: k * 0.015 }}
-                      />
-                      <span className={`font-mono text-[9px] tabular-nums ${k + 1 === n ? "text-black" : "text-black/35"}`}>{k + 1}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div key="p" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.35, ease: EASE }} className="overflow-hidden">
-              <p className="pt-6 text-[15px] leading-relaxed text-black/65">
-                {DESCONTO_PIX_PCT}% abaixo do valor no cartão. Você economiza <span className="whitespace-nowrap font-medium tabular-nums text-black">{brl(ECONOMIA_PIX)}</span>.
-              </p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <dl className="mt-8 grid grid-cols-2 border-t border-black/10">
-          <div className="border-r border-black/10 py-4 pr-4">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-black/50">Total</dt>
-            <dd className="mt-1.5 text-lg font-medium tabular-nums">{brl(o.total)}</dd>
-          </div>
-          <div className="py-4 pl-4">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.18em] text-black/50">Por marca / mês</dt>
-            <dd className="mt-1.5 text-lg font-medium tabular-nums">{brl(porMarcaMes)}</dd>
-          </div>
-        </dl>
-        {forma === "cartao" && (
-          <button
-            type="button"
-            onClick={() => setForma("pix")}
-            className="mt-1 flex w-full items-center justify-between gap-3 border border-dashed border-black/25 px-4 py-3 text-left text-[13px] text-black/70 transition-colors hover:border-black hover:text-black"
-          >
-            <span>
-              No PIX à vista: <span className="whitespace-nowrap font-medium tabular-nums text-black">{brl(TOTAL_PIX)}</span>
-            </span>
-            <span className="whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.18em]">−{DESCONTO_PIX_PCT}%</span>
-          </button>
-        )}
-
-        <a
-          href={whatsappHref(CFG.contato.whatsapp, mensagemEscolha(o))}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 flex min-h-14 w-full items-center justify-center gap-3 bg-black px-6 text-center text-base font-medium text-white transition-colors hover:bg-black/85"
-        >
-          <WhatsappIcon className="size-5 shrink-0" />
-          Conversar sobre esta condição
-        </a>
-        <p className="mt-4 text-xs leading-relaxed text-black/50">{CFG.avisoPagamento}</p>
-      </div>
-    </div>
-  );
-}
-
-function Investimento() {
-  return (
-    <section id="investimento" aria-labelledby="investimento-t" className={ESCURO}>
-      <div className={WRAP}>
-        <Reveal>
-          <SectionLabel n="06">O valor e as possibilidades</SectionLabel>
-        </Reveal>
-        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-          <Reveal delay={0.06} className="lg:col-span-7">
-            <h2 id="investimento-t" className={H2}>
-              Uma condição pensada para o Grupo Leiteria.
-            </h2>
-          </Reveal>
-          <Reveal delay={0.12} className="space-y-5 text-[17px] leading-relaxed text-white/70 lg:col-span-5 lg:pt-3">
-            <p>
-              Nosso investimento habitual para administração estratégica e produção de conteúdo é de {brlInteiro(I.habitualPorConta)} mensais por conta.
-            </p>
-            <p>Para construir esse projeto com o Grupo Leiteria, queremos propor uma condição exclusiva que permita trabalhar todas as marcas de maneira integrada.</p>
-          </Reveal>
-        </div>
-
-        <div className="mt-16 lg:mt-24">
-          <Comparativo />
-        </div>
-        <Consolidado />
-
-        <div className="mt-14 grid grid-cols-1 gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-14">
-          <Reveal className="lg:col-span-6">
-            <p className={`${ROTULO} text-white/50`}>Como pagar</p>
-            <p className="mt-4 max-w-[26ch] font-display text-[clamp(1.6rem,2.8vw,2.3rem)] font-light leading-[1.15] tracking-tight">
-              No PIX, à vista. Ou no cartão, de {MIN_PARCELAS}x a {MAX_PARCELAS}x sem juros.
-            </p>
-            <div className="mt-8">
-              <Formas />
-            </div>
-          </Reveal>
-          <Reveal delay={0.08} className="lg:col-span-6">
-            <Simulador />
-          </Reveal>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ────────────────────────────────────────────────────────────────────────────────────────────
 // Encerramento
 // ────────────────────────────────────────────────────────────────────────────────────────────
 
 function Encerramento() {
+  const { plano: p, href } = usePlano();
   return (
     <section aria-labelledby="fim-t" className={`relative overflow-hidden bg-[#0a0a0a] text-white ${PX} pb-14 pt-28 lg:pt-44`}>
       <div className="pointer-events-none absolute -right-40 -top-40 size-[34rem] rounded-full bg-white/[0.05] blur-3xl" aria-hidden="true" />
@@ -1158,7 +891,7 @@ function Encerramento() {
           <Reveal delay={0.08} className="lg:col-span-5 lg:col-start-8">
             <p className="font-display text-[clamp(1.7rem,3vw,2.5rem)] font-light leading-[1.1] tracking-tight">Vamos construir essa próxima fase?</p>
             <a
-              href={whatsappHref(CFG.contato.whatsapp, CFG.contato.mensagem)}
+              href={href}
               target="_blank"
               rel="noopener noreferrer"
               className="group mt-8 flex min-h-16 w-full items-center justify-between gap-4 bg-white px-6 text-base font-medium text-black transition-colors hover:bg-white/85"
@@ -1169,6 +902,9 @@ function Encerramento() {
               </span>
               <ArrowUpRight className="size-5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
             </a>
+            <p className="mt-4 text-[13px] leading-relaxed text-white/55">
+              A mensagem já leva a seleção de vocês: {p.qtd} {empresas(p.qtd)}, {brl(p.mensal)} por mês.
+            </p>
           </Reveal>
         </div>
 
@@ -1191,16 +927,18 @@ export function PropostaLeiteria() {
     <MotionConfig reducedMotion="user">
       <main className="lt relative overflow-x-clip bg-[#0a0a0a] font-sans text-white">
         <motion.div aria-hidden="true" style={{ scaleX: progress }} className="fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-white/70 mix-blend-difference" />
-        <Retrospectiva />
-        <Agradecimento />
-        <ProximoCapitulo />
-        <Construir />
-        <Marcas />
-        <Trabalho />
-        <Numeros />
-        <Planejamento />
-        <Investimento />
-        <Encerramento />
+        <PlanoProvider>
+          <Retrospectiva />
+          <Agradecimento />
+          <ProximoCapitulo />
+          <Construir />
+          <Marcas />
+          <Trabalho />
+          <Numeros />
+          <Planejamento />
+          <Investimento />
+          <Encerramento />
+        </PlanoProvider>
       </main>
     </MotionConfig>
   );
