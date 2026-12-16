@@ -12,13 +12,13 @@ export const MESES_CONTRATO = I.meses;
 export const REELS_MES = I.reelsPorMes;
 export const PRECO_HABITUAL = I.precoPorEmpresa[0];
 export const PRECO_PISO = I.precoPorEmpresa[I.precoPorEmpresa.length - 1];
-/** Quantidade a partir da qual vale o melhor preço (6). */
+/** Quantidade a partir da qual vale o melhor preço (5). */
 export const QTD_PISO = I.precoPorEmpresa.length;
 export const DESCONTO_PIX_PCT = I.descontoPixBp / 100;
 export const MIN_PARCELAS = I.parcelasMin;
 export const MAX_PARCELAS = I.parcelasMax;
 
-/** Preço por empresa / mês para uma quantidade (6 ou mais → piso). */
+/** Preço por empresa / mês para uma quantidade (5 ou mais → piso). */
 export function precoUnitario(qtd: number): number {
   if (!Number.isInteger(qtd) || qtd < 1) throw new Error("Quantidade de empresas inválida.");
   return I.precoPorEmpresa[Math.min(qtd, QTD_PISO) - 1];

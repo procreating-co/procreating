@@ -181,7 +181,7 @@ function Preco() {
     <div className="lg:sticky lg:top-24">
       <p className={`${ROTULO} flex items-baseline gap-2 text-white`}>
         <Rolo texto={dois(p.qtd)} className="font-display text-3xl font-light tracking-tight" />
-        {empresas(p.qtd)}
+        {p.qtd === 1 ? "marca" : "marcas"}
       </p>
       <p className="mt-7 text-[15px] text-white/55">
         Habitual:{" "}
@@ -204,8 +204,8 @@ function Preco() {
 
       <dl className="mt-9 border-t border-white/15">
         {[
-          ["Total mensal", p.mensal],
-          [`Total em ${extenso(MESES_CONTRATO)} meses`, p.total],
+          ["Investimento mensal", p.mensal],
+          [`Investimento total em ${extenso(MESES_CONTRATO)} meses`, p.total],
         ].map(([r, v]) => (
           <div key={r} className="flex items-baseline justify-between gap-4 border-b border-white/15 py-4">
             <dt className="text-[15px] text-white/65">{r}</dt>
@@ -231,7 +231,7 @@ function Escala() {
   const atual = Math.min(p.qtd, QTD_PISO);
   const faixas = [
     { nome: "Valor habitual", quem: "1 marca", on: p.qtd === 1, col: "sm:col-span-1" },
-    { nome: "Desconto progressivo", quem: `2 a ${QTD_PISO - 1} marcas`, on: p.qtd > 1 && p.qtd < QTD_PISO, col: "sm:col-span-4" },
+    { nome: "Desconto progressivo", quem: `2 a ${QTD_PISO - 1} marcas`, on: p.qtd > 1 && p.qtd < QTD_PISO, col: "sm:col-span-3" },
     { nome: "Melhor valor por empresa", quem: `${QTD_PISO} ou mais`, on: p.qtd >= QTD_PISO, col: "sm:col-span-1" },
   ];
   return (
@@ -239,7 +239,7 @@ function Escala() {
       <p className="max-w-[34ch] font-display text-[clamp(1.4rem,2.6vw,2.2rem)] font-light leading-[1.2] tracking-tight">
         Quanto mais marcas entram no projeto, mais vantajoso fica o investimento individual.
       </p>
-      <ol className="mt-10 grid grid-cols-6 gap-1.5 sm:gap-3" aria-label="Preço por empresa ao mês, conforme a quantidade de marcas">
+      <ol className="mt-10 grid grid-cols-5 gap-1.5 sm:gap-3" aria-label="Preço por empresa ao mês, conforme a quantidade de marcas">
         {Array.from({ length: QTD_PISO }, (_, k) => {
           const q = k + 1;
           const preco = precoUnitario(q);
@@ -264,7 +264,7 @@ function Escala() {
           );
         })}
       </ol>
-      <ul className="mt-6 grid gap-x-3 gap-y-2 sm:grid-cols-6">
+      <ul className="mt-6 grid gap-x-3 gap-y-2 sm:grid-cols-5">
         {faixas.map((f) => (
           <li
             key={f.nome}
@@ -531,13 +531,13 @@ export function Investimento() {
           </Reveal>
           <Reveal delay={0.12} className="space-y-5 text-[17px] leading-relaxed text-white/70 lg:col-span-5 lg:pt-3">
             <p className="text-white/90">
-              Cada negócio tem sua própria identidade. Mas trabalhar essas marcas de maneira integrada permite construir uma estratégia mais eficiente, com um
-              investimento cada vez menor por empresa.
+              Cada negócio tem sua própria personalidade. Mas quando diferentes marcas trabalham dentro de uma estratégia integrada, podemos compartilhar
+              processos, otimizar produções e oferecer um investimento individual mais vantajoso.
             </p>
-            <p>Nosso investimento habitual é de {brlInteiro(PRECO_HABITUAL)} mensais por conta.</p>
+            <p>Nosso investimento habitual é de {brlInteiro(PRECO_HABITUAL)} mensais por empresa.</p>
             <p>
-              Para o Grupo Leiteria, criamos uma condição progressiva: conforme novas marcas entram no projeto, o investimento individual diminui, sem alterar o
-              padrão de entrega.
+              Para o Grupo Leiteria, desenvolvemos uma condição especial que cresce junto com o projeto: quanto mais marcas participam, menor o investimento por
+              negócio, mantendo uma produção semanal para cada uma.
             </p>
           </Reveal>
         </div>

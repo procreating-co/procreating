@@ -1,5 +1,5 @@
 /**
- * As seis marcas do Grupo Leiteria — copy aprovada no briefing.
+ * As cinco marcas atuais do Grupo Leiteria — copy aprovada no briefing.
  * `midia`: fotografia real de cada marca (caminho em /public). Fontes: quadros do filme da retrospectiva
  * (Procreating) e fotos de imprensa do Jornal do Comércio (crédito exibido). Trocar por material próprio
  * do grupo quando houver. Com `null`, o bloco volta à composição tipográfica (nunca imagem de banco).
@@ -102,32 +102,6 @@ export const MARCAS: Marca[] = [
     acento: "#d4541c",
     formato: "2.39 : 1",
     midia: { tipo: "foto", src: "/images/proposta-leiteria/marca-churrascada.jpg", alt: "Entrada da Leiteria Churrascada, com o letreiro da marca", credito: "Foto: Isadora Jacoby/Especial/JC" },
-  },
-  {
-    slug: "madre",
-    nome: "Madre Restaurante",
-    curto: "Madre",
-    posicionamento: "Tem sabores que fazem a gente voltar.",
-    copy: [
-      "O Madre parte de algo que todos reconhecemos: a memória afetiva da comida de casa.",
-      "Queremos fazer dessa conexão emocional o centro da comunicação, valorizando o cuidado, as receitas e os pequenos detalhes que transformam uma refeição em lembrança.",
-    ],
-    trabalhar: [
-      "Comida afetiva.",
-      "Receitas e preparações.",
-      "Histórias de família.",
-      "Almoço do dia.",
-      "Equipe.",
-      "Bastidores da cozinha.",
-      "Experiência de acolhimento.",
-    ],
-    editoriais: ["Tem Gosto de Casa", "Receitas de Memória", "Da Nossa Panela"],
-    objetivo: "Tornar o Madre uma escolha recorrente para o almoço e fortalecer a ligação emocional com o público.",
-    estetica: "Quente, sensível, próxima e humana.",
-    tom: "claro",
-    acento: "#b4593f",
-    formato: "1.85 : 1",
-    midia: { tipo: "foto", src: "/images/proposta-leiteria/marca-madre.jpg", alt: "Fachada vermelha do Madre Restaurante", credito: "Foto: Jornal do Comércio" },
   },
   {
     slug: "ferro",

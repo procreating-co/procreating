@@ -45,10 +45,10 @@ export const PROPOSTA_LEITERIA = {
   investimento: {
     /**
      * Preço por empresa / mês conforme a quantidade de empresas no contrato (posição 0 = 1 empresa).
-     * A última faixa é o piso: vale para 6, 7, 8… empresas, sem limite máximo.
+     * A última faixa é o piso: vale para 5, 6, 7… empresas, sem limite máximo.
      * A primeira faixa é o investimento habitual, referência de toda a economia exibida.
      */
-    precoPorEmpresa: [350_000, 250_000, 180_000, 140_000, 115_000, 100_000],
+    precoPorEmpresa: [350_000, 260_000, 225_000, 200_000, 180_000],
     meses: 3,
     /** 01 Reels por semana para CADA empresa: base comercial de quatro por mês. */
     reelsPorMes: 4,

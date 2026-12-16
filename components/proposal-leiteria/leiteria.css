@@ -563,7 +563,7 @@
       animation-timeline: view();
       animation-range: entry 20% cover 60%;
     }
-    /* texto que se preenche com a rolagem (composição "Seis marcas…") */
+    /* texto que se preenche com a rolagem (composição "Cinco marcas…") */
     .lt-preenche {
       background: linear-gradient(90deg, currentColor 50%, rgba(255, 255, 255, 0.18) 50%) 100% 0 / 200% 100% no-repeat;
       -webkit-background-clip: text;

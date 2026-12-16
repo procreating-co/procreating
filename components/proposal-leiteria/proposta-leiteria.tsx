@@ -270,8 +270,8 @@ function ProximoCapitulo() {
 
         {/* Grande composição tipográfica: cada linha se preenche com a rolagem */}
         <p className="mt-24 font-display text-[clamp(2.7rem,9.4vw,9rem)] font-light leading-[0.95] tracking-[-0.035em] lg:mt-36">
-          <span className="lt-preenche block">Seis marcas.</span>
-          <span className="lt-preenche block sm:pl-[0.8em]">Seis personalidades.</span>
+          <span className="lt-preenche block">Cinco marcas.</span>
+          <span className="lt-preenche block sm:pl-[0.8em]">Cinco personalidades.</span>
           <span className="lt-preenche block text-right">Uma mesma visão de futuro.</span>
         </p>
 
@@ -483,7 +483,6 @@ const LAYOUT: Record<string, { quadro: string; texto: string; nome: string }> = 
   leiteria: { quadro: "lg:col-span-7 lg:col-start-6 lg:row-start-1", texto: "lg:col-span-5 lg:row-start-1", nome: "font-light" },
   buteco: { quadro: "lg:col-span-4 lg:row-start-1", texto: "lg:col-span-7 lg:col-start-6 lg:row-start-1", nome: "font-light uppercase tracking-[0.04em]" },
   churrascada: { quadro: "lg:col-span-12", texto: "lg:col-span-12", nome: "font-light" },
-  madre: { quadro: "lg:col-span-6 lg:row-start-1", texto: "lg:col-span-5 lg:col-start-8 lg:row-start-1", nome: "font-light" },
   ferro: { quadro: "lg:col-span-4 lg:col-start-9 lg:row-start-1", texto: "lg:col-span-7 lg:row-start-1", nome: "font-normal uppercase tracking-[-0.02em]" },
   ferradura: { quadro: "lg:col-span-9 lg:col-start-4", texto: "lg:col-span-12", nome: "font-light" },
 };
@@ -641,7 +640,7 @@ const BLOCOS = [
       "Tratamento de cor.",
       "Finalização para redes sociais.",
     ],
-    formatos: ["Filmes cinematográficos", "Conteúdos gastronômicos", "Conteúdos documentais", "Entrevistas", "Bastidores", "Conteúdos de posicionamento", "Campanhas comerciais"],
+    formatos: ["Conteúdos com linguagem cinematográfica", "Conteúdos gastronômicos", "Conteúdos documentais", "Entrevistas", "Bastidores", "Conteúdos de posicionamento", "Campanhas comerciais"],
   },
   {
     nome: "Distribuição e análise",
@@ -773,7 +772,7 @@ function Numeros() {
             </a>
           </p>
           <p>Os conteúdos de posicionamento institucional são integrados ao volume contratado, conforme planejamento com o grupo.</p>
-          <p>A distribuição das captações e a logística são organizadas em conjunto após a aprovação da proposta.</p>
+          <p>O planejamento e as captações são coordenados de maneira integrada entre as empresas, aproveitando a estrutura compartilhada do grupo. A logística é organizada em conjunto após a aprovação da proposta.</p>
         </div>
       </div>
     </section>
