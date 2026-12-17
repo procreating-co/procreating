@@ -49,12 +49,6 @@ function Hero() {
             </h1>
             <div className="lv-sub lg:pb-4">
               <p className="max-w-[30ch] text-[16px] leading-snug text-white/85 lg:text-[18px]">Três vídeos, fotos e captação em Atlântida, com transporte da equipe incluído.</p>
-              <p className="mt-2 flex items-baseline gap-3 whitespace-nowrap font-display font-light leading-none tracking-tight">
-                <span className="sr-only">De </span>
-                <s className="text-[20px] text-white/65 decoration-1">{reais(CAMPANHA.investimento.original)}</s>
-                <span className="sr-only"> por </span>
-                <span className="text-[38px] text-[var(--sol)] lg:text-[52px]">{reais(CAMPANHA.investimento.especial)}</span>
-              </p>
               <a href="#oferta" className="mt-4 inline-flex min-h-11 items-center gap-2 border-b border-white/50 text-[15px] font-medium transition-colors hover:border-white">
                 Ver o que está incluído
                 <ArrowDown className="size-4" aria-hidden="true" />
