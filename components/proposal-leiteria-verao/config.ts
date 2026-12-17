@@ -22,7 +22,7 @@ export const CAMPANHA = {
   temporada: "Verão 2026–2027",
   /** Captação presencial (ISO, data local). */
   captacao: "2026-12-22",
-  investimento: { original: 399_000, especial: 279_000 },
+  investimento: { original: 390_000, especial: 259_000 },
   contato: {
     /** WhatsApp da Procreating: o mesmo das propostas enviadas a clientes. */
     whatsapp: "5551982805917",
@@ -31,6 +31,9 @@ export const CAMPANHA = {
 } as const;
 
 export const ECONOMIA = CAMPANHA.investimento.original - CAMPANHA.investimento.especial;
+
+/** Valor cheio, sem centavos: "R$ 2.590". */
+export const reais = (centavos: number) => `R$\u00a0${Math.round(centavos / 100).toLocaleString("pt-BR")}`;
 
 /** Clipes mudos recortados do filme da retrospectiva (acervo do grupo), sem marca do grupo identificável. */
 const clipe = (nome: string) => ({
