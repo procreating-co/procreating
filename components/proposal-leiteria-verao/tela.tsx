@@ -44,20 +44,30 @@ const Cartela = ({ ativa, children }: { ativa: boolean; children: ReactNode }) =
   </div>
 );
 
-/** 01 Spoiler: planos fechados, silêncio e duas cartelas. */
+/** 01 Spoiler: planos fechados, meia-luz e a pergunta no ar. */
 const SPOILER: Cena[] = [
-  { ms: 2300, ver: (c) => <Clipe nome="brasa" ativo={c.ativa} perto={c.perto} /> },
-  { ms: 700, ver: () => <div className="absolute inset-0 bg-[#050505]" /> },
-  { ms: 1900, ver: (c) => <Cartela ativa={c.ativa}>Atlântida.</Cartela> },
-  { ms: 1500, ver: (c) => <Clipe nome="chapeu" ativo={c.ativa} perto={c.perto} className="brightness-[0.6]" /> },
+  { ms: 2300, ver: (c) => <Clipe nome="fogo" ativo={c.ativa} perto={c.perto} className="brightness-[0.85]" /> },
+  { ms: 1500, ver: (c) => <Clipe nome="garrafa" ativo={c.ativa} perto={c.perto} className="brightness-[0.8]" /> },
+  {
+    ms: 2200,
+    ver: (c) => (
+      <>
+        <Clipe nome="palmeira" ativo={c.ativa} perto={c.perto} />
+        <p className={`${letreiro} lv-letreiro absolute inset-x-[9%] top-[24%] text-center text-white`} data-ativa={c.ativa}>
+          Atlântida.
+        </p>
+      </>
+    ),
+  },
+  { ms: 1400, ver: (c) => <Clipe nome="burger" ativo={c.ativa} perto={c.perto} className="scale-125 brightness-[0.5]" /> },
   { ms: 2900, ver: (c) => <Cartela ativa={c.ativa}>Tem alguma coisa chegando.</Cartela> },
 ];
 
 /** 02 Preparação: a tela se divide conforme os processos se somam. */
 const faixas: { nome: NomeClipe; foco: string }[] = [
-  { nome: "salao", foco: "object-[50%_55%]" },
-  { nome: "brasa", foco: "object-bottom" },
-  { nome: "equipe", foco: "object-[50%_38%]" },
+  { nome: "chopp", foco: "object-[50%_60%]" },
+  { nome: "pizza", foco: "object-[50%_70%]" },
+  { nome: "grelha", foco: "object-center" },
 ];
 const Faixas = ({ n, ativa, perto }: { n: number; ativa: boolean; perto: boolean }) => (
   <div className="absolute inset-0 flex flex-col gap-[3px] bg-[#050505]">
@@ -71,12 +81,14 @@ const Faixas = ({ n, ativa, perto }: { n: number; ativa: boolean; perto: boolean
 
 /** 03 Lançamento: impacto, promessa e assinatura com o que ainda será confirmado. */
 const LANCAR: Cena[] = [
-  { ms: 2600, ver: (c) => <Clipe nome="verao" ativo={c.ativa} perto={c.perto} /> },
+  { ms: 1700, ver: (c) => <Clipe nome="burger" ativo={c.ativa} perto={c.perto} /> },
+  { ms: 1600, ver: (c) => <Clipe nome="fatia" ativo={c.ativa} perto={c.perto} /> },
+  { ms: 2000, ver: (c) => <Clipe nome="bar" ativo={c.ativa} perto={c.perto} /> },
   {
     ms: 3400,
     ver: (c) => (
       <>
-        <Clipe nome="verao" ativo={c.ativa} perto={c.perto} className="brightness-[0.45]" />
+        <Clipe nome="surfe" ativo={c.ativa} perto={c.perto} className="brightness-[0.7]" />
         <p className={`${letreiro} lv-letreiro absolute inset-x-[9%] bottom-[17%] text-white`} data-ativa={c.ativa}>
           O sabor do verão tem encontro marcado em Atlântida.
         </p>
@@ -102,7 +114,7 @@ export type Filme = "spoiler" | "preparacao" | "lancamento";
 const ROTEIRO: Record<Filme, { fixa: number; titulo: string; cenas: Cena[] | null }> = {
   spoiler: { fixa: 4, titulo: "Spoiler", cenas: SPOILER },
   preparacao: { fixa: 3, titulo: "Preparação", cenas: null },
-  lancamento: { fixa: 1, titulo: "Lançamento", cenas: LANCAR },
+  lancamento: { fixa: 3, titulo: "Lançamento", cenas: LANCAR },
 };
 const MS_PREPARACAO = [1800, 1500, 1500, 3400];
 
@@ -184,7 +196,7 @@ export function Tela({ filme, n, tom = "escuro" }: { filme: Filme; n: number; to
         </button>
       </div>
       <figcaption className={`mt-3 ${ROTULO} !text-[10px] !tracking-[0.14em] leading-relaxed ${claro ? "text-black/65" : "text-white/55"}`}>
-        Estudo de linguagem · Acervo do grupo
+        Referência de linguagem · Banco de vídeo
       </figcaption>
     </figure>
   );

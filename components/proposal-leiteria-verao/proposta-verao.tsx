@@ -121,7 +121,7 @@ function Datas() {
                     <span className="mt-6 block font-display text-[clamp(1.4rem,2.4vw,2rem)] font-light leading-tight tracking-tight">Terça-feira, 22 de dezembro</span>
                   </h3>
                   <p className="max-w-[40ch] text-[16px] leading-relaxed text-white/80 md:col-span-5">
-                    Quatro horas de foto e vídeo em Atlântida, com o transporte da equipe incluído.
+                    Das 09h às 15h em Atlântida: seis horas de foto e vídeo, com o transporte da equipe incluído.
                   </p>
                 </div>
               </Reveal>

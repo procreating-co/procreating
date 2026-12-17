@@ -1,20 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { animate, motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal, SectionLabel, WhatsappIcon, prefereMenosMovimento, useEmVista } from "@/components/proposal-restaurantes/primitives";
 import { whatsappHref } from "@/components/proposal-restaurantes/config";
-import { CLARO, EASE, H2, ROTULO, WRAP } from "@/components/proposal-leiteria/estilo";
-import { CAMPANHA, ECONOMIA, reais } from "./config";
+import { CLARO, EASE, H2, WRAP } from "@/components/proposal-leiteria/estilo";
+import { CAMPANHA, ITENS, reais } from "./config";
 
-/** O que entra na pilha. Sem valor por item: só o total foi definido. */
-const PILHA = [
-  { marca: "22.12", nome: "Captação em Atlântida", detalhe: "Terça-feira, 22 de dezembro" },
-  { marca: "+", nome: "Transporte da equipe", detalhe: "Incluído no valor" },
-  { marca: "04h", nome: "Captação de foto e vídeo", detalhe: "Quatro horas de produção" },
-  { marca: "03", nome: "Vídeos editados", detalhe: "Verticais, prontos para publicar" },
-];
+/** Subtotais da soma, com uma pausa em cada item: 0 → 500 → 2.500 → 4.000. */
+const PASSOS = ITENS.reduce<number[]>((p, x) => [...p, p[p.length - 1] + x.valor, p[p.length - 1] + x.valor], [0]).slice(0, -1);
 const PAPEIS = ["bg-[#eceae6]", "bg-[#e2dfd9]", "bg-[#d7d3cb]", "bg-[#cbc6bc]"];
 
 export function BotaoWhatsapp({ children, className }: { children: string; className: string }) {
@@ -49,8 +44,8 @@ function Total() {
     if (!visto) return;
     const parado = prefereMenosMovimento();
     let espera: ReturnType<typeof setTimeout>;
-    const soma = animate(0, original, {
-      duration: parado ? 0 : 1.6,
+    const soma = animate(0, PASSOS, {
+      duration: parado ? 0 : 2.4,
       delay: parado ? 0 : 0.5,
       ease: [0.3, 0, 0.2, 1],
       onUpdate: (v) => setValor(Math.round(v / 1000) * 1000),
@@ -88,10 +83,24 @@ function Total() {
         </div>
         <motion.div className="lg:col-span-4" initial={false} animate={{ opacity: final ? 1 : 0, y: final ? 0 : 14 }} transition={{ duration: 0.6, delay: final ? 0.35 : 0, ease: EASE }}>
           <p className="font-display text-[clamp(1.5rem,2.2vw,1.9rem)] font-light leading-tight tracking-tight">PIX ou cartão de crédito</p>
-          <p className="mt-1 text-[15px]">{reais(ECONOMIA)} a menos para o Grupo Leiteria.</p>
         </motion.div>
       </div>
     </div>
+  );
+}
+
+/** Uma folha da pilha: cai e assenta sobre a anterior. */
+function Camada({ i, className = "", children }: { i: number; className?: string; children: ReactNode }) {
+  return (
+    <motion.li
+      className={`lv-camada ${className} ${PAPEIS[i]}`}
+      initial={{ opacity: 0, y: -70, rotate: i % 2 ? 1.6 : -1.6 }}
+      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+      viewport={{ once: true }}
+      transition={{ type: "spring", stiffness: 210, damping: 21, delay: 0.1 + i * 0.16 }}
+    >
+      {children}
+    </motion.li>
   );
 }
 
@@ -112,24 +121,18 @@ export function Oferta() {
 
         <div className="mt-10">
           <ul>
-            {PILHA.map((x, i) => (
-              <motion.li
-                key={x.nome}
-                className={`lv-camada ${PAPEIS[i]}`}
-                initial={{ opacity: 0, y: -70, rotate: i % 2 ? 1.6 : -1.6 }}
-                whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-                viewport={{ once: true }}
-                transition={{ type: "spring", stiffness: 210, damping: 21, delay: 0.1 + i * 0.16 }}
-              >
+            <Camada i={0} className="lv-camada-data">
+              <span className="lv-marca font-display font-light tabular-nums">22/12/26</span>
+              <span className="font-display text-[clamp(1.1rem,2.2vw,1.8rem)] font-light leading-[1.15] tracking-tight">Terça-feira, {CAMPANHA.horario} em Atlântida.</span>
+            </Camada>
+            {ITENS.map((x, i) => (
+              <Camada key={x.nome} i={i + 1}>
                 <span className="lv-marca font-display font-light tabular-nums" aria-hidden={x.marca === "+" || undefined}>
                   {x.marca}
                 </span>
-                <span>
-                  <span className="block font-display text-[clamp(1.3rem,2.7vw,2.2rem)] font-light leading-[1.05] tracking-tight">{x.nome}</span>
-                  <span className={`mt-1.5 block text-[14px] leading-snug text-black/70 md:hidden`}>{x.detalhe}</span>
-                </span>
-                <span className={`${ROTULO} hidden text-right text-black/70 md:block`}>{x.detalhe}</span>
-              </motion.li>
+                <span className="font-display text-[clamp(1.1rem,2.7vw,2.2rem)] font-light leading-[1.1] tracking-tight">{x.nome}</span>
+                <span className="whitespace-nowrap text-right font-display text-[clamp(1.2rem,2.7vw,2.2rem)] font-light leading-none tracking-tight tabular-nums">{reais(x.valor)}</span>
+              </Camada>
             ))}
           </ul>
           <Total />
