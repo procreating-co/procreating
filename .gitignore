@@ -64,3 +64,6 @@ supabase/.temp
 # Hero do site /clientes/nicolekaspary/lp1 (2 recortes P&B, ~2MB no total) — mesma exceção.
 !public/videos/nicolekaspary/site/
 !public/videos/nicolekaspary/site/*.mp4
+# Telas dos filmes da proposta /proposta/leiteriaverao (5 clipes mudos, ~1,1MB no total) — mesma exceção.
+!public/videos/proposta-leiteria-verao/
+!public/videos/proposta-leiteria-verao/*.mp4

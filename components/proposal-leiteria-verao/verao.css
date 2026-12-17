@@ -1,0 +1,182 @@
+/*
+ * Campanha de verão · /proposta/leiteriaverao. Escopo `.lv`: não afeta nenhuma outra página.
+ * O resto usa o design system Tailwind da proposta do Grupo Leiteria.
+ */
+.lv {
+  --sol: #fbc02d;
+  --pad: clamp(20px, 4vw, 48px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lv :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.lv-sol {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ───────── Hero: palco de 220svh; o sol cresce e vira o papel da seção 01 ───────── */
+.lv-palco {
+  --f: 0;
+  position: relative;
+  height: 220svh;
+  background: #0a0a0a;
+}
+.lv-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+}
+.lv-hero {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: max(env(safe-area-inset-top), 24px) var(--pad) max(env(safe-area-inset-bottom), 28px);
+  opacity: calc(1 - var(--f) * 5);
+  transform: translateY(calc(var(--f) * -14svh));
+}
+/* leitura do texto sobre o reflexo + grão de película */
+.lv-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(10, 10, 10, 0) 50%, rgba(10, 10, 10, 0.82) 80%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E");
+}
+.lv-hero {
+  isolation: isolate;
+}
+.lv-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 24px;
+  animation: lv-in 1s var(--ease) 0.2s both;
+}
+.lv-h1 {
+  font-size: clamp(3rem, 14vw, 5.4rem);
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+.lv-l {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.lv-l > span {
+  display: block;
+  animation: lv-sobe 1.2s var(--ease) both;
+  animation-delay: calc(0.5s + var(--i) * 0.13s);
+}
+.lv-sub {
+  animation: lv-in 1s var(--ease) 1.1s both;
+}
+@media (min-width: 900px) {
+  .lv-h1 {
+    font-size: min(10.4vw, 19.5svh);
+  }
+}
+@keyframes lv-sobe {
+  from {
+    transform: translateY(115%);
+  }
+}
+@keyframes lv-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* a seção 01 entra por cima do sol quando ele já virou papel (f ≥ 0,5): sem tela vazia no meio */
+.lv-palco + section {
+  position: relative;
+  z-index: 1;
+  margin-top: -60svh;
+}
+.lv :is(h2, h3) {
+  text-wrap: balance;
+}
+
+/* ───────── Telas dos filmes ───────── */
+.lv-rec {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff3b30;
+}
+.lv-rec[data-ativo="true"] {
+  animation: lv-pisca 1.2s steps(1) infinite;
+}
+@keyframes lv-pisca {
+  50% {
+    opacity: 0.2;
+  }
+}
+.lv-play {
+  margin-left: 3px;
+  border-left: 11px solid currentColor;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+}
+.lv-pause {
+  width: 11px;
+  height: 13px;
+  border-left: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+}
+.lv-letreiro[data-ativa="true"] {
+  animation: lv-letreiro 1s var(--ease) both;
+}
+@keyframes lv-letreiro {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(10px);
+  }
+}
+
+/* texto que se preenche com a rolagem */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lv-preenche {
+      background: linear-gradient(90deg, #fff 50%, rgba(255, 255, 255, 0.24) 50%) 100% 0 / 200% 100% no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: lv-preenche linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 45%;
+    }
+  }
+}
+@keyframes lv-preenche {
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-palco {
+    height: 100svh;
+    min-height: 560px;
+  }
+  .lv-palco + section {
+    margin-top: 0;
+  }
+  .lv *,
+  .lv *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
