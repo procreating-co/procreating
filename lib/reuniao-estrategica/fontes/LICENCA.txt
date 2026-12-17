@@ -1,0 +1,2 @@
+Instrument Sans e JetBrains Mono (Google Fonts), licença SIL Open Font License 1.1 (https://openfontlicense.org).
+Usadas somente para gerar o PDF do diagnóstico.

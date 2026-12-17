@@ -1,35 +1,29 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import { validarLote } from "@/components/reuniao-marcelogomes/estado";
-import { COOKIE_SESSAO, ler, salvar } from "@/lib/reuniao-estrategica/servidor";
+import { expirada, falha, invalido, json } from "@/lib/reuniao-estrategica/http";
+import { COOKIE_SESSAO, ler, paraNavegador, salvar } from "@/lib/reuniao-estrategica/servidor";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SEM_CACHE = { "Cache-Control": "no-store" };
-const expirada = () => NextResponse.json({ mensagem: "Sessão expirada." }, { status: 401, headers: SEM_CACHE });
-const falha = (e: unknown) => {
-  console.error("[reuniao-estrategica] estado", e);
-  return NextResponse.json({ mensagem: "Banco de dados indisponível." }, { status: 503, headers: SEM_CACHE });
-};
-
+/** Cliente recebe só as próprias respostas e o conteúdo das etapas liberadas; equipe recebe tudo. */
 export async function GET(req: NextRequest) {
   try {
     const dados = await ler(req.cookies.get(COOKIE_SESSAO)?.value);
-    return dados ? NextResponse.json(dados, { headers: SEM_CACHE }) : expirada();
+    return dados ? json(paraNavegador(dados)) : expirada();
   } catch (e) {
-    return falha(e);
+    return falha("estado", e);
   }
 }
 
-/** Grava um lote `{ itens: { chave: valor | null } }`. Só responde 200 depois do commit no banco. */
+/** Registros operacionais `{ itens: { chave: valor | null } }`, só da equipe. Só responde 200 depois do commit. */
 export async function POST(req: NextRequest) {
   const corpo = await req.json().catch(() => null);
   const lote = validarLote(corpo?.itens);
-  if (!lote.ok) return NextResponse.json({ mensagem: "Dados inválidos.", chaves: lote.invalidas }, { status: 400, headers: SEM_CACHE });
+  if (!lote.ok) return invalido({ chaves: lote.invalidas });
   try {
-    const ok = await salvar(req.cookies.get(COOKIE_SESSAO)?.value, lote.itens);
-    return ok ? NextResponse.json({ ok: true }, { headers: SEM_CACHE }) : expirada();
+    return (await salvar(req.cookies.get(COOKIE_SESSAO)?.value, lote.itens)) ? json({ ok: true }) : expirada();
   } catch (e) {
-    return falha(e);
+    return falha("estado", e);
   }
 }

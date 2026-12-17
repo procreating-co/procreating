@@ -1,14 +1,16 @@
-import { valorValido, type Registros } from "./estado";
+import { valorValido, type Leitura, type Registros } from "./estado";
+
+export type { Leitura };
 
 /**
- * Salvamento com fila. A alteração aparece na hora, entra na fila e só vira "Salvo" quando a API
+ * Salvamento dos registros da EQUIPE, com fila. A alteração aparece na hora, entra na fila e só vira "Salvo" quando a API
  * confirma o commit. Se a gravação falha, a fila permanece, o erro fica visível e há nova tentativa
  * automática. O localStorage guarda SOMENTE a fila não confirmada (contingência contra fechar a aba
  * sem conexão); a fonte definitiva é sempre o banco.
  */
 export type Situacao = "salvo" | "salvando" | "erro" | "expirada";
-export type Retrato = { estado: Registros; situacao: Situacao; salvoEm: number | null };
-export type Leitura = { estado: Registros; atualizado: Record<string, number> };
+/** `leitura` é a última vinda do banco; `estado` já inclui o que ainda está na fila daqui. */
+export type Retrato = { estado: Registros; leitura: Leitura; situacao: Situacao; salvoEm: number | null };
 export type Resposta = "ok" | "expirada" | "erro";
 
 type Pendente = { valor: unknown; em: number };
@@ -30,10 +32,12 @@ export class Sincronizador {
   private falhas = 0;
   /** Muda a cada edição/gravação: uma leitura iniciada antes disso está velha e é descartada. */
   private geracao = 0;
+  /** Última leitura pedida: se outra começou ou chegou depois, a antiga é descartada. */
+  private pedido = 0;
   private chaveFila = PREFIXO + Math.random().toString(36).slice(2);
 
   constructor(private inicial: Leitura, private transporte: Transporte, private armazem: Armazem | null = null) {
-    this.retrato = { estado: inicial.estado, situacao: "salvo", salvoEm: null };
+    this.retrato = { estado: inicial.estado, leitura: inicial, situacao: "salvo", salvoEm: null };
   }
 
   assinar = (f: () => void) => {
@@ -144,13 +148,22 @@ export class Sincronizador {
     return Object.fromEntries([...m].map(([k, p]) => [k, p.valor]));
   }
 
-  /** Traz o que outros dispositivos gravaram, sem tocar no que ainda está na fila daqui. */
+  /** Traz o que outros dispositivos e o cliente gravaram, sem tocar no que ainda está na fila daqui. */
   async atualizar() {
-    if (this.enviando || this.fila.size || this.retrato.situacao === "expirada") return;
+    if (this.retrato.situacao === "expirada") return;
     const g = this.geracao;
+    const n = ++this.pedido;
     const r = await this.transporte.buscar().catch(() => "erro" as const);
-    if (g !== this.geracao || r === "erro") return;
-    if (r === "expirada") this.publicar({ situacao: "expirada" });
-    else if (JSON.stringify(r.estado) !== JSON.stringify(this.retrato.estado)) this.publicar({ estado: r.estado });
+    if (r === "erro" || n !== this.pedido) return;
+    if (r === "expirada") return this.publicar({ situacao: "expirada" });
+    this.receber(r, g);
+  }
+
+  /** Aplica uma leitura do banco; `g` é a geração em que ela foi pedida. */
+  receber(r: Leitura, g = -1) {
+    this.pedido += 1;
+    // respostas, etapas e aprovações não passam pela fila daqui: sempre podem ser renovadas
+    const estado = g === this.geracao && !this.enviando && !this.fila.size ? r.estado : this.retrato.estado;
+    if (JSON.stringify([r, estado]) !== JSON.stringify([this.retrato.leitura, this.retrato.estado])) this.publicar({ leitura: r, estado });
   }
 }

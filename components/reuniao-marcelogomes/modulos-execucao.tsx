@@ -12,9 +12,9 @@ import {
 import {
   Aviso, Barra, Botao, Campo, Contador, DISPLAY, Entrada, FOCO, LINHA, Marcador, Quadro, ROTULO, Selecao, SelecaoLivre, Subtitulo, T, dataCompleta, diaMes, dois, useReuniao,
 } from "./controles";
-import { Checklist } from "./modulos-diagnostico";
+import { Checklist } from "./modulos-estrategia";
 
-// ── 08 · Vídeos ──────────────────────────────────────────────────────────────────────────────────
+// ── Vídeos ──────────────────────────────────────────────────────────────────────────────────
 
 function CardVideo({ v }: { v: (typeof VIDEOS)[number] }) {
   const { estado, definir } = useReuniao();
@@ -35,6 +35,10 @@ function CardVideo({ v }: { v: (typeof VIDEOS)[number] }) {
       </dl>
       <div className="mt-auto">
         <Selecao chave={`video.${v.id}.status`} rotulo="Status" opcoes={STATUS_VIDEO} padrao="a_definir" />
+        <div className="mt-4 space-y-4">
+          <Campo chave={`video.${v.id}.roteiro`} rotulo="Link do roteiro" tipo="url" max={500} dica="https://" />
+          <Campo chave={`video.${v.id}.previa`} rotulo="Link da prévia" tipo="url" max={500} dica="https://" />
+        </div>
         <div role="group" aria-label={`Conceito ${v.id}`} className="mt-4 grid grid-cols-2 border border-(--re-fg)/40">
           {([["confirmado", "Confirmar", "Confirmado"], ["revisar", "Revisar", "Revisar"]] as const).map(([valor, acao, feito]) => {
             const ativo = conceito === valor;
@@ -56,7 +60,7 @@ export function Videos() {
   return (
     <>
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <p className={`text-lg leading-relaxed lg:col-span-6 ${T.medio}`}>Territórios criativos, não roteiros definitivos. A narrativa será finalizada após a transcrição da reunião.</p>
+        <p className={`text-lg leading-relaxed lg:col-span-6 ${T.medio}`}>Territórios criativos, não roteiros definitivos. A narrativa é finalizada a partir do diagnóstico de Marcelo.</p>
         <ul className={`grid grid-cols-2 gap-x-6 lg:col-span-6`}>
           {["1 público", "1 promessa principal", "1 prova visual", "1 ação desejada"].map((x) => <li key={x} className={`border-t py-2.5 text-[15px] ${LINHA}`}>{x}</li>)}
         </ul>
@@ -75,7 +79,7 @@ export function Videos() {
   );
 }
 
-// ── 09 · Distribuição ────────────────────────────────────────────────────────────────────────────
+// ── Distribuição ────────────────────────────────────────────────────────────────────────────
 
 export function Distribuicao() {
   return (
@@ -93,6 +97,7 @@ export function Distribuicao() {
         ))}
       </div>
       <div className="mt-16"><Checklist id="vitrine" titulo="Vitrine" /></div>
+      <div className="mt-16"><Checklist id="comunicacao" titulo="Alinhamentos de comunicação" /></div>
       <section className="mt-16">
         <Subtitulo>Funil de conteúdo</Subtitulo>
         <ol className="mt-6 space-y-2">
@@ -117,7 +122,7 @@ export function Distribuicao() {
   );
 }
 
-// ── 10 · Captação ────────────────────────────────────────────────────────────────────────────────
+// ── Captação ────────────────────────────────────────────────────────────────────────────────
 
 function HorarioCaptacao() {
   const { estado } = useReuniao();
@@ -169,7 +174,7 @@ export function Captacao() {
   );
 }
 
-// ── 11 · Cronograma ──────────────────────────────────────────────────────────────────────────────
+// ── Cronograma ──────────────────────────────────────────────────────────────────────────────
 
 const HACHURA = { backgroundImage: "repeating-linear-gradient(135deg, color-mix(in srgb, var(--re-fg) 28%, transparent) 0 1px, transparent 1px 7px)" };
 
@@ -315,7 +320,7 @@ export function Cronograma() {
   );
 }
 
-// ── 12 · Checklist final ─────────────────────────────────────────────────────────────────────────
+// ── Checklist final ─────────────────────────────────────────────────────────────────────────
 
 export function ChecklistFinal() {
   const { estado } = useReuniao();
@@ -334,7 +339,7 @@ export function ChecklistFinal() {
   );
 }
 
-// ── 13 · Decisões ────────────────────────────────────────────────────────────────────────────────
+// ── Decisões ────────────────────────────────────────────────────────────────────────────────
 
 function Decisao({ titulo, apoio, children }: { titulo: string; apoio: string; children: React.ReactNode }) {
   return (

@@ -1,84 +1,37 @@
 /**
- * CONTEÚDO da reunião estratégica GETESP + Marcelo Gomes. Só texto e datas de referência: nada aqui
- * representa decisão tomada. O que a equipe registra vive no banco (ver `estado.ts`).
+ * CONTEÚDO operacional do projeto GETESP + Marcelo Gomes: só para a EQUIPE e o servidor. Nunca importar
+ * em componente do cliente (o que ele vê de uma etapa liberada é montado em `lib/reuniao-estrategica/vista-cliente.ts`).
+ * Só texto e datas de referência: nada aqui representa decisão tomada. O que a equipe registra vive no
+ * banco (ver `estado.ts`).
  *
  * Os `id` são identificadores ESTÁVEIS e formam a chave de gravação: o texto pode mudar, o `id` não.
  */
 
 export type Item = { id: string; texto: string };
 
+/** Áreas da equipe. */
 export const MODULOS = [
-  { id: "visao-geral", titulo: "Visão Geral" },
-  { id: "conducao", titulo: "Condução da Reunião" },
-  { id: "posicionamento", titulo: "Posicionamento e Propósito" },
-  { id: "publicos", titulo: "Públicos e Mercado" },
-  { id: "produtos", titulo: "Produtos e Ofertas" },
-  { id: "comunicacao", titulo: "Comunicação e Presença" },
-  { id: "mercado", titulo: "Inteligência de Mercado" },
-  { id: "mapa", titulo: "Mapa Mental" },
-  { id: "videos", titulo: "Arquitetura dos 6 Vídeos" },
-  { id: "distribuicao", titulo: "Estratégia de Distribuição" },
-  { id: "captacao", titulo: "Planejamento de Captação" },
-  { id: "cronograma", titulo: "Cronograma" },
-  { id: "checklist", titulo: "Checklist Final" },
-  { id: "decisoes", titulo: "Decisões e Próximos Passos" },
+  { id: "projeto", titulo: "Projeto", grupo: "" },
+  { id: "diagnostico", titulo: "Diagnóstico do Cliente", grupo: "Cliente" },
+  { id: "etapas", titulo: "Gerenciar Etapas", grupo: "Cliente" },
+  { id: "mercado", titulo: "Inteligência de Mercado", grupo: "Estratégia" },
+  { id: "mapa", titulo: "Mapa Mental", grupo: "Estratégia" },
+  { id: "videos", titulo: "Arquitetura dos 6 Vídeos", grupo: "Estratégia" },
+  { id: "distribuicao", titulo: "Estratégia de Distribuição", grupo: "Estratégia" },
+  { id: "perfis", titulo: "Configuração dos Perfis", grupo: "Execução" },
+  { id: "captacao", titulo: "Planejamento de Captação", grupo: "Execução" },
+  { id: "cronograma", titulo: "Cronograma", grupo: "Execução" },
+  { id: "checklist", titulo: "Checklist Final", grupo: "Execução" },
+  { id: "decisoes", titulo: "Decisões e Próximos Passos", grupo: "Execução" },
 ] as const;
 export type ModuloId = (typeof MODULOS)[number]["id"];
-
-export const BLOCOS: { id: string; tempo: string; nome: string; texto: string; modulos: ModuloId[] }[] = [
-  { id: "norte", tempo: "00–10", nome: "Norte", texto: "O que queremos transformar nos próximos 90 dias?", modulos: ["posicionamento"] },
-  { id: "negocio", tempo: "10–25", nome: "Negócio", texto: "Receita, cursos, margem, oportunidades e expansão.", modulos: ["produtos"] },
-  { id: "audiencia", tempo: "25–45", nome: "Audiência", texto: "Públicos B2C e B2B, objeções e processo de decisão.", modulos: ["publicos"] },
-  { id: "mercado", tempo: "45–60", nome: "Mercado", texto: "Concorrentes, alternativas e diferenciais.", modulos: ["mercado"] },
-  { id: "narrativa", tempo: "60–80", nome: "Narrativa", texto: "GETESP, Marcelo e os seis conteúdos audiovisuais.", modulos: ["comunicacao", "videos"] },
-  { id: "canais", tempo: "80–95", nome: "Canais", texto: "Presença digital, conversão e indicadores.", modulos: ["distribuicao"] },
-  { id: "operacao", tempo: "95–110", nome: "Operação", texto: "Agenda, captação, aprovações e entrega.", modulos: ["captacao", "cronograma", "decisoes"] },
-];
-
-export type Pergunta = { id: string; texto: string; apoio?: string };
-export type GrupoPerguntas = "posicionamento" | "publicos" | "produtos" | "comunicacao";
-
-export const PERGUNTAS: Record<GrupoPerguntas, Pergunta[]> = {
-  posicionamento: [
-    { id: "01", texto: "Se daqui a seis meses o posicionamento funcionar, o que estará diferente?", apoio: "Mais matrículas, contratos com empresas, reconhecimento, maior ticket ou convites profissionais?" },
-    { id: "02", texto: "Qual transformação a GETESP entrega além do certificado?", apoio: "O que o aluno ou equipe não conseguia fazer antes e passa a conseguir depois?" },
-    { id: "03", texto: "Por que alguém deveria escolher a GETESP em vez de outra instituição?", apoio: "Quais diferenciais podem ser comprovados por imagens, documentos ou depoimentos?" },
-    { id: "04", texto: "Que percepção o público deve ter ao entrar nos perfis digitais?", apoio: "Quais três atributos queremos transmitir? O que não queremos parecer?" },
-    { id: "05", texto: "Qual momento da trajetória da GETESP e de Marcelo melhor representa seu propósito?", apoio: "Buscar histórias reais, dificuldades, decisões importantes e transformações." },
-    { id: "06", texto: "O que a GETESP não abre mão de fazer, mesmo quando isso representa mais trabalho ou custo?", apoio: "Identificar valores que aparecem na prática e não somente no discurso institucional." },
-  ],
-  publicos: [
-    { id: "01", texto: "Quem é o aluno ideal da GETESP atualmente?", apoio: "Estudante, técnico, enfermeiro ou outro profissional? Em qual fase da carreira?" },
-    { id: "02", texto: "Quem compra, quem utiliza e quem influencia a decisão?", apoio: "Diferenciar matrículas individuais de contratos empresariais." },
-    { id: "03", texto: "Qual é o principal medo ou objeção antes da matrícula?", apoio: "Preço, insegurança técnica, falta de tempo, deslocamento, certificado ou confiança?" },
-    { id: "04", texto: "O que normalmente motiva uma empresa a contratar um treinamento?", apoio: "Necessidade de capacitação, padronização, segurança, auditoria ou expansão da equipe?" },
-    { id: "05", texto: "Em quais canais, perfis e referências esse público presta atenção?", apoio: "Instagram, grupos profissionais, associações, eventos e indicações." },
-    { id: "06", texto: "Quais são as perguntas mais frequentes que chegam ao WhatsApp comercial?", apoio: "Identificar dúvidas e objeções recorrentes que podem virar conteúdo." },
-  ],
-  produtos: [
-    { id: "01", texto: "Quais são os três treinamentos mais vendidos e quais apresentam melhor rentabilidade?" },
-    { id: "02", texto: "Qual capacitação deve receber prioridade comercial no primeiro trimestre de 2027?" },
-    { id: "03", texto: "O que o aluno recebe na prática e como funciona a experiência de aprendizagem?" },
-    { id: "04", texto: "Como funcionam os treinamentos sob medida para hospitais, instituições e empresas?" },
-    { id: "05", texto: "Qual caminho o cliente percorre desde assistir a um vídeo até efetuar a inscrição?" },
-    { id: "06", texto: "Quais produtos, equipamentos, ambientes e experiências podemos mostrar visualmente para comprovar qualidade?" },
-  ],
-  comunicacao: [
-    { id: "01", texto: "Qual deve ser o papel de Marcelo na construção da autoridade da GETESP?" },
-    { id: "02", texto: "Como Marcelo deseja ser percebido profissionalmente?" },
-    { id: "03", texto: "Qual linguagem melhor representa a instituição?", apoio: "Direta, técnica, documental, didática, inspiradora ou provocativa?" },
-    { id: "04", texto: "Quais imagens, ambientes, pessoas ou procedimentos podem ou não aparecer nos conteúdos?" },
-    { id: "05", texto: "Quais canais atualmente geram oportunidades comerciais?" },
-    { id: "06", texto: "Quem será responsável pela manutenção e aprovação dos perfis após a entrega?" },
-  ],
-};
 
 export const APROFUNDAR_PRODUTOS = [
   "Cursos prioritários", "Preços e margem", "Capacidade de turmas", "Datas de próximas capacitações", "Capacidade comercial",
   "Demanda recorrente", "Diferenciais comprováveis", "Processo de inscrição", "Atendimento por WhatsApp",
 ];
 
-export type ChecklistId = "comunicacao" | "mercado" | "mapa" | "vitrine" | "captacao" | "final";
+export type ChecklistId = "comunicacao" | "mercado" | "mapa" | "vitrine" | "digital" | "captacao" | "final";
 
 export const CHECKLISTS: Record<ChecklistId, Item[]> = {
   comunicacao: [
@@ -119,6 +72,24 @@ export const CHECKLISTS: Record<ChecklistId, Item[]> = {
     { id: "meta", texto: "Meta Business verificado" },
     { id: "canais", texto: "Canais comerciais conectados" },
     { id: "manutencao", texto: "Responsável pela manutenção definido" },
+  ],
+  digital: [
+    { id: "diagnostico", texto: "Diagnóstico dos dois perfis" },
+    { id: "pos-getesp", texto: "Definição do posicionamento GETESP" },
+    { id: "pos-marcelo", texto: "Definição do posicionamento Marcelo" },
+    { id: "fotos", texto: "Fotos de perfil" },
+    { id: "bios", texto: "Biografias" },
+    { id: "destaques", texto: "Destaques" },
+    { id: "fixadas", texto: "Publicações fixadas" },
+    { id: "contato", texto: "Revisão dos canais de contato" },
+    { id: "profissional", texto: "Verificação da modalidade profissional dos perfis" },
+    { id: "meta", texto: "Configuração do Meta Business Suite" },
+    { id: "parceiros", texto: "Configuração de acessos por parceiros" },
+    { id: "permissoes", texto: "Revisão das permissões administrativas" },
+    { id: "vinculos", texto: "Verificação das páginas e contas vinculadas" },
+    { id: "mensagens", texto: "Confirmação do responsável por mensagens" },
+    { id: "agendamento", texto: "Configurações de publicação e agendamento" },
+    { id: "validacao", texto: "Validação final da vitrine digital" },
   ],
   captacao: [
     { id: "data", texto: "Data e horário confirmados" },
@@ -164,12 +135,12 @@ export const HIPOTESES = [
 export const BENCHMARKS = ["CTEAP", "Kris Reis", "HCPA / PICCAP", "Coren-RS"];
 export const TOTAL_REFERENCIAS = 5;
 
-export const RAMOS: { id: string; nome: string; topicos: string[]; modulo: ModuloId }[] = [
-  { id: "proposito", nome: "Propósito", topicos: ["História", "Essência", "Visão", "Transformação"], modulo: "posicionamento" },
-  { id: "publico", nome: "Público", topicos: ["Alunos", "Profissionais", "Empresas", "Dores e objeções"], modulo: "publicos" },
-  { id: "oferta", nome: "Oferta", topicos: ["Cursos", "Treinamentos", "Prioridades", "Oportunidades"], modulo: "produtos" },
+export const RAMOS: { id: string; nome: string; topicos: string[]; modulo: ModuloId; secao?: string }[] = [
+  { id: "proposito", nome: "Propósito", topicos: ["História", "Essência", "Visão", "Transformação"], modulo: "diagnostico", secao: "posicionamento" },
+  { id: "publico", nome: "Público", topicos: ["Alunos", "Profissionais", "Empresas", "Dores e objeções"], modulo: "diagnostico", secao: "publicos" },
+  { id: "oferta", nome: "Oferta", topicos: ["Cursos", "Treinamentos", "Prioridades", "Oportunidades"], modulo: "diagnostico", secao: "produtos" },
   { id: "provas", nome: "Provas", topicos: ["Estrutura", "Equipamentos", "Professores", "Experiências", "Resultados"], modulo: "videos" },
-  { id: "linguagem", nome: "Linguagem", topicos: ["Identidade institucional", "Posicionamento de Marcelo", "Comunicação"], modulo: "comunicacao" },
+  { id: "linguagem", nome: "Linguagem", topicos: ["Identidade institucional", "Posicionamento de Marcelo", "Comunicação"], modulo: "diagnostico", secao: "comunicacao" },
   { id: "distribuicao", nome: "Distribuição", topicos: ["Redes sociais", "Vídeos", "Jornada comercial", "Conversão"], modulo: "distribuicao" },
 ];
 
@@ -203,8 +174,8 @@ export const LIMITE_CAPTACAO = "2026-12-22";
 export const ALTERNATIVA_CAPTACAO = ["2027-01-05", "2027-01-06"];
 
 export const ETAPAS = [
-  { id: "agendamento", nome: "Solicitação de informações e agendamento", inicio: "2026-12-16", fim: "2026-12-16" },
-  { id: "reuniao", nome: "Reunião estratégica e pesquisa", inicio: "2026-12-17", fim: "2026-12-18" },
+  { id: "agendamento", nome: "Reunião de alinhamento e início do projeto", inicio: "2026-12-16", fim: "2026-12-16" },
+  { id: "reuniao", nome: "Diagnóstico estratégico e pesquisa", inicio: "2026-12-17", fim: "2026-12-18" },
   { id: "roteiros", nome: "Mapa mental, arquitetura de conteúdo e aprovação dos roteiros", inicio: "2026-12-18", fim: "2026-12-21" },
   { id: "captacao", nome: "Janela preferencial para captação audiovisual", inicio: "2026-12-21", fim: "2026-12-22" },
   { id: "edicao", nome: "Edição dos seis vídeos e estruturação dos perfis", inicio: "2027-01-05", fim: "2027-01-08" },

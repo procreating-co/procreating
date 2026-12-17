@@ -19,7 +19,7 @@ function Tela({ children }: { children: ReactNode }) {
 const TITULO = "font-display text-[clamp(2.6rem,7vw,5rem)] font-light leading-[0.95] tracking-tight";
 const BOTAO = "mt-8 inline-flex min-h-14 items-center gap-4 bg-white px-6 text-base font-medium text-black focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:opacity-60";
 
-export function AcessoReuniao() {
+export function AcessoPortal() {
   const [codigo, setCodigo] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -39,8 +39,9 @@ export function AcessoReuniao() {
   };
   return (
     <Tela>
-      <h1 className={TITULO}>Reunião estratégica.</h1>
-      <p className="mt-6 text-lg leading-relaxed text-white/70">Acesso restrito à equipe do projeto.</p>
+      <h1 className={TITULO}>Projeto de posicionamento digital.</h1>
+      <p className="mt-5 text-xl font-light tracking-tight">GETESP + Marcelo Gomes</p>
+      <p className="mt-5 text-lg leading-relaxed text-white/70">Área reservada. Entre com o código que você recebeu da Procreating.</p>
       <form onSubmit={entrar} className="mt-10" noValidate>
         <label htmlFor="codigo" className="text-[15px] text-white/75">Código de acesso</label>
         <input
@@ -56,7 +57,7 @@ export function AcessoReuniao() {
 }
 
 /** Banco fora do ar: nunca abrir o painel vazio, que pareceria perda de dados. */
-export function ReuniaoIndisponivel() {
+export function PortalIndisponivel() {
   return (
     <Tela>
       <h1 className={TITULO}>Dados indisponíveis no momento.</h1>

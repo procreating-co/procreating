@@ -1,47 +1,26 @@
 "use client";
 
 import { createContext, useContext, useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Check, ChevronDown } from "lucide-react";
-import { DATA_MAX, DATA_MIN, valorValido, type Contagem, type Registros } from "./estado";
+import { ChevronDown } from "lucide-react";
+import { CAMPO, Quadro, ROTULO, T, dataCompleta } from "./base";
+import { DATA_MAX, DATA_MIN, valorValido, type Registros } from "./estado";
 import type { Sincronizador } from "./sincronizador";
 import type { ModuloId } from "./conteudo";
+import type { AcessoEtapa, EtapaPortalId, StatusEtapa } from "./portal";
 
-/**
- * Controles da reunião, na linguagem da proposta (display leve, rótulos mono, traço fino, preto e
- * branco). As cores vêm de `--re-fg`/`--re-bg`, definidas por módulo, então o mesmo controle serve
- * às seções claras e escuras.
- */
-export const ROTULO = "font-mono text-[11px] uppercase tracking-[0.18em]";
-export const DISPLAY = "font-display font-light tracking-tight";
-export const T = { forte: "text-(color:--re-fg)", medio: "text-(color:--re-fg)/75", fraco: "text-(color:--re-fg)/65" };
-export const LINHA = "border-(color:--re-fg)/15";
-export const FOCO = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(color:--re-fg)";
-export const dois = (n: number) => String(n).padStart(2, "0");
-export const diaMes = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
-export const dataCompleta = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`;
+/** Controles de edição da EQUIPE, ligados à fila de salvamento. Peças só visuais ficam em `base.tsx`. */
+export * from "./base";
 
-type Ctx = { sinc: Sincronizador; hoje: string; irPara: (m: ModuloId) => void };
+export type MudancaEtapa = { status?: StatusEtapa; acesso?: AcessoEtapa };
+type Ctx = { sinc: Sincronizador; hoje: string; irPara: (m: ModuloId) => void; mudarEtapa: (id: EtapaPortalId, m: MudancaEtapa) => Promise<string | null> };
 export const ReuniaoCtx = createContext<Ctx | null>(null);
 
 export function useReuniao() {
   const ctx = useContext(ReuniaoCtx);
   if (!ctx) throw new Error("useReuniao fora do painel");
-  const { estado } = useSyncExternalStore(ctx.sinc.assinar, ctx.sinc.ler, ctx.sinc.ler);
+  const { estado, leitura } = useSyncExternalStore(ctx.sinc.assinar, ctx.sinc.ler, ctx.sinc.ler);
   const definir = (itens: Registros, esperaMs?: number) => ctx.sinc.definir(itens, esperaMs);
-  return { ...ctx, estado, definir };
-}
-
-export function Quadro({ marcado, className = "" }: { marcado: boolean; className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`flex size-7 shrink-0 items-center justify-center border transition-colors duration-200 ${
-        marcado ? "border-(--re-fg) bg-(--re-fg) text-(color:--re-bg)" : "border-(color:--re-fg)/45 text-transparent group-hover:border-(--re-fg)"
-      } ${className}`}
-    >
-      <Check className="size-4" strokeWidth={2.5} />
-    </span>
-  );
+  return { ...ctx, estado, leitura, definir };
 }
 
 /** Checkbox nativo (teclado e leitor de tela) com a linha inteira clicável. */
@@ -56,24 +35,6 @@ export function Marcador({ chave, children, className = "" }: { chave: string; c
     </label>
   );
 }
-
-export function Contador({ c, rotulo }: { c: Contagem; rotulo: string }) {
-  return (
-    <p className={`${ROTULO} ${T.fraco} tabular-nums`}>
-      <span className={T.forte}>{dois(c.feitos)}</span> / {dois(c.total)} {rotulo}
-    </p>
-  );
-}
-
-export function Barra({ c, className = "" }: { c: Contagem; className?: string }) {
-  return (
-    <div className={`h-px w-full bg-(--re-fg)/20 ${className}`} aria-hidden="true">
-      <div className="h-[3px] -translate-y-px bg-(--re-fg) transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${c.total ? (c.feitos / c.total) * 100 : 0}%` }} />
-    </div>
-  );
-}
-
-const CAMPO = `min-h-11 w-full border-b bg-transparent py-2 text-base ${T.forte} border-(color:--re-fg)/35 outline-none transition-colors placeholder:text-(color:--re-fg)/45 hover:border-(--re-fg) focus:border-(--re-fg) focus-visible:shadow-[0_1px_0_0_var(--re-fg)] disabled:cursor-not-allowed disabled:opacity-60`;
 
 function Moldura({ id, rotulo, erro, oculto, children }: { id: string; rotulo: string; erro?: string | null; oculto?: boolean; children: ReactNode }) {
   return (
@@ -191,28 +152,3 @@ export function Entrada({ rotulo, oculto, ...p }: { rotulo: string; oculto?: boo
   );
 }
 
-export function Aviso({ rotulo, children }: { rotulo: string; children: ReactNode }) {
-  return (
-    <div className="border-l-2 border-(--re-fg) py-1 pl-4">
-      <p className={`${ROTULO} ${T.forte}`}>{rotulo}</p>
-      <p className={`mt-1.5 max-w-2xl text-[15px] leading-relaxed ${T.medio}`}>{children}</p>
-    </div>
-  );
-}
-
-export function Botao({ children, className = "", ...p }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
-    <button type="button" {...p} className={`inline-flex min-h-11 items-center justify-center gap-2 border border-(--re-fg) px-4 text-[15px] transition-colors hover:bg-(--re-fg) hover:text-(color:--re-bg) ${FOCO} ${className}`}>
-      {children}
-    </button>
-  );
-}
-
-export function Subtitulo({ children, lado }: { children: ReactNode; lado?: ReactNode }) {
-  return (
-    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-      <h3 className={`${DISPLAY} text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight`}>{children}</h3>
-      {lado}
-    </div>
-  );
-}

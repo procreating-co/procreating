@@ -1,16 +1,27 @@
 import { z } from "zod";
 import { addDaysISO, diffDaysISO } from "../../lib/date";
 import {
-  ALTERNATIVA_CAPTACAO, BLOCOS, CHECKLISTS, ETAPAS, LIMITE_CAPTACAO, PERGUNTAS, PROVAS_SOLICITADAS, RECESSO, RESPONSABILIDADES,
-  TOTAL_REFERENCIAS, VIDEOS, type ChecklistId, type EtapaId, type GrupoPerguntas, type ModuloId,
+  ALTERNATIVA_CAPTACAO, CHECKLISTS, ETAPAS, LIMITE_CAPTACAO, PROVAS_SOLICITADAS, RECESSO, RESPONSABILIDADES,
+  TOTAL_REFERENCIAS, VIDEOS, type ChecklistId, type EtapaId, type ModuloId,
 } from "./conteudo";
+import { contarDiagnostico, type Aprovacao, type Contagem, type Etapas, type Perfil, type Resposta } from "./portal";
 
 /**
- * Modelo dos dados registrados: um mapa `chave → valor`, gravado linha a linha no banco. Este arquivo é
+ * Registros operacionais da EQUIPE (as respostas do cliente ficam em outra tabela, ver `respostas.ts`): um mapa `chave → valor`, gravado linha a linha no banco. Este arquivo é
  * a fonte única das chaves válidas e do formato de cada valor (usado no navegador E na API), e calcula
  * todos os indicadores. Ausência de chave = nada registrado; nunca é tratada como decisão aprovada.
  */
 export type Registros = Record<string, unknown>;
+
+/** Tudo o que a equipe lê. Para o cliente, o banco já filtra `estado` e o servidor converte em `LeituraCliente`. */
+export type Leitura = {
+  perfil: Perfil;
+  estado: Registros;
+  atualizado: Record<string, number>;
+  respostas: Record<string, Resposta>;
+  etapas: Etapas;
+  aprovacoes: Aprovacao[];
+};
 
 type Opcoes = Record<string, string>;
 export const STATUS_VIDEO = {
@@ -59,17 +70,14 @@ const pendencia = z.object({
 export type Pendencia = z.infer<typeof pendencia>;
 const CHAVE_PENDENCIA = /^pend\.[a-z0-9-]{8,40}$/;
 
-export const chavePergunta = (g: GrupoPerguntas, id: string) => `q.${g}.${id}`;
 export const chaveCheck = (c: ChecklistId, id: string) => `chk.${c}.${id}`;
-export const chaveBloco = (id: string) => `bloco.${id}`;
 
 const marcado = z.literal(true); // desmarcar = null = apaga o registro
 const ESQUEMAS = new Map<string, z.ZodTypeAny>();
-for (const b of BLOCOS) ESQUEMAS.set(chaveBloco(b.id), marcado);
-for (const [g, lista] of Object.entries(PERGUNTAS)) for (const p of lista) ESQUEMAS.set(chavePergunta(g as GrupoPerguntas, p.id), z.enum(["discutida", "pendente"]));
 for (const [c, lista] of Object.entries(CHECKLISTS)) for (const i of lista) ESQUEMAS.set(chaveCheck(c as ChecklistId, i.id), marcado);
 for (let n = 1; n <= TOTAL_REFERENCIAS; n += 1) ESQUEMAS.set(`ref.${n}.nome`, texto(80)).set(`ref.${n}.url`, url);
-for (const v of VIDEOS) ESQUEMAS.set(`video.${v.id}.status`, opcao(STATUS_VIDEO)).set(`video.${v.id}.conceito`, z.enum(["confirmado", "revisar"]));
+for (const v of VIDEOS) ESQUEMAS.set(`video.${v.id}.status`, opcao(STATUS_VIDEO)).set(`video.${v.id}.conceito`, z.enum(["confirmado", "revisar"]))
+  .set(`video.${v.id}.roteiro`, url).set(`video.${v.id}.previa`, url);
 for (const e of ETAPAS) {
   ESQUEMAS.set(`crono.${e.id}.inicio`, data).set(`crono.${e.id}.fim`, data).set(`crono.${e.id}.hora`, hora)
     .set(`crono.${e.id}.responsavel`, texto(80)).set(`crono.${e.id}.status`, opcao(STATUS_TAREFA));
@@ -101,45 +109,40 @@ export function validarLote(itens: unknown): { ok: true; itens: Registros } | { 
 
 export const textoDe = (e: Registros, chave: string, padrao = ""): string => (typeof e[chave] === "string" ? (e[chave] as string) : padrao);
 
-export type Contagem = { feitos: number; total: number };
 const contar = (e: Registros, chaves: string[], feito: (v: unknown) => boolean = (v) => v === true): Contagem => ({
   feitos: chaves.filter((c) => feito(e[c])).length,
   total: chaves.length,
 });
 const somar = (...cs: Contagem[]): Contagem => cs.reduce((a, c) => ({ feitos: a.feitos + c.feitos, total: a.total + c.total }), { feitos: 0, total: 0 });
 
-export const contarPerguntas = (e: Registros, g: GrupoPerguntas) => contar(e, PERGUNTAS[g].map((p) => chavePergunta(g, p.id)), (v) => v === "discutida");
 export const contarChecklist = (e: Registros, c: ChecklistId) => contar(e, CHECKLISTS[c].map((i) => chaveCheck(c, i.id)));
-export const contarBlocos = (e: Registros) => contar(e, BLOCOS.map((b) => chaveBloco(b.id)));
 export const contarVideos = (e: Registros) => contar(e, VIDEOS.map((v) => `video.${v.id}.status`), (v) => VIDEO_APROVADO.has(v as string));
 export const contarEtapas = (e: Registros) => contar(e, ETAPAS.map((x) => `crono.${x.id}.status`), (v) => v === "concluido");
 
+type Respostas = Record<string, Resposta>;
+
 /** Contagem exibida no menu. Módulos sem itens verificáveis devolvem `null`. */
-export function contarModulo(e: Registros, m: ModuloId): Contagem | null {
+export function contarModulo(e: Registros, respostas: Respostas, m: ModuloId): Contagem | null {
   switch (m) {
-    case "conducao": return contarBlocos(e);
-    case "posicionamento": case "publicos": case "produtos": return contarPerguntas(e, m);
-    case "comunicacao": return somar(contarPerguntas(e, m), contarChecklist(e, m));
+    case "diagnostico": return contarDiagnostico(respostas);
     case "mercado": case "mapa": case "captacao": return contarChecklist(e, m);
     case "videos": return contarVideos(e);
-    case "distribuicao": return contarChecklist(e, "vitrine");
+    case "distribuicao": return somar(contarChecklist(e, "vitrine"), contarChecklist(e, "comunicacao"));
+    case "perfis": return contarChecklist(e, "digital");
     case "cronograma": return contarEtapas(e);
     case "checklist": return contarChecklist(e, "final");
     default: return null;
   }
 }
 
-export function indicadores(e: Registros) {
-  const perguntas = somar(...(Object.keys(PERGUNTAS) as GrupoPerguntas[]).map((g) => contarPerguntas(e, g)));
-  const checklists = somar(...(Object.keys(CHECKLISTS) as ChecklistId[]).map((c) => contarChecklist(e, c)));
+export function indicadores(e: Registros, respostas: Respostas) {
+  const perguntas = contarDiagnostico(respostas);
   const etapas = contarEtapas(e);
-  const geral = somar(contarBlocos(e), perguntas, checklists, etapas);
   return {
-    perguntas, etapas, geral,
+    perguntas, etapas,
+    execucao: somar(...(Object.keys(CHECKLISTS) as ChecklistId[]).map((c) => contarChecklist(e, c)), etapas),
     final: contarChecklist(e, "final"),
     videos: contarVideos(e),
-    // Para baixo: 100% só aparece quando tudo estiver de fato concluído.
-    percentual: Math.floor((geral.feitos / geral.total) * 100),
     captacao: STATUS_CAPTACAO[textoDe(e, "capt.status", "a_definir") as keyof typeof STATUS_CAPTACAO],
     entrega: etapa(e, "entrega").fim,
   };

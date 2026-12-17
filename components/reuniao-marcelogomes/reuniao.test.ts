@@ -1,22 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CHECKLISTS, ETAPAS, MODULOS, PERGUNTAS, VIDEOS } from "./conteudo";
-import { CHAVES, atrasada, avisoCaptacao, contarModulo, etapa, faixaDias, indicadores, listarPendencias, noRecesso, validarLote, valorValido, diasAte } from "./estado";
+import { CHECKLISTS, ETAPAS, MODULOS, VIDEOS } from "./conteudo";
+import { CHAVES, type Registros, atrasada, avisoCaptacao, contarModulo, etapa, faixaDias, indicadores, listarPendencias, noRecesso, validarLote, valorValido, diasAte } from "./estado";
+import { ETAPAS_PORTAL, type Etapas } from "./portal";
 import { Sincronizador, type Leitura, type Resposta } from "./sincronizador";
 
+const etapas = Object.fromEntries(ETAPAS_PORTAL.map((e) => [e.id, { status: "bloqueada", acesso: "bloqueada", liberada_em: null, em: 0 }])) as Etapas;
+const leitura = (estado: Registros = {}, atualizado: Record<string, number> = {}): Leitura => ({ perfil: "equipe", estado, atualizado, respostas: {}, etapas, aprovacoes: [] });
+
 describe("conteúdo", () => {
-  it("tem 14 módulos, 24 perguntas, 17 definições finais e 6 vídeos", () => {
-    expect(MODULOS).toHaveLength(14);
-    expect(Object.values(PERGUNTAS).flat()).toHaveLength(24);
+  it("mantém 17 definições finais, 6 vídeos e 16 itens de configuração digital", () => {
+    expect(MODULOS).toHaveLength(12);
+    expect(CHECKLISTS.digital).toHaveLength(16);
     expect(CHECKLISTS.final).toHaveLength(17);
     expect(VIDEOS).toHaveLength(6);
   });
   it("não tem chaves repetidas e todas cabem no formato aceito pelo banco", () => {
     expect(new Set(CHAVES).size).toBe(CHAVES.length);
     for (const c of CHAVES) expect(c).toMatch(/^[A-Za-z0-9_.-]{1,80}$/);
-  });
-  it("não oferece campo de resposta: pergunta só aceita discutida ou pendente", () => {
-    expect(valorValido("q.posicionamento.01", "discutida")).toBe(true);
-    expect(valorValido("q.posicionamento.01", "Queremos mais matrículas")).toBe(false);
   });
   it("nenhuma etapa inicial cai no recesso", () => {
     for (const e of ETAPAS) expect(noRecesso(e.inicio, e.fim)).toBe(false);
@@ -33,27 +33,25 @@ describe("validação", () => {
     ["desconhecida", true, false], ["desconhecida", null, false],
   ])("%s = %s → %s", (chave, valor, ok) => expect(valorValido(chave, valor)).toBe(ok));
   it("recusa o lote inteiro se um item for inválido", () => {
-    expect(validarLote({ "bloco.norte": true, "capt.data": "ontem" })).toEqual({ ok: false, invalidas: ["capt.data"] });
+    expect(validarLote({ "chk.final.objetivo": true, "capt.data": "ontem" })).toEqual({ ok: false, invalidas: ["capt.data"] });
     expect(validarLote(null).ok).toBe(false);
   });
 });
 
 describe("indicadores", () => {
   it("começam zerados: conteúdo sugerido não conta como decisão", () => {
-    const i = indicadores({});
-    expect([i.perguntas, i.final, i.videos, i.etapas]).toEqual([{ feitos: 0, total: 24 }, { feitos: 0, total: 17 }, { feitos: 0, total: 6 }, { feitos: 0, total: 9 }]);
-    expect(i.percentual).toBe(0);
+    const i = indicadores({}, {});
+    expect([i.perguntas, i.final, i.videos, i.etapas]).toEqual([{ feitos: 0, total: 30 }, { feitos: 0, total: 17 }, { feitos: 0, total: 6 }, { feitos: 0, total: 9 }]);
     expect(i.captacao).toBe("A definir");
     expect(i.entrega).toBe("2027-01-14");
   });
-  it("pergunta pendente não conta como discutida; vídeo em edição conta como aprovado", () => {
-    const i = indicadores({ "q.publicos.01": "pendente", "q.publicos.02": "discutida", "video.A01.status": "edicao", "video.A02.status": "aguardando" });
-    expect(i.perguntas.feitos).toBe(1);
-    expect(i.videos.feitos).toBe(1);
+  it("vídeo em edição conta como aprovado; aguardando, não", () => {
+    expect(indicadores({ "video.A01.status": "edicao", "video.A02.status": "aguardando" }, {}).videos.feitos).toBe(1);
   });
   it("contagem por módulo", () => {
-    expect(contarModulo({ "chk.comunicacao.tom": true }, "comunicacao")).toEqual({ feitos: 1, total: 12 });
-    expect(contarModulo({}, "visao-geral")).toBeNull();
+    expect(contarModulo({ "chk.digital.meta": true }, {}, "perfis")).toEqual({ feitos: 1, total: 16 });
+    expect(contarModulo({}, { "publicos.01": { texto: "x", versao: 1, em: 1 } }, "diagnostico")).toEqual({ feitos: 1, total: 30 });
+    expect(contarModulo({}, {}, "projeto")).toBeNull();
   });
   it("pendências em ordem de criação", () => {
     const p = (ordem: number) => ({ descricao: "x", responsavel: "", limite: null, status: "pendente", ordem });
@@ -93,27 +91,27 @@ describe("sincronizador", () => {
     const m = new Map<string, string>();
     return { m, getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k), chaves: () => [...m.keys()] };
   };
-  const montar = (respostas: Resposta[], inicial: Leitura = { estado: {}, atualizado: {} }, a = armazem()) => {
+  const montar = (respostas: Resposta[], inicial: Leitura = leitura(), a = armazem()) => {
     const enviar = vi.fn(async () => respostas.shift() ?? ("ok" as Resposta));
-    const buscar = vi.fn(async (): Promise<Leitura | "expirada" | "erro"> => ({ estado: { "bloco.canais": true }, atualizado: {} }));
+    const buscar = vi.fn(async (): Promise<Leitura | "expirada" | "erro"> => leitura({ "chk.final.publico": true }));
     return { s: new Sincronizador(inicial, { enviar, buscar }, a), enviar, buscar, a };
   };
 
   it("só mostra Salvo depois da confirmação", async () => {
     const { s, enviar, a } = montar(["ok"]);
-    s.definir({ "bloco.norte": true });
-    expect(s.ler()).toMatchObject({ situacao: "salvando", estado: { "bloco.norte": true } });
+    s.definir({ "chk.final.objetivo": true });
+    expect(s.ler()).toMatchObject({ situacao: "salvando", estado: { "chk.final.objetivo": true } });
     expect(a.m.size).toBe(1);
     await vi.advanceTimersByTimeAsync(200);
-    expect(enviar).toHaveBeenCalledWith({ "bloco.norte": true }, false);
+    expect(enviar).toHaveBeenCalledWith({ "chk.final.objetivo": true }, false);
     expect(s.ler().situacao).toBe("salvo");
     expect(a.m.size).toBe(0);
   });
   it("falha fica visível, mantém o dado e tenta de novo", async () => {
     const { s, a } = montar(["erro", "ok"]);
-    s.definir({ "bloco.norte": true });
+    s.definir({ "chk.final.objetivo": true });
     await vi.advanceTimersByTimeAsync(200);
-    expect(s.ler()).toMatchObject({ situacao: "erro", estado: { "bloco.norte": true } });
+    expect(s.ler()).toMatchObject({ situacao: "erro", estado: { "chk.final.objetivo": true } });
     expect(a.m.size).toBe(1);
     await vi.advanceTimersByTimeAsync(2_100);
     expect(s.ler().situacao).toBe("salvo");
@@ -125,7 +123,7 @@ describe("sincronizador", () => {
       lotes.push(itens);
       return lotes.length === 1 ? new Promise<Resposta>((r) => (liberar = r)) : Promise.resolve<Resposta>("ok");
     });
-    const s = new Sincronizador({ estado: {}, atualizado: {} }, { enviar, buscar: async () => "erro" });
+    const s = new Sincronizador(leitura(), { enviar, buscar: async () => "erro" });
     s.definir({ "capt.local": "Sede" });
     await vi.advanceTimersByTimeAsync(200);
     s.definir({ "capt.local": "Sede GETESP" });
@@ -143,19 +141,19 @@ describe("sincronizador", () => {
   });
   it("recupera a fila de uma aba fechada, exceto o que o banco já tem mais novo", async () => {
     const a = armazem();
-    a.m.set("pc.reuniao.getesp.fila.antiga", JSON.stringify({ "bloco.norte": { valor: true, em: 100 }, "bloco.canais": { valor: true, em: 100 } }));
-    const { s, enviar } = montar(["ok"], { estado: {}, atualizado: { "bloco.canais": 200 } }, a);
+    a.m.set("pc.reuniao.getesp.fila.antiga", JSON.stringify({ "chk.final.objetivo": { valor: true, em: 100 }, "chk.final.publico": { valor: true, em: 100 } }));
+    const { s, enviar } = montar(["ok"], leitura({}, { "chk.final.publico": 200 }), a);
     s.restaurar();
-    expect(s.ler().estado).toEqual({ "bloco.norte": true });
+    expect(s.ler().estado).toEqual({ "chk.final.objetivo": true });
     await vi.advanceTimersByTimeAsync(50);
-    expect(enviar).toHaveBeenCalledWith({ "bloco.norte": true }, false);
+    expect(enviar).toHaveBeenCalledWith({ "chk.final.objetivo": true }, false);
     expect(a.m.size).toBe(0);
   });
   it("sessão expirada interrompe o envio e preserva a fila", async () => {
     const { s, enviar, a } = montar(["expirada"]);
-    s.definir({ "bloco.norte": true });
+    s.definir({ "chk.final.objetivo": true });
     await vi.advanceTimersByTimeAsync(200);
-    s.definir({ "bloco.negocio": true });
+    s.definir({ "chk.final.b2b": true });
     await vi.advanceTimersByTimeAsync(60_000);
     expect(s.ler().situacao).toBe("expirada");
     expect(enviar).toHaveBeenCalledTimes(1);
@@ -166,12 +164,12 @@ describe("sincronizador", () => {
     let responder!: (l: Leitura) => void;
     buscar.mockImplementationOnce(() => new Promise((r) => (responder = r)));
     const p = s.atualizar();
-    s.definir({ "bloco.norte": true });
-    responder({ estado: {}, atualizado: {} });
+    s.definir({ "chk.final.objetivo": true });
+    responder(leitura());
     await p;
-    expect(s.ler().estado).toEqual({ "bloco.norte": true });
+    expect(s.ler().estado).toEqual({ "chk.final.objetivo": true });
     await vi.advanceTimersByTimeAsync(200);
     await s.atualizar();
-    expect(s.ler().estado).toEqual({ "bloco.canais": true });
+    expect(s.ler().estado).toEqual({ "chk.final.publico": true });
   });
 });

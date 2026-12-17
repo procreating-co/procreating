@@ -17,6 +17,10 @@ const nextConfig = {
       { protocol: "https", hostname: "pub-e1f1feb1d17045dba5366dd25640d1a1.r2.dev" },
     ],
   },
+  // Fontes lidas do disco ao gerar o PDF do diagnóstico (`lib/reuniao-estrategica/pdf.ts`).
+  outputFileTracingIncludes: {
+    "/api/reuniao-estrategica/exportar": ["./lib/reuniao-estrategica/fontes/*"],
+  },
   async headers() {
     return [
       {
@@ -35,6 +39,12 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // A reunião estratégica da GETESP virou o portal do projeto: mesma sessão e mesmos dados.
+      {
+        source: "/clientes/marcelogomes/reuniaoestrategica",
+        destination: "/clientes/marcelogomes/projeto",
+        permanent: true,
+      },
       // A Proposta de Continuidade da Elenita saiu de `content/clients/elenita/proposal.ts`
       // (registry hardcoded) e virou uma Proposal de verdade no banco (sistema genérico de
       // Propostas, `/propostas/[slug]`) — ver migration `20260901000000_proposal_elenita_template.sql`.
