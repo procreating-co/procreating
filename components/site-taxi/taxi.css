@@ -138,13 +138,17 @@
   opacity: calc(1 - var(--f) * 2.4);
   transform: translateY(calc(var(--f) * -10svh));
 }
+/* abertura no estilo da /proposta/leiteriaverao: caixa normal, peso leve, entrelinha justa */
 .tx-h1 {
-  font-size: clamp(2.9rem, 13.4vw, 5.6rem);
-  line-height: 0.88;
+  font-size: clamp(3rem, 14vw, 5.8rem);
+  font-weight: 300;
+  text-transform: none;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
 }
 @media (min-width: 900px) {
   .tx-h1 {
-    font-size: min(8.6vw, 14.2svh);
+    font-size: min(9.4vw, 15.6svh);
   }
 }
 @media (orientation: landscape) and (max-height: 520px) {
