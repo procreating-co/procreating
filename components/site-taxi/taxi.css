@@ -11,7 +11,10 @@
   /* texto secundário sobre o off-white: 7:1 de contraste */
   --tinta-suave: #4a4f4d;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  font-family: var(--tx-sans), system-ui, sans-serif;
+  /* mesma tipografia da /proposta/leiteriaverao, já carregada no layout raiz */
+  --tx-sans: var(--font-instrument), "Instrument Sans", system-ui, sans-serif;
+  --tx-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  font-family: var(--tx-sans);
   -webkit-font-smoothing: antialiased;
 }
 .tx ::selection {
@@ -20,16 +23,17 @@
 }
 
 .tx-display {
-  font-family: var(--tx-display), var(--tx-sans), sans-serif;
-  font-weight: 800;
+  font-family: var(--tx-sans);
+  font-weight: 700;
   text-transform: uppercase;
   line-height: 0.9;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .tx-rotulo {
+  font-family: var(--tx-mono);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -276,8 +280,8 @@
   align-items: center;
   border: 1px dashed;
   padding: 4px 10px;
-  font-family: var(--tx-sans), sans-serif;
-  font-size: 13px;
+  font-family: var(--tx-mono);
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;

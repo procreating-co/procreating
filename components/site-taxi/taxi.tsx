@@ -25,7 +25,7 @@ const NAV = [
 function Marca() {
   return (
     <span className="flex items-center gap-2.5">
-      <span aria-hidden="true" className="grid size-7 place-items-center bg-[var(--sol)] text-[13px] font-extrabold text-[var(--preto)]">
+      <span aria-hidden="true" className="grid size-7 place-items-center bg-[var(--sol)] text-[13px] font-bold text-[var(--preto)]">
         T
       </span>
       <span className="tx-rotulo !tracking-[0.16em] text-[var(--papel)]">{TAXI.nome ? `${TAXI.nome} · Táxi` : "Táxi · Atendimento PCD"}</span>

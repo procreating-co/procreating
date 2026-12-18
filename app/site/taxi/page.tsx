@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, Inter_Tight } from "next/font/google";
 import { SiteTaxi } from "@/components/site-taxi/taxi";
 import { ROTA, SITE_URL, TAXI, pronto } from "@/components/site-taxi/config";
 
 /**
  * `/site/taxi`: site do táxi especializado em pessoas com deficiência e mobilidade reduzida.
- * Fontes restritas a esta subárvore. Fica fora do Google até nome, contato e cidade serem
+ * Mesma tipografia da `/proposta/leiteriaverao` (Instrument Sans e JetBrains Mono, carregadas no
+ * layout raiz). Fica fora do Google até nome, contato e cidade serem
  * confirmados em `components/site-taxi/config.ts`; os dados estruturados seguem a mesma regra.
  */
-const display = Inter_Tight({ subsets: ["latin"], weight: ["700", "800"], variable: "--tx-display", display: "swap" });
-const texto = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--tx-sans", display: "swap" });
 
 const nome = TAXI.nome ? `${TAXI.nome} | Táxi para pessoas com deficiência` : "Táxi para pessoas com deficiência e mobilidade reduzida";
 const titulo = TAXI.cidadeBase ? `${nome} em ${TAXI.cidadeBase}` : nome;
@@ -43,7 +41,7 @@ function dadosEstruturados() {
 export default function TaxiPage() {
   const ld = dadosEstruturados();
   return (
-    <div className={`${display.variable} ${texto.variable}`}>
+    <div>
       {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />}
       <SiteTaxi />
     </div>

@@ -15,7 +15,7 @@ export default function Image() {
         <div style={{ position: "absolute", left: 0, top: 290, width: 1200, height: 2, background: "rgba(244,241,233,0.18)", display: "flex" }} />
         <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 72px" }}>
           <div style={{ display: "flex", alignItems: "center", fontSize: 20, letterSpacing: 4, textTransform: "uppercase", color: "#F4CE35" }}>Táxi · Atendimento PCD</div>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 92, fontWeight: 800, lineHeight: 0.92, letterSpacing: -3, textTransform: "uppercase" }}>
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 92, fontWeight: 700, lineHeight: 0.92, letterSpacing: -3, textTransform: "uppercase" }}>
             <div style={{ display: "flex" }}>Cada destino importa.</div>
             <div style={{ display: "flex", color: "#F4CE35" }}>Cada pessoa também.</div>
           </div>
