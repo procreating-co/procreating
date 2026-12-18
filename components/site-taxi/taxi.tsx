@@ -33,39 +33,6 @@ function Marca() {
   );
 }
 
-function Topo() {
-  const [solido, setSolido] = useState(false);
-  useEffect(() => {
-    const aoRolar = () => setSolido(window.scrollY > 40);
-    aoRolar();
-    window.addEventListener("scroll", aoRolar, { passive: true });
-    return () => window.removeEventListener("scroll", aoRolar);
-  }, []);
-  return (
-    <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${solido ? "bg-[var(--preto)]/92 backdrop-blur-md" : ""}`}>
-      <div className={`${WRAP} ${PX} flex h-16 items-center justify-between gap-6 lg:h-20`}>
-        <a href="#inicio" className="tx-foco min-h-11 content-center" aria-label="Início">
-          <Marca />
-        </a>
-        <nav aria-label="Principal" className="hidden lg:block">
-          <ul className="flex items-center gap-8">
-            {NAV.map((n) => (
-              <li key={n.href}>
-                <a href={n.href} className="tx-link tx-foco inline-flex min-h-11 items-center text-[15px] font-medium text-[var(--papel)]">
-                  {n.rotulo}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <a href="#agendar" className="tx-acao tx-acao-p min-h-11 bg-[var(--sol)] text-[var(--preto)]">
-          Agendar
-        </a>
-      </div>
-    </header>
-  );
-}
-
 // ───────────────────────────── 00 · Hero ─────────────────────────────
 
 function Hero() {
@@ -75,10 +42,7 @@ function Hero() {
         <Estrada />
         <div className={`tx-hero ${PX}`}>
           <div className={`${WRAP} flex h-full flex-col justify-end`}>
-            <p className="tx-rotulo tx-entra tx-baixa text-[var(--sol)]" style={{ ["--d" as string]: "0.2s" }}>
-              Táxi · Pessoas com deficiência e mobilidade reduzida
-            </p>
-            <h1 id="hero-t" className="tx-display tx-h1 mt-5">
+            <h1 id="hero-t" className="tx-display tx-h1">
               {["Cada destino", "importa.", "Cada pessoa", "também."].map((l, i) => (
                 <span key={l} className="tx-linha">
                   <span className={`tx-sobe ${i === 3 ? "tx-grifo" : ""}`} style={{ ["--i" as string]: i }}>
@@ -760,7 +724,6 @@ export function SiteTaxi() {
           Pular para o conteúdo
         </a>
         <motion.div aria-hidden="true" style={{ scaleX: progresso }} className="fixed inset-x-0 top-0 z-50 h-[3px] origin-left bg-[var(--sol)]" />
-        <Topo />
         <main id="conteudo" tabIndex={-1} className="outline-none">
           <Hero />
           <Manifesto />

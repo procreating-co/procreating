@@ -132,7 +132,7 @@
 .tx-hero {
   position: absolute;
   inset: 0;
-  padding-top: 88px;
+  padding-top: 40px;
   padding-bottom: max(env(safe-area-inset-bottom), 32px);
   background: linear-gradient(180deg, rgba(17, 20, 19, 0.55) 0%, rgba(17, 20, 19, 0) 30%, rgba(17, 20, 19, 0) 42%, rgba(17, 20, 19, 0.88) 78%);
   opacity: calc(1 - var(--f) * 2.4);
@@ -155,7 +155,7 @@
     font-size: 11svh;
   }
   .tx-hero {
-    padding-top: 76px;
+    padding-top: 24px;
   }
   /* celular deitado: título e botões na primeira tela; o resto vem logo abaixo */
   .tx-baixa {
