@@ -1,0 +1,361 @@
+/*
+ * Site do táxi · /site/taxi. Escopo `.tx`: não afeta nenhuma outra página.
+ * Paleta e tipografia das pranchas de referência (pasta do cliente).
+ */
+.tx {
+  --preto: #111413;
+  --papel: #f4f1e9;
+  --sol: #f4ce35;
+  --grafite: #252928;
+  --cinza: #8d9390;
+  /* texto secundário sobre o off-white: 7:1 de contraste */
+  --tinta-suave: #4a4f4d;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--tx-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.tx ::selection {
+  background: var(--sol);
+  color: var(--preto);
+}
+
+.tx-display {
+  font-family: var(--tx-display), var(--tx-sans), sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.tx-rotulo {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ───────── foco: sempre visível, com contorno duplo para funcionar no claro e no escuro ───────── */
+.tx :is(a, button, summary, input, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--sol);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--preto);
+}
+.tx .bg-\[var\(--papel\)\] :is(a, button, summary, input, textarea, [tabindex]):focus-visible,
+.tx section.bg-\[var\(--papel\)\] :is(a, button, summary, [tabindex]):focus-visible {
+  outline-color: var(--preto);
+  box-shadow: 0 0 0 6px var(--sol);
+}
+.tx-pular {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 60;
+  padding: 12px 18px;
+  background: var(--sol);
+  color: var(--preto);
+  font-weight: 700;
+  transform: translateY(-160%);
+}
+.tx-pular:focus {
+  transform: none;
+}
+
+/* ───────── botões ───────── */
+.tx-acao {
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 22px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  transition:
+    transform 0.25s var(--ease),
+    background-color 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+}
+.tx-acao-p {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+.tx-acao:hover {
+  transform: translateY(-2px);
+}
+.tx-acao:active {
+  transform: translateY(1px) scale(0.99);
+}
+.tx-seta {
+  display: inline-block;
+  transition: transform 0.3s var(--ease);
+}
+.tx-acao:hover .tx-seta,
+.tx-acao:focus-visible .tx-seta {
+  transform: translateX(5px);
+}
+.tx-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.35s var(--ease);
+  padding-bottom: 2px;
+}
+.tx-link:hover,
+.tx-link:focus-visible {
+  background-size: 100% 2px;
+}
+
+/* ───────── hero: palco de 170svh, a estrada acelera com a rolagem ───────── */
+.tx-palco {
+  --f: 0;
+  position: relative;
+  height: 170svh;
+}
+.tx-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+}
+.tx-estrada {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tx-hero {
+  position: absolute;
+  inset: 0;
+  padding-top: 88px;
+  padding-bottom: max(env(safe-area-inset-bottom), 32px);
+  background: linear-gradient(180deg, rgba(17, 20, 19, 0.55) 0%, rgba(17, 20, 19, 0) 30%, rgba(17, 20, 19, 0) 42%, rgba(17, 20, 19, 0.88) 78%);
+  opacity: calc(1 - var(--f) * 2.4);
+  transform: translateY(calc(var(--f) * -10svh));
+}
+.tx-h1 {
+  font-size: clamp(2.9rem, 13.4vw, 5.6rem);
+  line-height: 0.88;
+}
+@media (min-width: 900px) {
+  .tx-h1 {
+    font-size: min(8.6vw, 14.2svh);
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .tx-pin {
+    min-height: 0;
+  }
+  .tx-h1 {
+    font-size: 11svh;
+  }
+  .tx-hero {
+    padding-top: 76px;
+  }
+  /* celular deitado: título e botões na primeira tela; o resto vem logo abaixo */
+  .tx-baixa {
+    display: none;
+  }
+}
+.tx-linha {
+  display: block;
+  overflow: hidden;
+  /* folga para acentos das maiúsculas (É, Ç, Ã) não serem cortados pela máscara */
+  padding: 0.14em 0 0.08em;
+  margin: -0.14em 0 -0.08em;
+}
+.tx-sobe {
+  display: inline-block;
+  animation: tx-sobe 1.15s var(--ease) both;
+  animation-delay: calc(0.35s + var(--i) * 0.11s);
+}
+.tx-grifo {
+  color: var(--sol);
+}
+.tx-entra {
+  animation: tx-entra 0.9s var(--ease) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes tx-sobe {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes tx-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+/* o manifesto sobe por cima da estrada quando ela acelera */
+.tx-palco + section {
+  margin-top: -50svh;
+}
+
+/* ───────── manifesto: o texto se preenche com a leitura ───────── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tx-preenche {
+      background: linear-gradient(90deg, var(--preto) 50%, rgba(17, 20, 19, 0.2) 50%) 100% 0 / 200% 100% no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: tx-preenche linear both;
+      animation-timeline: view();
+      animation-range: entry 25% cover 50%;
+    }
+  }
+}
+@keyframes tx-preenche {
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* ───────── diferenciais ───────── */
+.tx-card {
+  transition: transform 0.5s var(--ease);
+}
+.tx-numero {
+  position: absolute;
+  right: -0.04em;
+  top: -0.1em;
+  opacity: 0.14;
+  transition:
+    transform 0.6s var(--ease),
+    opacity 0.4s;
+}
+.tx-card:hover .tx-numero {
+  transform: translate(-0.08em, 0.06em);
+  opacity: 0.26;
+}
+.tx-barra {
+  display: block;
+  height: 4px;
+  width: 40px;
+  background: currentColor;
+  transform-origin: left;
+  transition: width 0.5s var(--ease);
+}
+.tx-card:hover .tx-barra {
+  width: 96px;
+}
+
+/* ───────── trilhos de toque (destinos, fotos do carro) ───────── */
+.tx-trilho {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cinza) transparent;
+  overscroll-behavior-x: contain;
+}
+
+/* ───────── quadros de foto ───────── */
+.tx-cantos {
+  position: absolute;
+  inset: 14px;
+  background:
+    linear-gradient(currentColor, currentColor) 0 0 / 22px 1px,
+    linear-gradient(currentColor, currentColor) 0 0 / 1px 22px,
+    linear-gradient(currentColor, currentColor) 100% 0 / 22px 1px,
+    linear-gradient(currentColor, currentColor) 100% 0 / 1px 22px,
+    linear-gradient(currentColor, currentColor) 0 100% / 22px 1px,
+    linear-gradient(currentColor, currentColor) 0 100% / 1px 22px,
+    linear-gradient(currentColor, currentColor) 100% 100% / 22px 1px,
+    linear-gradient(currentColor, currentColor) 100% 100% / 1px 22px;
+  background-repeat: no-repeat;
+  opacity: 0.6;
+}
+.tx-foto {
+  transition: transform 1.2s var(--ease);
+}
+.tx-quadro:hover .tx-foto {
+  transform: scale(1.03);
+}
+.tx-pendente {
+  display: inline-flex;
+  align-items: center;
+  border: 1px dashed;
+  padding: 4px 10px;
+  font-family: var(--tx-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* ───────── área: o raio de atendimento pulsa ───────── */
+.tx-pulso {
+  animation: tx-pulso 2.8s var(--ease) infinite;
+}
+@keyframes tx-pulso {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(3.4);
+    opacity: 0;
+  }
+}
+
+/* ───────── FAQ: abre com altura animada onde houver suporte ───────── */
+.tx-faq {
+  interpolate-size: allow-keywords;
+}
+.tx-faq::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.45s var(--ease),
+    content-visibility 0.45s allow-discrete;
+}
+.tx-faq[open]::details-content {
+  height: auto;
+}
+.tx-faq summary::-webkit-details-marker {
+  display: none;
+}
+.tx-mais::before,
+.tx-mais::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  transition: transform 0.4s var(--ease);
+}
+.tx-mais::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.tx-faq[open] .tx-mais::after {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+
+/* ───────── CTA fixo do celular ───────── */
+.tx-cta-fixo {
+  transition:
+    transform 0.45s var(--ease),
+    opacity 0.3s;
+}
+
+/* ───────── movimento reduzido: tudo visível, nada se move sozinho ───────── */
+@media (prefers-reduced-motion: reduce) {
+  .tx-palco {
+    height: 100svh;
+    min-height: 600px;
+  }
+  .tx-palco + section {
+    margin-top: 0;
+  }
+  .tx *,
+  .tx *::before,
+  .tx *::after,
+  .tx *::details-content {
+    animation: none !important;
+    transition: none !important;
+  }
+}
