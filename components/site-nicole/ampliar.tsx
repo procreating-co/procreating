@@ -137,7 +137,7 @@ export function Ampliar({ fotos }: { fotos: Foto[] }) {
     <dialog
       ref={dlg}
       className="sn-amp"
-      aria-label="Cases, fotos e vídeos"
+      aria-label="Portfólio"
       onClick={(e) => {
         if (e.target === e.currentTarget || (e.target as HTMLElement).classList.contains("sn-amp__palco")) fechar();
       }}
@@ -155,7 +155,6 @@ export function Ampliar({ fotos }: { fotos: Foto[] }) {
           <div className="sn-amp__palco" {...toque} onPointerCancel={toque.onPointerUp}>
             <div ref={quadro} key={f.id} className="sn-amp__quadro" style={{ aspectRatio: `${f.largura} / ${f.altura}`, ["--ar" as string]: f.largura / f.altura }}>
               <Image src={f.src} alt={f.alt} width={f.largura} height={f.altura} sizes="(min-width: 900px) 60vw, 100vw" quality={85} />
-              {f.ia && <span className="sn-selo sn-selo--amp">Ilustração gerada por IA · provisória</span>}
             </div>
           </div>
           {total > 1 && (

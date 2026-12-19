@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ASSINATURA, CASES, CREDITO, FOTOS_REAIS, GALERIA, HISTORIAS, IA, JORNADA, MARCA, RETRATO, indiceGaleria } from "./conteudo";
+import * as C from "./conteudo";
 import { urlCalendly } from "./agenda";
 
 const DIR = __dirname;
@@ -10,76 +10,83 @@ const fontes = fs
   .filter((f) => /\.(tsx?|css)$/.test(f) && !f.endsWith(".test.ts"))
   .map((f) => path.join(DIR, f));
 const semComentarios = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
+const codigo = () => fontes.map((f) => [f, semComentarios(fs.readFileSync(f, "utf8"))] as const);
 
-describe("site /site/nicole", () => {
-  it("rota e fase de aprovação", () => {
-    expect(MARCA.rota).toBe("/site/nicole");
-    expect(MARCA.emAprovacao).toBe(true);
+/** Todo texto visível vindo do conteúdo. */
+function textos(o: unknown, acc: string[] = []): string[] {
+  if (typeof o === "string") acc.push(o);
+  else if (Array.isArray(o)) o.forEach((x) => textos(x, acc));
+  else if (o && typeof o === "object") Object.values(o).forEach((x) => textos(x, acc));
+  return acc;
+}
+const COPY = textos([C.HERO, C.CTA, C.PORTFOLIO, C.JORNADA, C.ASSINATURA, C.ARTISTA, C.HISTORIAS, C.AGENDA, C.FAQ, C.NAV, C.SEO]).filter((t) => !t.startsWith("/"));
+
+describe("site /site/nicole — V3", () => {
+  it("rota, title e description do briefing", () => {
+    expect(C.MARCA.rota).toBe("/site/nicole");
+    expect(C.SEO.titulo).toBe("Nicole Kaspary | Maquiagem para Noivas");
+    expect(C.SEO.descricao).toBe("Beleza pensada para seu grande dia. Conheça o trabalho de Nicole Kaspary em maquiagem para noivas e agende sua reunião.");
   });
 
-  it("nunca usa o antigo título em inglês do bloco 02", () => {
-    for (const f of fontes) expect(semComentarios(fs.readFileSync(f, "utf8")), f).not.toMatch(/selected brides/i);
+  it("H1 exatamente como aprovado", () => {
+    expect(C.HERO.h1.join(" ")).toBe("Beleza pensada para seu grande dia.");
+    expect(C.H1_TEXTO).toBe("Beleza pensada para seu grande dia.");
   });
 
-  it("toda ilustração de IA é marcada e identificada no texto alternativo", () => {
-    for (const f of Object.values(IA)) {
-      expect(f.ia).toBe(true);
-      expect(f.src).toMatch(/^\/images\/site-nicole\/ia\//);
-      expect(f.alt).toMatch(/gerada por IA/);
+  it("sem placeholders nem textos provisórios", () => {
+    for (const t of COPY) expect(t, t).not.toMatch(/\[|\]|lorem|placeholder|a inserir|provis[óo]ri/i);
+  });
+
+  it("tratamento por você (sem tu/teu/tua/contigo)", () => {
+    for (const t of COPY) expect(t, t).not.toMatch(/\b(tu|teu|tua|teus|tuas|contigo)\b/i);
+  });
+
+  it("sem frases genéricas proibidas", () => {
+    for (const t of COPY) expect(t, t).not.toMatch(/realize seus sonhos|princesa|melhor versão|mágica e inesquecível/i);
+  });
+
+  it("nunca usa o antigo título em inglês", () => {
+    for (const [f, t] of codigo()) expect(t, f).not.toMatch(/selected brides/i);
+  });
+
+  it("somente fotografias reais (sem IA, banco ou terceiros)", () => {
+    const fotos = [...Object.values(C.F), C.RETRATO, ...C.GALERIA, ...C.JORNADA.etapas.map((e) => e.foto)];
+    for (const f of fotos) {
+      expect(f.src, f.src).toMatch(/^\/images\/(nicolekaspary\/site|site-nicole\/real)\//);
+      expect(fs.existsSync(path.join(DIR, "../../public", f.src)), f.src).toBe(true);
     }
-    for (const f of [...Object.values(FOTOS_REAIS), RETRATO]) {
-      expect(f.ia).toBe(false);
-      expect(f.src).not.toMatch(/\/ia\//);
-    }
+    for (const [f, t] of codigo()) expect(t, f).not.toMatch(/site-nicole\/ia\/|gerada por IA/i);
   });
 
-  it("o retrato da artista e a foto da transição são reais", () => {
-    expect(RETRATO.ia).toBe(false);
-    expect(GALERIA[0]).toBe(FOTOS_REAIS.noiva);
+  it("jornada: 4 capítulos com os títulos aprovados", () => {
+    expect(C.JORNADA.etapas.map((e) => e.titulo)).toEqual(["Primeiro, vamos nos conhecer.", "Cada detalhe tem seu lugar.", "Uma beleza pensada para você.", "Chegou o seu momento."]);
   });
 
-  it("cases: placeholders, sem vídeo inventado", () => {
-    expect(CASES).toHaveLength(3);
-    for (const c of CASES) {
-      expect(c.titulo).toMatch(/^\[.*\]$/);
-      expect(c.video).toBeNull();
-      expect(indiceGaleria(c.capa)).toBeGreaterThan(-1);
-      expect(indiceGaleria(c.detalhe)).toBeGreaterThan(-1);
-    }
+  it("FAQ com as 5 perguntas", () => {
+    expect(C.FAQ.itens).toHaveLength(5);
   });
 
-  it("jornada com 4 capítulos na ordem do briefing", () => {
-    expect(JORNADA.etapas.map((e) => e.nome)).toEqual(["Reunião inicial", "Planejamento", "Definição da beleza", "O grande dia"]);
-  });
-
-  it("assinatura tem planos suficientes para o 3D-3", () => {
-    expect(ASSINATURA.planos.length).toBeGreaterThanOrEqual(4);
-  });
-
-  it("histórias reais vazias (sem depoimentos fictícios)", () => {
-    expect(HISTORIAS.itens).toHaveLength(0);
+  it("histórias reais vazias → bloco oculto e numeração ajustada", () => {
+    expect(C.HISTORIAS.itens).toHaveLength(0);
+    const n = C.numeracao(false);
+    expect([n("portfolio"), n("experiencia"), n("beleza"), n("artista"), n("agenda"), n("faq")]).toEqual(["01 /", "02 /", "03 /", "04 /", "05 /", "06 /"]);
+    const m = C.numeracao(true);
+    expect([m("historias"), m("agenda"), m("faq")]).toEqual(["05 /", "06 /", "07 /"]);
   });
 
   it("nenhuma URL do Calendly escrita no código", () => {
-    for (const f of fontes) expect(semComentarios(fs.readFileSync(f, "utf8")), f).not.toMatch(/(?<!assets\.)calendly\.com\/[a-z0-9]/i);
+    for (const [f, t] of codigo()) expect(t, f).not.toMatch(/(?<!assets\.)calendly\.com\/[a-z0-9]/i);
   });
 
   it("urlCalendly acrescenta parâmetros sem perder a base", () => {
-    const u = new URL(urlCalendly("https://calendly.com/exemplo/reuniao", false));
+    const u = new URL(urlCalendly("https://calendly.com/exemplo/reuniao"));
     expect(u.origin + u.pathname).toBe("https://calendly.com/exemplo/reuniao");
     expect(u.searchParams.get("hide_gdpr_banner")).toBe("1");
     expect(u.searchParams.get("primary_color")).toBe("920929");
   });
 
   it("crédito só no rodapé", () => {
-    expect(CREDITO).toBe("Developed by Procreating Co.");
-    for (const f of fontes) {
-      const t = semComentarios(fs.readFileSync(f, "utf8")).replace(`export const CREDITO = "${CREDITO}";`, "");
-      expect(t, f).not.toMatch(/procreating/i);
-    }
-  });
-
-  it("as imagens de IA existem no public", () => {
-    for (const f of Object.values(IA)) expect(fs.existsSync(path.join(DIR, "../../public", f.src)), f.src).toBe(true);
+    expect(C.CREDITO).toBe("Developed by Procreating Co.");
+    for (const [f, t] of codigo()) expect(t.replace(`export const CREDITO = "${C.CREDITO}";`, ""), f).not.toMatch(/procreating/i);
   });
 });

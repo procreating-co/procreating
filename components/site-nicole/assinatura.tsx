@@ -2,94 +2,73 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { ASSINATURA, type Foto } from "./conteudo";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ASSINATURA } from "./conteudo";
 import { modoLeve } from "./camadas";
 
-/** Posição de cada plano no espaço (vw / vh / profundidade em px). Pares alternam lados. */
-const LUGAR = [
-  { x: -22, y: -6, r: -2 },
-  { x: 20, y: 4, r: 1.5 },
-  { x: -16, y: 10, r: 1 },
-  { x: 24, y: -10, r: -1.5 },
-  { x: -24, y: 2, r: 2 },
-  { x: 14, y: 8, r: -1 },
-];
-const PASSO = 900;
-
 /**
- * 3D-3 — momento imersivo da assinatura: um corredor em perspectiva CSS. Os planos de foto
- * ficam em profundidades diferentes e a rolagem leva a "câmera" através deles, com a luz vinho
- * ao fundo. Só CSS 3D + transform (GPU), sem WebGL.
- * Fallback: com movimento reduzido, economia de dados, 2G ou aparelho modesto, vira uma
- * composição estática em grade (o mesmo conteúdo, sem rolagem presa). No mobile, 4 planos.
+ * 3D-3 — experiência imersiva da assinatura, em fundo vinho.
+ * Dois planos reais em profundidade numa cena com perspectiva CSS (sem WebGL):
+ *  · principal: o close do rosto, revelado por máscara enquanto a cena gira para a frente;
+ *  · frente: o detalhe das mãos com o perfume, mais próximo, com parallax mais rápido.
+ * Tudo guiado pela rolagem natural (a seção não prende a tela). A fotografia nunca é encoberta:
+ * os planos chegam ao repouso com o rosto inteiro visível.
+ * Fallback: movimento reduzido, economia de dados ou aparelho modesto → composição estática.
  */
-export function Assinatura() {
+export function Assinatura({ eyebrow }: { eyebrow: string }) {
   const sec = useRef<HTMLElement>(null);
-  const [imersivo, setImersivo] = useState(false);
-  const [qtd, setQtd] = useState(ASSINATURA.planos.length);
-  const { scrollYProgress } = useScroll({ target: sec, offset: ["start start", "end end"] });
+  const [vivo, setVivo] = useState(false);
+  const [largo, setLargo] = useState(true);
+  const { scrollYProgress: p } = useScroll({ target: sec, offset: ["start end", "end start"] });
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 900px)");
     const avaliar = () => {
-      setImersivo(!modoLeve());
-      setQtd(mq.matches ? ASSINATURA.planos.length : 4);
+      setVivo(!modoLeve());
+      setLargo(mq.matches);
     };
     avaliar();
     mq.addEventListener("change", avaliar);
     return () => mq.removeEventListener("change", avaliar);
   }, []);
 
-  const planos = ASSINATURA.planos.slice(0, qtd);
-  const fundo = (qtd - 1) * PASSO;
-  const z = useTransform(scrollYProgress, [0, 0.82], [-PASSO * 0.6, fundo + PASSO * 0.4]);
-  const luz = useTransform(scrollYProgress, [0, 0.5, 1], [0.35, 0.8, 1]);
-  const texto = useTransform(scrollYProgress, [0.7, 0.92], [0, 1]);
-  const textoY = useTransform(scrollYProgress, [0.7, 0.92], [40, 0]);
+  const k = largo ? 1 : 0.55; // amplitude menor no mobile
+  const rotY = useTransform(p, [0.05, 0.5, 0.95], [-18 * k, 0, 6 * k]);
+  const rotX = useTransform(p, [0.05, 0.5, 0.95], [7 * k, 0, -3 * k]);
+  const mascara = useTransform(p, [0.08, 0.42], ["inset(22% 18% 22% 18%)", "inset(0% 0% 0% 0%)"]);
+  const escala = useTransform(p, [0.08, 0.5], [1.22, 1]);
+  const frenteY = useTransform(p, [0, 1], [220 * k, -160 * k]);
+  const frenteX = useTransform(p, [0, 1], [-30 * k, 20 * k]);
+  const brilho = useTransform(p, [0.1, 0.5], [0, 1]);
 
+  const { principal, frente } = ASSINATURA;
   return (
-    <section ref={sec} id="assinatura" className="sn-ass" data-imersivo={imersivo ? "" : undefined} aria-labelledby="sn-ass-t" style={{ ["--q" as string]: qtd }}>
-      <div className="sn-ass__pin">
-        <p className="sn-rotulo sn-ass__rotulo">04 · Assinatura</p>
-        {imersivo && <motion.div className="sn-ass__luz" style={{ opacity: luz }} aria-hidden="true" />}
-        <div className="sn-ass__cena">
-          <motion.div className="sn-ass__mundo" style={imersivo ? { z } : undefined}>
-            {planos.map((f, i) => (
-              <Plano key={f.id} f={f} i={i} z={imersivo ? z : null} />
-            ))}
+    <section id="beleza" ref={sec} className="sn-ass" data-tema="vinho" data-vivo={vivo ? "" : undefined} aria-labelledby="sn-ass-t">
+      <div className="sn-ass__texto">
+        <p className="sn-eyebrow">{eyebrow}</p>
+        <h2 id="sn-ass-t" className="sn-h2">
+          {ASSINATURA.h2}
+        </h2>
+        <p className="sn-ass__p">{ASSINATURA.texto}</p>
+      </div>
+
+      <div className="sn-ass__cena">
+        <motion.div className="sn-ass__mundo" style={vivo ? { rotateY: rotY, rotateX: rotX } : undefined}>
+          <motion.div className="sn-ass__plano sn-ass__principal" style={vivo ? { clipPath: mascara } : undefined}>
+            <motion.div className="sn-ass__zoom" style={vivo ? { scale: escala } : undefined}>
+              <Image src={principal.src} alt={principal.alt} width={principal.largura} height={principal.altura} sizes="(min-width: 900px) 34vw, 74vw" style={{ objectPosition: principal.foco }} />
+            </motion.div>
+            {vivo && <motion.span className="sn-ass__luz" style={{ opacity: brilho }} />}
           </motion.div>
-        </div>
-        <motion.div className="sn-ass__texto" style={imersivo ? { opacity: texto, y: textoY } : undefined}>
-          <h2 id="sn-ass-t" className="sn-h2 sn-h2--claro">
-            {ASSINATURA.h2.map((l) => (
-              <span key={l}>{l}</span>
-            ))}
-          </h2>
-          <p>{ASSINATURA.texto}</p>
+          <motion.div className="sn-ass__plano sn-ass__frente" style={vivo ? { y: frenteY, x: frenteX, z: 160 } : undefined}>
+            <Image src={frente.src} alt="" width={frente.largura} height={frente.altura} sizes="(min-width: 900px) 16vw, 36vw" style={{ objectPosition: frente.foco }} />
+          </motion.div>
         </motion.div>
       </div>
-    </section>
-  );
-}
 
-/** Um plano do corredor: some suavemente ao chegar perto da câmera (e ao longe), sem poluir a cena. */
-function Plano({ f, i, z }: { f: Foto; i: number; z: MotionValue<number> | null }) {
-  const l = LUGAR[i % LUGAR.length];
-  const zero = useTransform(() => 1);
-  const perto = useTransform(z ?? zero, (v) => {
-    const local = v - i * PASSO;
-    if (local > 160) return Math.max(0, 1 - (local - 160) / 420);
-    if (local < -2400) return Math.max(0, 1 - (-2400 - local) / 1200);
-    return 1;
-  });
-  return (
-    <motion.figure
-      className="sn-ass__plano"
-      style={z ? { opacity: perto, transform: `translate3d(${l.x}vw, ${l.y}vh, ${-i * PASSO}px) rotate(${l.r}deg)` } : undefined}
-    >
-      <Image src={f.src} alt={f.alt} width={f.largura} height={f.altura} sizes="(min-width: 900px) 26vw, 46vw" style={{ objectPosition: f.foco }} />
-      {f.ia ? <figcaption className="sn-selo">Ilustração gerada por IA · provisória</figcaption> : <figcaption className="sn-selo sn-selo--real">Trabalho da Nicole</figcaption>}
-    </motion.figure>
+      <blockquote className="sn-ass__destaque">
+        <p>{ASSINATURA.destaque}</p>
+      </blockquote>
+    </section>
   );
 }

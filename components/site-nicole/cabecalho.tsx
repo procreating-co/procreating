@@ -1,15 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CTA, MARCA } from "./conteudo";
+import { BotaoAgendar } from "./agenda";
+import { CTA, MARCA, NAV } from "./conteudo";
+
+type Tema = "video" | "escuro" | "claro" | "vinho";
 
 /**
- * Cabeçalho fixo: "Nicole Kaspary" + CTA.
- * Sobre o filme (e o palco da transição) fica claro e transparente; depois ganha fundo off-white
- * e texto preto. Some ao rolar para baixo e volta ao rolar para cima (ou com foco no teclado).
+ * Cabeçalho: minimalista sobre o filme (só o nome e o agendamento, sem fundo) e editorial
+ * durante a rolagem (barra fina com navegação). Lê o tema da seção que está sob ele
+ * (`data-tema` = escuro | claro | vinho) para manter a legibilidade. Some ao descer, volta ao subir.
  */
 export function Cabecalho() {
-  const [sobre, setSobre] = useState(true);
+  const [tema, setTema] = useState<Tema>("video");
   const [oculto, setOculto] = useState(false);
 
   useEffect(() => {
@@ -18,11 +21,16 @@ export function Cabecalho() {
     const medir = () => {
       raf = 0;
       const y = window.scrollY;
-      const palco = document.querySelector<HTMLElement>(".sn-palco");
-      const fim = palco ? palco.offsetTop + palco.offsetHeight - 72 : window.innerHeight;
-      setSobre(y < fim);
-      if (Math.abs(y - ultimo) > 6) {
-        setOculto(y > ultimo && y > 160);
+      if (y < window.innerHeight * 0.35) setTema("video");
+      else {
+        const sob = [...document.querySelectorAll<HTMLElement>("main [data-tema], footer[data-tema]")].find((s) => {
+          const r = s.getBoundingClientRect();
+          return r.top <= 36 && r.bottom > 36;
+        });
+        setTema((sob?.dataset.tema as Tema) ?? "claro");
+      }
+      if (Math.abs(y - ultimo) > 8) {
+        setOculto(y > ultimo && y > window.innerHeight * 0.6);
         ultimo = y;
       }
     };
@@ -40,13 +48,22 @@ export function Cabecalho() {
   }, []);
 
   return (
-    <header className="sn-cab" data-sobre={sobre ? "" : undefined} data-oculto={oculto ? "" : undefined} onFocus={() => setOculto(false)}>
-      <a className="sn-cab__nome" href="#topo" aria-label={`${MARCA.nome}, voltar ao início`}>
+    <header className="sn-cab" data-tema={tema} data-oculto={oculto ? "" : undefined} onFocusCapture={() => setOculto(false)}>
+      <a className="sn-cab__nome" href="#topo">
         {MARCA.nome}
       </a>
-      <a className="sn-cab__cta" href="#agendamento" data-agendar="cabecalho">
-        {CTA}
-      </a>
+      <nav className="sn-cab__nav" aria-label="Principal">
+        <ul>
+          {NAV.map((n) => (
+            <li key={n.href}>
+              <a href={n.href}>{n.rotulo}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <BotaoAgendar origem="cabecalho" className="sn-cab__cta">
+        {CTA.curto}
+      </BotaoAgendar>
     </header>
   );
 }

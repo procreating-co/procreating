@@ -10,19 +10,21 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const N = JORNADA.etapas.length;
 
 /**
- * J2 — jornada em 4 capítulos.
- * Desktop (≥ 900px, sem movimento reduzido): a seção fixa a tela e a rolagem avança os capítulos
- * (imagem abre por clip-path, texto troca, barra em 4 segmentos acompanha).
- * Mobile / movimento reduzido / sem JS: sequência linear comum, sem prender a rolagem.
+ * J2 — scroll cinematográfico em quatro capítulos.
+ * Desktop (≥ 900 × 600, sem movimento reduzido): o palco fixa; uma fotografia principal fica em
+ * destaque e troca a cada capítulo (escala, profundidade e perspectiva), o texto evolui ao lado
+ * e o indicador marca 01/04 — 04/04. A rolagem é a natural da página (sem scroll artificial).
+ * Mobile / movimento reduzido / sem JS: capítulos em sequência, com revelação suave de imagem.
  */
-export function Jornada() {
-  const sec = useRef<HTMLElement>(null);
+export function Jornada({ eyebrow }: { eyebrow: string }) {
+  const palco = useRef<HTMLDivElement>(null);
   const [fixo, setFixo] = useState(false);
   const [ativa, setAtiva] = useState(0);
-  const { scrollYProgress } = useScroll({ target: sec, offset: ["start start", "end end"] });
+  const { scrollYProgress } = useScroll({ target: palco, offset: ["start start", "end end"] });
+  const giro = useTransform(scrollYProgress, [0, 1], [-5, 5]);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 900px) and (min-height: 560px)");
+    const mq = window.matchMedia("(min-width: 900px) and (min-height: 600px)");
     const avaliar = () => setFixo(mq.matches && !reduzMovimento());
     avaliar();
     mq.addEventListener("change", avaliar);
@@ -30,48 +32,51 @@ export function Jornada() {
   }, []);
 
   useMotionValueEvent(scrollYProgress, "change", (p) => {
-    if (fixo) setAtiva(Math.min(N - 1, Math.max(0, Math.floor(p * N * 0.999))));
+    if (fixo) setAtiva(Math.min(N - 1, Math.max(0, Math.floor(p * N * 0.9999))));
   });
 
   return (
-    <section ref={sec} id="jornada" className="sn-j2" data-fixo={fixo ? "" : undefined} aria-labelledby="sn-j2-t" style={{ ["--n" as string]: N }}>
-      <div className="sn-j2__pin">
-        <header className="sn-j2__topo">
-          <p className="sn-rotulo">03 · Jornada</p>
-          <h2 id="sn-j2-t" className="sn-h2">
-            {JORNADA.h2.map((l) => (
-              <span key={l}>{l}</span>
+    <section id="experiencia" className="sn-j2" data-tema="escuro" data-fixo={fixo ? "" : undefined} aria-labelledby="sn-j2-t">
+      <header className="sn-j2__abre">
+        <p className="sn-eyebrow">{eyebrow}</p>
+        <h2 id="sn-j2-t" className="sn-h2">
+          {JORNADA.h2}
+        </h2>
+        <p className="sn-j2__intro">{JORNADA.texto}</p>
+      </header>
+
+      <div ref={palco} className="sn-j2__palco" style={{ ["--n" as string]: N }}>
+        <div className="sn-j2__pin">
+          <motion.div className="sn-j2__quadro" style={fixo ? { rotateY: giro } : undefined} aria-hidden={fixo ? true : undefined}>
+            {fixo &&
+              JORNADA.etapas.map((e, i) => (
+                <div key={e.rotulo} className="sn-j2__img" data-estado={i === ativa ? "ativa" : i < ativa ? "passou" : "vem"} data-pb={e.pb ? "" : undefined}>
+                  <Image src={e.foto.src} alt="" width={e.foto.largura} height={e.foto.altura} sizes="40vw" style={{ objectPosition: e.foto.foco }} />
+                </div>
+              ))}
+          </motion.div>
+
+          <ol className="sn-j2__lista">
+            {JORNADA.etapas.map((e, i) => (
+              <li key={e.rotulo} className="sn-j2__cap" data-estado={!fixo ? undefined : i === ativa ? "ativa" : i < ativa ? "passou" : "vem"} aria-current={fixo && i === ativa ? "step" : undefined}>
+                {!fixo && (
+                  <figure className="sn-j2__foto" data-pb={e.pb ? "" : undefined}>
+                    <Image src={e.foto.src} alt={e.foto.alt} width={e.foto.largura} height={e.foto.altura} sizes="(min-width: 900px) 40vw, 92vw" style={{ objectPosition: e.foto.foco }} />
+                  </figure>
+                )}
+                <div className="sn-j2__texto">
+                  <p className="sn-j2__num">
+                    <span>{pad(i + 1)}</span>/{pad(N)} <span className="sn-j2__rot">{e.rotulo}</span>
+                  </p>
+                  <h3 className="sn-j2__t">{e.titulo}</h3>
+                  <p className="sn-j2__p">{e.texto}</p>
+                </div>
+              </li>
             ))}
-          </h2>
-        </header>
+          </ol>
 
-        {fixo && <Progresso p={scrollYProgress} ativa={ativa} />}
-
-        <ol className="sn-j2__lista">
-          {JORNADA.etapas.map((e, i) => (
-            <li
-              key={e.nome}
-              className="sn-j2__etapa"
-              data-estado={!fixo ? undefined : i === ativa ? "ativa" : i < ativa ? "passou" : "vem"}
-              aria-hidden={fixo && i !== ativa ? true : undefined}
-            >
-              <figure className="sn-j2__foto">
-                <Image src={e.foto.src} alt={e.foto.alt} width={e.foto.largura} height={e.foto.altura} sizes="(min-width: 900px) 34vw, 88vw" style={{ objectPosition: e.foto.foco }} />
-                {e.foto.ia && <figcaption className="sn-selo">Ilustração gerada por IA · provisória</figcaption>}
-              </figure>
-              <div className="sn-j2__texto">
-                <p className="sn-j2__num" aria-hidden="true">
-                  {pad(i + 1)}
-                </p>
-                <h3 className="sn-j2__nome">
-                  <span className="sn-sr">Etapa {i + 1} de {N}: </span>
-                  {e.nome}
-                </h3>
-                <p className="sn-j2__p">{e.texto}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+          {fixo && <Progresso p={scrollYProgress} ativa={ativa} />}
+        </div>
       </div>
     </section>
   );
@@ -89,14 +94,14 @@ function Segmento({ p, i }: { p: MotionValue<number>; i: number }) {
 function Progresso({ p, ativa }: { p: MotionValue<number>; ativa: number }) {
   return (
     <div className="sn-j2__prog" aria-hidden="true">
-      {JORNADA.etapas.map((e, i) => (
-        <div key={e.nome} className="sn-j2__marco" data-ativo={i === ativa ? "" : undefined}>
-          <Segmento p={p} i={i} />
-          <span>
-            {pad(i + 1)} {e.nome}
-          </span>
-        </div>
-      ))}
+      <span className="sn-j2__cont">
+        {pad(ativa + 1)}/{pad(N)}
+      </span>
+      <div className="sn-j2__segs">
+        {JORNADA.etapas.map((e, i) => (
+          <Segmento key={e.rotulo} p={p} i={i} />
+        ))}
+      </div>
     </div>
   );
 }

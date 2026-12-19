@@ -1,31 +1,29 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Manrope } from "next/font/google";
-import { MARCA as MARCA_LP } from "@/components/site-nicolekaspary/content";
-import { MARCA } from "@/components/site-nicole/conteudo";
+import { Inter_Tight, Jost } from "next/font/google";
+import { MARCA, SEO } from "@/components/site-nicole/conteudo";
 import { SiteNicole } from "@/components/site-nicole/site";
 import "@/components/site-nicole/nicole.css";
 
 /**
- * `/site/nicole` — site "Editorial Couture" de Nicole Kaspary, Maquiadora de Noivas.
- * Página nova; a LP `/clientes/nicolekaspary/lp1` segue intocada (daqui só se reaproveitam o filme,
- * as fotografias reais e a configuração do Calendly).
- * Tipografia: Bodoni Moda (títulos) + Manrope (texto e interface), OFL, servidas por next/font.
- * Fase de layout com textos placeholder e ilustrações provisórias de IA: fora do Google.
+ * `/site/nicole` — site de Nicole Kaspary, maquiagem para noivas (V3, "Editorial Couture").
+ * A LP `/clientes/nicolekaspary/lp1` segue intocada; daqui se reaproveitam o filme, as fotografias
+ * reais, a configuração do Calendly e a TIPOGRAFIA ORIGINAL da LP (mesma configuração de
+ * `app/clientes/nicolekaspary/layout.tsx`):
+ *  · Jost (geométrica, variável) — títulos, em 200–400;
+ *  · Inter Tight (variável) — texto e interface, em 300–500.
+ * Ambas OFL (Google Fonts), servidas pelo próprio domínio via next/font.
  */
-const display = Bodoni_Moda({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--sn-display", display: "swap" });
-const sans = Manrope({ subsets: ["latin"], variable: "--sn-sans", display: "swap" });
-
-const titulo = `${MARCA.nome} | Maquiadora de noivas`;
-const descricao = "Maquiagem de noivas por Nicole Kaspary. Conheça os cases, a jornada até o grande dia e agende uma reunião.";
+const display = Jost({ subsets: ["latin"], variable: "--nk-display", display: "swap" });
+const sans = Inter_Tight({ subsets: ["latin"], variable: "--nk-sans", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(MARCA_LP.siteUrl),
-  title: { absolute: titulo },
-  description: descricao,
+  metadataBase: new URL(MARCA.siteUrl),
+  title: { absolute: SEO.titulo },
+  description: SEO.descricao,
   alternates: { canonical: MARCA.rota },
   robots: MARCA.emAprovacao ? { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } } : { index: true, follow: true },
-  openGraph: { type: "website", locale: "pt_BR", url: MARCA.rota, siteName: MARCA.nome, title: titulo, description: descricao },
-  twitter: { card: "summary_large_image", title: titulo, description: descricao },
+  openGraph: { type: "website", locale: "pt_BR", url: MARCA.rota, siteName: MARCA.nome, title: SEO.titulo, description: SEO.descricao, images: [{ url: "/images/nicolekaspary/site/hero-poster-16x9.webp", width: 1280, height: 720, alt: "Nicole Kaspary — maquiagem para noivas" }] },
+  twitter: { card: "summary_large_image", title: SEO.titulo, description: SEO.descricao, images: ["/images/nicolekaspary/site/hero-poster-16x9.webp"] },
 };
 
 export const viewport: Viewport = { themeColor: "#000000", viewportFit: "cover" };
@@ -35,8 +33,9 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   name: MARCA.nome,
-  description: descricao,
-  url: `${MARCA_LP.siteUrl}${MARCA.rota}`,
+  description: SEO.descricao,
+  url: `${MARCA.siteUrl}${MARCA.rota}`,
+  image: `${MARCA.siteUrl}/images/nicolekaspary/site/hero-poster-16x9.webp`,
   serviceType: "Maquiagem para noivas",
   knowsLanguage: "pt-BR",
 };
