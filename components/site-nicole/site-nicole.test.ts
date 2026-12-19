@@ -50,7 +50,7 @@ describe("site /site/nicole — V3", () => {
   });
 
   it("somente fotografias reais (sem IA, banco ou terceiros)", () => {
-    const fotos = [...Object.values(C.F), C.RETRATO, ...C.GALERIA, ...C.JORNADA.etapas.map((e) => e.foto)];
+    const fotos = [...Object.values(C.F), C.RETRATO, ...C.GALERIA, ...C.JORNADA.etapas.map((e) => e.foto), ...C.PORTFOLIO.detalhes.map((d) => d.foto), C.ASSINATURA.principal];
     for (const f of fotos) {
       expect(f.src, f.src).toMatch(/^\/images\/(nicolekaspary\/site|site-nicole\/real)\//);
       expect(fs.existsSync(path.join(DIR, "../../public", f.src)), f.src).toBe(true);
@@ -62,6 +62,15 @@ describe("site /site/nicole — V3", () => {
     expect(C.JORNADA.etapas.map((e) => e.titulo)).toEqual(["Primeiro, vamos nos conhecer.", "Cada detalhe tem seu lugar.", "Uma beleza pensada para você.", "Chegou o seu momento."]);
   });
 
+  it("títulos compostos em linhas preservam o texto aprovado", () => {
+    expect(C.AGENDA.linhas.join(" ")).toBe(C.AGENDA.h2);
+    expect(C.PORTFOLIO.h2.join(" ")).toBe("Belezas reais. Histórias únicas.");
+  });
+
+  it("toda foto clicável do portfólio está na visualização ampliada", () => {
+    for (const f of [C.F.noiva, C.F.preparo, C.F.veu, ...C.PORTFOLIO.detalhes.map((d) => d.foto)]) expect(C.indiceGaleria(f), f.id).toBeGreaterThanOrEqual(0);
+  });
+
   it("FAQ com as 5 perguntas", () => {
     expect(C.FAQ.itens).toHaveLength(5);
   });
@@ -69,7 +78,7 @@ describe("site /site/nicole — V3", () => {
   it("histórias reais vazias → bloco oculto e numeração ajustada", () => {
     expect(C.HISTORIAS.itens).toHaveLength(0);
     const n = C.numeracao(false);
-    expect([n("portfolio"), n("experiencia"), n("beleza"), n("artista"), n("agenda"), n("faq")]).toEqual(["01 /", "02 /", "03 /", "04 /", "05 /", "06 /"]);
+    expect([n("portfolio"), n("beleza"), n("experiencia"), n("artista"), n("agenda"), n("faq")]).toEqual(["01 /", "02 /", "03 /", "04 /", "05 /", "06 /"]);
     const m = C.numeracao(true);
     expect([m("historias"), m("agenda"), m("faq")]).toEqual(["05 /", "06 /", "07 /"]);
   });

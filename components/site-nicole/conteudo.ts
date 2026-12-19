@@ -46,7 +46,7 @@ export const F = {
 export const RETRATO: Foto = { id: "retrato", src: RETRATO_LP.src, alt: "Retrato de Nicole Kaspary.", largura: RETRATO_LP.largura, altura: RETRATO_LP.altura, foco: "50% 26%" };
 
 /** Ordem da visualização ampliada (portfólio). */
-export const GALERIA: Foto[] = [F.noiva, F.preparo, F.labios, F.veu, F.perfume];
+export const GALERIA: Foto[] = [F.noiva, F.preparo, F.veu, F.batom, F.labios, F.perfume];
 export const indiceGaleria = (f: Foto) => GALERIA.findIndex((g) => g.id === f.id);
 
 /* ───────────── Copy aprovada ───────────── */
@@ -64,7 +64,13 @@ export const H1_TEXTO = "Beleza pensada para seu grande dia.";
 export const PORTFOLIO = {
   h2: ["Belezas reais.", "Histórias únicas."],
   texto: "Cada noiva tem seu próprio estilo, suas referências e sua maneira de viver esse momento. É isso que torna cada produção especial.",
-  legendas: { preparo: "Preparação", labios: "Acabamento", veu: "O véu", perfume: "Os últimos detalhes" },
+  legendas: { noiva: "O retrato", preparo: "Preparação", veu: "O véu" },
+  /** Sequência de detalhes (tela 9:16): cenas reais, na ordem do acabamento. */
+  detalhes: [
+    { rotulo: "O batom", foto: F.batom },
+    { rotulo: "Acabamento", foto: F.labios },
+    { rotulo: "Os últimos detalhes", foto: F.perfume },
+  ],
 };
 
 export const JORNADA = {
@@ -83,7 +89,6 @@ export const ASSINATURA = {
   texto: "A maquiagem deve valorizar o que faz parte de quem você é. Seus traços, suas escolhas, seu estilo e a maneira como deseja se reconhecer nas fotografias desse momento.",
   destaque: "Sua beleza não precisa seguir um padrão. Precisa fazer sentido para você.",
   principal: F.rosto,
-  frente: F.perfume,
 };
 
 export const ARTISTA = {
@@ -109,6 +114,8 @@ export const HISTORIAS = {
 export const AGENDA = {
   eyebrow: "Nosso primeiro encontro",
   h2: "Vamos conversar sobre o seu grande dia?",
+  /** O mesmo título, em linhas para a composição do encerramento. */
+  linhas: ["Vamos conversar", "sobre o seu", "grande dia?"],
   texto: [
     "Quero conhecer seus planos para o casamento e entender o que você imagina para sua produção.",
     "Em nossa reunião, vamos conversar sobre os formatos de atendimento, a disponibilidade da data e os próximos passos.",
@@ -143,6 +150,6 @@ export const CREDITO = "Developed by Procreating Co.";
 
 /** Numeração visível dos blocos — se "Histórias reais" for omitido, os seguintes sobem um número. */
 export function numeracao(temHistorias: boolean) {
-  const ordem = ["portfolio", "experiencia", "beleza", "artista", ...(temHistorias ? ["historias"] : []), "agenda", "faq"];
+  const ordem = ["portfolio", "beleza", "experiencia", "artista", ...(temHistorias ? ["historias"] : []), "agenda", "faq"];
   return (id: string) => `${String(ordem.indexOf(id) + 1).padStart(2, "0")} /`;
 }

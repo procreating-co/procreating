@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { JORNADA } from "./conteudo";
 import { reduzMovimento } from "./camadas";
 
@@ -22,6 +22,11 @@ export function Jornada({ eyebrow }: { eyebrow: string }) {
   const [ativa, setAtiva] = useState(0);
   const { scrollYProgress } = useScroll({ target: palco, offset: ["start start", "end end"] });
   const giro = useTransform(scrollYProgress, [0, 1], [-5, 5]);
+  // modo em sequência: a linha do tempo da Leiteria Verão ("Datas") — preenche com spring e um ponto acompanha
+  const lista = useRef<HTMLOListElement>(null);
+  const { scrollYProgress: pl } = useScroll({ target: lista, offset: ["start 65%", "end 65%"] });
+  const linha = useSpring(pl, { stiffness: 140, damping: 30, mass: 0.3 });
+  const ponto = useTransform(linha, (v) => `${Math.min(1, Math.max(0, v)) * 100}%`);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 900px) and (min-height: 600px)");
@@ -36,7 +41,7 @@ export function Jornada({ eyebrow }: { eyebrow: string }) {
   });
 
   return (
-    <section id="experiencia" className="sn-j2" data-tema="escuro" data-fixo={fixo ? "" : undefined} aria-labelledby="sn-j2-t">
+    <section id="experiencia" className="sn-j2" data-tema="claro" data-fixo={fixo ? "" : undefined} aria-labelledby="sn-j2-t">
       <header className="sn-j2__abre">
         <p className="sn-eyebrow">{eyebrow}</p>
         <h2 id="sn-j2-t" className="sn-h2">
@@ -56,11 +61,17 @@ export function Jornada({ eyebrow }: { eyebrow: string }) {
               ))}
           </motion.div>
 
-          <ol className="sn-j2__lista">
+          {!fixo && (
+            <div className="sn-j2__linha" aria-hidden="true">
+              <motion.span className="sn-j2__linha-cheia" style={{ scaleY: linha }} />
+              <motion.span className="sn-j2__ponto" style={{ top: ponto }} />
+            </div>
+          )}
+          <ol ref={lista} className="sn-j2__lista">
             {JORNADA.etapas.map((e, i) => (
               <li key={e.rotulo} className="sn-j2__cap" data-estado={!fixo ? undefined : i === ativa ? "ativa" : i < ativa ? "passou" : "vem"} aria-current={fixo && i === ativa ? "step" : undefined}>
                 {!fixo && (
-                  <figure className="sn-j2__foto" data-pb={e.pb ? "" : undefined}>
+                  <figure className="sn-j2__foto" data-pb={e.pb ? "" : undefined} data-revela="">
                     <Image src={e.foto.src} alt={e.foto.alt} width={e.foto.largura} height={e.foto.altura} sizes="(min-width: 900px) 40vw, 92vw" style={{ objectPosition: e.foto.foco }} />
                   </figure>
                 )}
