@@ -1,24 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useSpring } from "framer-motion";
 import { Acao, Marca, PX, WRAP, irPara } from "./primitivos";
 
 export type ItemNav = { href: string; rotulo: string };
 
 /**
  * Cabeçalho adaptativo: transparente sobre o hero, sólido depois; some ao descer e volta ao subir.
- * Barra dourada fina = progresso da leitura. No mobile, menu em tela cheia com foco preso e Esc.
+ * Barra dourada fina = progresso da leitura (animação ligada à rolagem, só CSS). No mobile, menu em tela cheia com foco preso e Esc.
  */
-export function Topo({ nav }: { nav: ItemNav[] }) {
+export function Topo({ nav, cta }: { nav: ItemNav[]; cta: ItemNav }) {
   const [solido, setSolido] = useState(false);
   const [oculto, setOculto] = useState(false);
   const [aberto, setAberto] = useState(false);
   const ultimo = useRef(0);
   const menuRef = useRef<HTMLDivElement>(null);
   const botaoRef = useRef<HTMLButtonElement>(null);
-  const { scrollYProgress } = useScroll();
-  const progresso = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
 
   useEffect(() => {
     const aoRolar = () => {
@@ -67,7 +64,6 @@ export function Topo({ nav }: { nav: ItemNav[] }) {
     e.preventDefault();
     setAberto(false);
     irPara(href.slice(1));
-    history.replaceState(null, "", href);
   };
 
   return (
@@ -79,7 +75,7 @@ export function Topo({ nav }: { nav: ItemNav[] }) {
               <Marca />
             </a>
             <nav aria-label="Principal" className="hidden lg:block">
-              <ul className="flex items-center gap-8 text-[15px]">
+              <ul className="flex items-center gap-9 text-[15px]">
                 {nav.map((n) => (
                   <li key={n.href}>
                     <a href={n.href} onClick={ir(n.href)} className="ge-link text-white/85 transition-colors hover:text-white">
@@ -90,8 +86,8 @@ export function Topo({ nav }: { nav: ItemNav[] }) {
               </ul>
             </nav>
             <div className="flex items-center gap-3">
-              <Acao href="#cronograma" pequeno className="hidden sm:inline-flex">
-                Próximos cursos
+              <Acao href={cta.href} className="hidden !min-h-11 sm:inline-flex">
+                {cta.rotulo}
               </Acao>
               <button
                 ref={botaoRef}
@@ -110,13 +106,13 @@ export function Topo({ nav }: { nav: ItemNav[] }) {
             </div>
           </div>
         </div>
-        <motion.div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[var(--ouro)]" style={{ scaleX: progresso }} />
+        <div aria-hidden="true" className="ge-progresso absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[var(--ouro)]" />
       </header>
 
       <div id="ge-menu" ref={menuRef} className="ge-menu text-white lg:hidden" data-aberto={aberto} aria-hidden={!aberto} {...(!aberto ? { inert: true } : {})}>
         <nav aria-label="Menu" className={`${PX} flex h-full flex-col justify-between pb-10 pt-28`}>
           <ul className="space-y-1">
-            {[{ href: "#cronograma", rotulo: "Próximos cursos" }, ...nav].map((n, i) => (
+            {[cta, ...nav.filter((x) => x.href !== cta.href)].map((n, i) => (
               <li key={n.href} className="border-b border-white/10">
                 <a href={n.href} onClick={ir(n.href)} className="flex items-baseline gap-4 py-4 text-[2rem] font-semibold tracking-[-0.03em]">
                   <span className="ge-rotulo text-[var(--ouro)]">{String(i + 1).padStart(2, "0")}</span>

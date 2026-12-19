@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { CURSOS, DOCENTES, INSTITUICAO, MIDIAS, TURMAS, pronto, type Turma } from "./dados";
-import { acaoDaTurma, classificar, diaDaTurma, diaSP, periodo, validarTurma } from "./cronograma";
+import { acaoDaTurma, classificar, dataCurta, diaDaTurma, diaSP, periodo, validarTurma } from "./cronograma";
 
 const t = (over: Partial<Turma> & Pick<Turma, "id">): Turma => ({
   courseId: "puncao-coleta",
@@ -89,18 +89,25 @@ describe("cronograma · textos e ações", () => {
     expect(periodo({ startDate: "2026-12-30T08:00:00-03:00", endDate: "2027-01-02T17:00:00-03:00" })).toBe("30 de dezembro de 2026 a 2 de janeiro de 2027");
   });
 
-  it("CTA só aponta para destinos reais", () => {
+  it("CTA só aponta para destinos reais, ou não existe", () => {
     const aberta = t({ id: "a", status: "open", startDate: "2027-01-10T08:00:00-03:00", registrationUrl: "https://exemplo.org/i" });
-    expect(acaoDaTurma(aberta, puncao, null)).toMatchObject({ rotulo: "Inscrever-se", href: "https://exemplo.org/i", externo: true });
+    expect(acaoDaTurma(aberta, puncao, null)).toEqual({ rotulo: "Inscrever-se", href: "https://exemplo.org/i" });
 
     const conf = t({ id: "b", status: "confirmed", startDate: "2027-01-10T08:00:00-03:00" });
-    expect(acaoDaTurma(conf, puncao, null)).toMatchObject({ rotulo: "Ver informações", href: "#contato", externo: false });
-    const wa = acaoDaTurma(conf, puncao, "5551999999999");
+    expect(acaoDaTurma(conf, puncao, null)).toBeNull();
+    const wa = acaoDaTurma(conf, puncao, "5551999999999")!;
+    expect(wa.rotulo).toBe("Ver informações");
     expect(wa.href).toMatch(/^https:\/\/wa\.me\/5551999999999\?text=/);
     expect(decodeURIComponent(wa.href)).toContain("Punção e Coleta de Sangue (10 de janeiro de 2027)");
 
-    expect(acaoDaTurma(null, puncao, null)).toMatchObject({ rotulo: "Consultar próxima turma", href: "#contato" });
-    expect(acaoDaTurma(t({ id: "c" }), puncao, null).rotulo).toBe("Consultar próxima turma");
+    expect(acaoDaTurma(null, puncao, null)).toBeNull();
+    expect(acaoDaTurma(null, puncao, "5551999999999")!.rotulo).toBe("Consultar próxima turma");
+    expect(acaoDaTurma(t({ id: "c", contactUrl: "https://exemplo.org/c" }), puncao, null)).toEqual({ rotulo: "Consultar próxima turma", href: "https://exemplo.org/c" });
+  });
+
+  it("data curta sempre com ano", () => {
+    expect(dataCurta("2027-01-16T08:00:00-03:00")).toBe("16 jan 2027");
+    expect(dataCurta(null)).toBeNull();
   });
 });
 

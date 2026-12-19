@@ -92,6 +92,12 @@ export function periodo(t: Pick<Turma, "startDate" | "endDate">): string | null 
   return `${dia(a)} a ${dia(b)} de ${a.mesLongo} de ${a.ano}`;
 }
 
+/** "16 jan 2027" */
+export function dataCurta(iso: string | null) {
+  const p = partes(iso);
+  return p ? `${Number(p.dia)} ${p.mes.toLowerCase()} ${p.ano}` : null;
+}
+
 export const ROTULO_STATUS: Record<StatusTurma, string> = {
   confirmed: "Confirmado",
   open: "Inscrições abertas",
@@ -112,28 +118,22 @@ export function mensagemConsulta(titulo: string, quando?: string | null) {
   return quando ? `Olá! Gostaria de informações sobre a turma de ${titulo} (${quando}).` : `Olá! Gostaria de saber sobre a próxima turma de ${titulo}.`;
 }
 
-export type Acao = {
-  rotulo: string;
-  /** Destino real: link externo, ou âncora do contato (com o curso registrado na página). */
-  href: string;
-  externo: boolean;
-  cursoId: string;
-};
+export type Acao = { rotulo: string; href: string };
 
 /**
- * CTA de uma turma ou curso:
+ * CTA de uma turma ou curso, SEMPRE com destino real (link de inscrição, link da turma ou WhatsApp oficial):
  *  · com `registrationUrl` → "Inscrever-se";
- *  · confirmada/aberta → "Ver informações" (contactUrl, WhatsApp oficial ou bloco de contato);
+ *  · confirmada/aberta → "Ver informações";
  *  · planejada ou só o curso → "Consultar próxima turma".
+ * Sem nenhum destino real, devolve `null`: o botão não é exibido.
  */
-export function acaoDaTurma(t: Turma | null, curso: Curso, whatsapp: string | null = INSTITUICAO.contatos.whatsapp): Acao {
-  if (t?.registrationUrl) return { rotulo: "Inscrever-se", href: t.registrationUrl, externo: true, cursoId: curso.id };
+export function acaoDaTurma(t: Turma | null, curso: Curso, whatsapp: string | null = INSTITUICAO.contatos.whatsapp): Acao | null {
+  if (t?.registrationUrl) return { rotulo: "Inscrever-se", href: t.registrationUrl };
   const confirmada = t && (t.status === "confirmed" || t.status === "open") && diaDaTurma(t.startDate);
   const rotulo = confirmada ? "Ver informações" : "Consultar próxima turma";
-  if (t?.contactUrl) return { rotulo, href: t.contactUrl, externo: true, cursoId: curso.id };
+  if (t?.contactUrl) return { rotulo, href: t.contactUrl };
   const wa = linkWhatsapp(mensagemConsulta(t?.title ?? curso.titulo, confirmada && t ? periodo(t) : null), whatsapp);
-  if (wa) return { rotulo, href: wa, externo: true, cursoId: curso.id };
-  return { rotulo, href: "#contato", externo: false, cursoId: curso.id };
+  return wa ? { rotulo, href: wa } : null;
 }
 
 /** Turma mais próxima de um curso (para "Consultar próximas turmas" no bloco de formações). */

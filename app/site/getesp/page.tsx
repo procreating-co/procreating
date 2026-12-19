@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Instrument_Serif } from "next/font/google";
 import { SiteGetesp } from "@/components/site-getesp/getesp";
 import { INSTITUICAO, ROTA, SITE_URL, pronto } from "@/components/site-getesp/dados";
 import { diaSP } from "@/components/site-getesp/cronograma";
@@ -10,8 +11,11 @@ import { diaSP } from "@/components/site-getesp/cronograma";
  */
 export const revalidate = 3600;
 
+/** Serifada de acento, carregada só nesta rota (o layout raiz e as outras páginas não mudam). */
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--font-ge-serif", display: "swap" });
+
 const titulo = `${INSTITUICAO.sigla} | Cursos e treinamentos em saúde`;
-const descricao = "Cursos e treinamentos em saúde que conectam aprendizado, desenvolvimento técnico e experiências práticas de capacitação.";
+const descricao = "Cursos e treinamentos práticos em saúde e prevenção. Urgência e emergência, procedimentos e prática clínica.";
 const indexar = pronto();
 
 export const metadata: Metadata = {
@@ -27,5 +31,5 @@ export const metadata: Metadata = {
 export const viewport = { themeColor: "#071B40" };
 
 export default function GetespPage() {
-  return <SiteGetesp hojeServidor={diaSP(new Date())} />;
+  return <SiteGetesp hojeServidor={diaSP(new Date())} classeFonte={serif.variable} />;
 }

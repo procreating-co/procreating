@@ -1,33 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { useSyncExternalStore, type ReactNode } from "react";
-import { CURSOS, INSTITUICAO, type Curso, type Midia } from "./dados";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
+import { INSTITUICAO, type Curso, type Midia } from "./dados";
 
-export const EASE = [0.22, 1, 0.36, 1] as const;
 export const PX = "px-5 sm:px-8 lg:px-12";
-export const WRAP = "mx-auto w-full max-w-[1400px]";
-
-// ───────────────────────────── Curso em consulta (compartilhado entre blocos) ─────────────────────────────
-
-let consultaAtual: string | null = null;
-const ouvintes = new Set<() => void>();
-export function definirConsulta(cursoId: string | null) {
-  consultaAtual = cursoId;
-  ouvintes.forEach((f) => f());
-}
-export function useConsulta(): Curso | null {
-  const id = useSyncExternalStore(
-    (f) => {
-      ouvintes.add(f);
-      return () => ouvintes.delete(f);
-    },
-    () => consultaAtual,
-    () => null,
-  );
-  return CURSOS.find((c) => c.id === id) ?? null;
-}
+export const WRAP = "mx-auto w-full max-w-[1360px]";
 
 /** Rola até uma âncora respeitando "movimento reduzido". */
 export function irPara(id: string) {
@@ -35,41 +13,70 @@ export function irPara(id: string) {
   if (!el) return;
   const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   el.scrollIntoView({ behavior: reduzido ? "auto" : "smooth", block: "start" });
+  history.replaceState(null, "", `#${id}`);
+}
+
+/**
+ * Um único observador para todo o site: marca `.ge-visivel` em `.ge-revela` e `.ge-revela-linhas`.
+ * O que já está na tela ao carregar é marcado antes de ativar o modo animado (sem piscar).
+ */
+export function useRevelar(raiz: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = raiz.current;
+    if (!el) return;
+    const alvos = Array.from(el.querySelectorAll<HTMLElement>(".ge-revela, .ge-revela-linhas"));
+    const h = window.innerHeight;
+    alvos.forEach((a) => {
+      const r = a.getBoundingClientRect();
+      if (r.top < h * 0.92 && r.bottom > 0) a.classList.add("ge-visivel");
+    });
+    el.classList.add("ge-js");
+    const io = new IntersectionObserver(
+      (entradas) =>
+        entradas.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("ge-visivel");
+            io.unobserve(e.target);
+          }
+        }),
+      { rootMargin: "0px 0px -8% 0px" },
+    );
+    alvos.filter((a) => !a.classList.contains("ge-visivel")).forEach((a) => io.observe(a));
+    return () => io.disconnect();
+  }, [raiz]);
 }
 
 // ───────────────────────────── Tipografia ─────────────────────────────
 
-/** M01 · título em linhas que sobem por trás de uma máscara, ao entrar na tela. */
-const LINHA = { fora: { y: "106%" }, dentro: (i: number) => ({ y: "0%", transition: { duration: 1, delay: i * 0.08, ease: EASE } }) };
-export function Linhas({ linhas, className = "", id, as = "h2" }: { linhas: string[]; className?: string; id?: string; as?: "h2" | "h3" | "p" }) {
-  const Tag = as === "h2" ? motion.h2 : as === "h3" ? motion.h3 : motion.p;
+/** Título em linhas que sobem por trás de uma máscara ao entrar na tela (M01). */
+export function Linhas({ linhas, className = "", id, as: Tag = "h2" }: { linhas: ReactNode[]; className?: string; id?: string; as?: "h2" | "h3" }) {
   return (
-    <Tag id={id} className={className} initial="fora" whileInView="dentro" viewport={{ once: true, margin: "-6%" }}>
+    <Tag id={id} className={`ge-revela-linhas ${className}`}>
       {linhas.map((l, i) => (
-        <span key={l} className="ge-linha">
-          <motion.span className="block" variants={LINHA} custom={i}>
-            {l}{" "}
-          </motion.span>
+        <span key={i} className="ge-linha">
+          <span className="block" style={{ ["--i" as string]: i } as CSSProperties}>
+            {l}
+          </span>
         </span>
       ))}
     </Tag>
   );
 }
 
-export function Reveal({ children, delay = 0, className, y = 24 }: { children: ReactNode; delay?: number; className?: string; y?: number }) {
+export function Revela({ children, className = "", atraso = 0, as: Tag = "div" }: { children: ReactNode; className?: string; atraso?: number; as?: "div" | "p" | "li" }) {
   return (
-    <motion.div className={className} initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-8%" }} transition={{ duration: 0.85, delay, ease: EASE }}>
+    <Tag className={`ge-revela ${className}`} style={{ ["--d" as string]: `${atraso}s` } as CSSProperties}>
       {children}
-    </motion.div>
+    </Tag>
   );
 }
 
-/** Rótulo do capítulo: "01 / AGENDA GETESP". */
-export function Capitulo({ n, children, claro = false, sobreCor = false }: { n: string; children: ReactNode; claro?: boolean; sobreCor?: boolean }) {
+/** Rótulo do capítulo: "01 — Cursos". */
+export function Capitulo({ n, children, claro = false }: { n: string; children: ReactNode; claro?: boolean }) {
   return (
-    <p className={`ge-rotulo flex items-center gap-3 ${claro ? "text-[var(--tinta-suave)]" : sobreCor ? "text-white" : "text-[var(--gelo)]"}`}>
-      <span className={claro ? "text-[var(--azul)]" : sobreCor ? "text-white" : "text-[var(--ouro)]"}>{n}</span>
-      <span aria-hidden="true" className={`h-px w-8 ${claro ? "bg-[var(--azul)]/30" : sobreCor ? "bg-white/60" : "bg-[var(--ouro)]/60"}`} />
+    <p className={`ge-rotulo flex items-center gap-3 ${claro ? "text-[var(--tinta-suave)]" : "text-[var(--gelo)]"}`}>
+      <span className={claro ? "text-[var(--azul)]" : "text-[var(--ouro)]"}>{n}</span>
+      <span aria-hidden="true" className={`h-px w-8 ${claro ? "bg-[var(--ouro)]" : "bg-[var(--ouro)]/70"}`} />
       <span>{children}</span>
     </p>
   );
@@ -79,54 +86,29 @@ export function Capitulo({ n, children, claro = false, sobreCor = false }: { n: 
 
 export function Seta() {
   return (
-    <span aria-hidden="true" className="ge-seta">
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-        <path d="M1 6h9.5M6.5 2 10.5 6l-4 4" stroke="currentColor" strokeWidth="1.6" />
-      </svg>
-    </span>
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+      <path d="M1.5 8h12M9 3.5 13.5 8 9 12.5" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
   );
 }
 
-type Tipo = "principal" | "contorno" | "azul" | "branco";
+type Tipo = "principal" | "contorno" | "branco";
 
-/**
- * Botão-link. Destinos internos (`#ancora`) rolam suavemente; `cursoId` registra o curso de interesse
- * para o bloco de contato. Externos abrem em nova aba.
- */
-export function Acao({
-  href,
-  children,
-  tipo = "principal",
-  className = "",
-  externo = false,
-  cursoId,
-  pequeno = false,
-  rotuloAcessivel,
-}: {
-  href: string;
-  children: ReactNode;
-  tipo?: Tipo;
-  className?: string;
-  externo?: boolean;
-  cursoId?: string;
-  pequeno?: boolean;
-  rotuloAcessivel?: string;
-}) {
+/** Botão-link. Âncoras internas rolam suavemente; links externos abrem em nova aba. */
+export function Acao({ href, children, tipo = "principal", className = "", rotuloAcessivel }: { href: string; children: ReactNode; tipo?: Tipo; className?: string; rotuloAcessivel?: string }) {
+  const interno = href.startsWith("#");
   return (
     <a
       href={href}
       data-tipo={tipo}
       aria-label={rotuloAcessivel}
-      {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      {...(!interno && /^https?:/.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       onClick={(e) => {
-        if (cursoId) definirConsulta(cursoId);
-        if (!externo && href.startsWith("#")) {
-          e.preventDefault();
-          irPara(href.slice(1));
-          history.replaceState(null, "", href);
-        }
+        if (!interno) return;
+        e.preventDefault();
+        irPara(href.slice(1));
       }}
-      className={`ge-acao ${pequeno ? "ge-acao-p" : ""} ${className}`}
+      className={`ge-acao ${className}`}
     >
       <span>{children}</span>
       <Seta />
@@ -136,15 +118,15 @@ export function Acao({
 
 // ───────────────────────────── Marca ─────────────────────────────
 
-/** Logo oficial quando existir; até lá, marca tipográfica (sem desenhar um logo novo). */
-export function Marca({ claro = false, compacta = false }: { claro?: boolean; compacta?: boolean }) {
-  const logo = INSTITUICAO.logo;
-  if (logo) return <Image src={logo.src} alt={logo.alt} width={logo.largura} height={logo.altura} className="h-9 w-auto" priority />;
+/** Brasão oficial quando existir; até lá, só a sigla em texto (o brasão nunca é redesenhado). */
+export function Marca({ compacta = false }: { compacta?: boolean }) {
+  const b = INSTITUICAO.brasao;
   return (
-    <span className={`flex items-center gap-3 ${claro ? "text-[var(--azul)]" : "text-white"}`}>
-      <span className="text-[22px] font-semibold tracking-[-0.04em]">{INSTITUICAO.sigla}</span>
+    <span className="flex items-center gap-3 text-white">
+      {b && <Image src={b.src} alt="" width={b.largura} height={b.altura} className="h-10 w-auto" priority />}
+      <span className="text-[21px] font-semibold tracking-[-0.03em]">{INSTITUICAO.sigla}</span>
       {!compacta && (
-        <span aria-hidden="true" className={`hidden border-l pl-3 text-[10.5px] leading-[1.25] sm:block ${claro ? "border-[var(--azul)]/25 text-[var(--tinta-suave)]" : "border-white/25 text-white/70"}`}>
+        <span aria-hidden="true" className="hidden border-l border-[var(--ouro)]/40 pl-3 text-[10.5px] leading-[1.3] text-white/70 sm:block">
           Ensino e Treinamento
           <br />
           em Saúde e Prevenção
@@ -156,38 +138,53 @@ export function Marca({ claro = false, compacta = false }: { claro?: boolean; co
 
 // ───────────────────────────── Mídia ─────────────────────────────
 
-export function Foto({ midia, sizes, prioridade = false, className = "object-cover" }: { midia: Midia; sizes: string; prioridade?: boolean; className?: string }) {
+/** Foto ou vídeo real, com o mesmo estado de carregamento em todo o site. Vídeo sempre com controles. */
+export function Midia({ midia, sizes, prioridade = false, className = "object-cover" }: { midia: Midia; sizes: string; prioridade?: boolean; className?: string }) {
+  const [ok, setOk] = useState(false);
   if (midia.tipo === "video")
-    return <video src={midia.src} poster={midia.poster} muted playsInline autoPlay loop preload="metadata" aria-label={midia.alt} className={`absolute inset-0 size-full ${className}`} />;
-  return <Image src={midia.src} alt={midia.alt} fill sizes={sizes} priority={prioridade} className={className} />;
+    return (
+      <video
+        src={midia.src}
+        poster={midia.poster}
+        controls
+        muted
+        playsInline
+        preload="metadata"
+        aria-label={midia.alt}
+        onLoadedData={() => setOk(true)}
+        data-carregada={ok || !!midia.poster}
+        className={`ge-midia absolute inset-0 size-full ${className}`}
+      />
+    );
+  return <Image src={midia.src} alt={midia.alt} fill sizes={sizes} priority={prioridade} onLoad={() => setOk(true)} data-carregada={ok} className={`ge-midia ${className}`} />;
 }
 
 /**
- * Placa gráfica de um curso sem fotografia: padrão de linhas próprio de cada curso, o número e o nome.
+ * Placa gráfica de um curso sem fotografia: padrão de linhas próprio de cada curso e o número.
  * É uma composição de marca, não uma foto: nunca se passa por registro real.
  */
-export function Placa({ curso, indice, tom = "azul" }: { curso: Curso; indice: number; tom?: "azul" | "gelo" }) {
+export function Placa({ curso, indice }: { curso: Curso; indice: number }) {
   const angulo = [18, -24, 62, -58, 4][indice % 5];
   const passo = [14, 18, 11, 16, 20][indice % 5];
-  const azul = tom === "azul";
+  // id único por instância: a mesma placa aparece no desktop e no mobile (um deles em display:none).
+  const uid = `${curso.id}-${useId().replace(/:/g, "")}`;
   return (
-    <div aria-hidden="true" className={`ge-placa ${azul ? "bg-[var(--azul-2)] text-white" : "bg-[var(--gelo)] text-[var(--azul)]"}`}>
+    <div aria-hidden="true" className="ge-placa bg-[var(--azul-2)] text-white">
       <svg className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 300">
         <defs>
-          <pattern id={`ge-p-${curso.id}-${tom}`} width={passo} height={passo} patternUnits="userSpaceOnUse" patternTransform={`rotate(${angulo})`}>
-            <line x1="0" y1="0" x2="0" y2={passo} stroke="currentColor" strokeOpacity={azul ? 0.16 : 0.18} strokeWidth="1" />
+          <pattern id={`ge-p-${uid}`} width={passo} height={passo} patternUnits="userSpaceOnUse" patternTransform={`rotate(${angulo})`}>
+            <line x1="0" y1="0" x2="0" y2={passo} stroke="currentColor" strokeOpacity="0.13" strokeWidth="1" />
           </pattern>
-          <radialGradient id={`ge-r-${curso.id}-${tom}`} cx="0.7" cy="0.3" r="0.8">
-            <stop offset="0" stopColor={azul ? "#000080" : "#ffffff"} stopOpacity="0.9" />
-            <stop offset="1" stopColor={azul ? "#000080" : "#ffffff"} stopOpacity="0" />
+          <radialGradient id={`ge-r-${uid}`} cx="0.72" cy="0.28" r="0.85">
+            <stop offset="0" stopColor="#000080" stopOpacity="0.95" />
+            <stop offset="1" stopColor="#000080" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <rect width="400" height="300" fill={`url(#ge-r-${curso.id}-${tom})`} />
-        <rect width="400" height="300" fill={`url(#ge-p-${curso.id}-${tom})`} />
-        <circle cx={300 - indice * 22} cy={90 + indice * 18} r="46" fill="none" stroke="#F0A900" strokeWidth="1.2" />
-        <circle cx={300 - indice * 22} cy={90 + indice * 18} r="4" fill="#F0A900" />
+        <rect width="400" height="300" fill={`url(#ge-r-${uid})`} />
+        <rect width="400" height="300" fill={`url(#ge-p-${uid})`} />
+        <circle cx={290 - indice * 20} cy={96 + indice * 16} r="48" fill="none" stroke="#F0A900" strokeOpacity="0.8" strokeWidth="1" />
+        <circle cx={290 - indice * 20} cy={96 + indice * 16} r="3.5" fill="#F0A900" />
       </svg>
-      <span className="ge-mono absolute right-4 top-3 text-[64px] font-medium leading-none tracking-[-0.06em] opacity-20 sm:text-[88px]">{String(indice + 1).padStart(2, "0")}</span>
     </div>
   );
 }

@@ -94,8 +94,11 @@ export type Etapa = { id: string; n: string; nome: string; texto: string; midia:
 export const INSTITUICAO = {
   sigla: "GETESP",
   nome: "Grupo de Ensino e Treinamento em Saúde e Prevenção",
-  /** Logo oficial (arquivo em `public/`). `null` até receber o arquivo: a página usa a marca tipográfica. */
-  logo: null as { src: string; alt: string; largura: number; altura: number } | null,
+  /**
+   * Brasão oficial (SVG ou PNG em `public/images/site-getesp/`). `null` até receber o arquivo: a página usa
+   * a sigla em texto e o símbolo genérico da saúde (Bastão de Asclépio). Nunca redesenhar o brasão.
+   */
+  brasao: null as { src: string; alt: string; largura: number; altura: number } | null,
   /** Fatos documentados na proposta aprovada. Não acrescentar números sem fonte. */
   fatos: [
     { valor: "2008", rotulo: "Início da trajetória" },
@@ -118,8 +121,8 @@ export const INSTITUICAO = {
 // ───────────────────────────── Cursos ─────────────────────────────
 
 export const CATEGORIAS: Categoria[] = [
-  { id: "urgencia-emergencia", nome: "Urgência e Emergência", resumo: "Atendimento inicial, suporte básico de vida e situações clínicas que exigem resposta rápida." },
-  { id: "procedimentos-pratica-clinica", nome: "Procedimentos e Prática Clínica", resumo: "Procedimentos da rotina assistencial, com foco na técnica e na segurança da prática." },
+  { id: "urgencia-emergencia", nome: "Urgência e Emergência", resumo: "Atendimento inicial e suporte à vida." },
+  { id: "procedimentos-pratica-clinica", nome: "Procedimentos e Prática Clínica", resumo: "Técnica para a rotina assistencial." },
 ];
 
 export const CURSOS: Curso[] = [
@@ -188,9 +191,9 @@ export const TURMAS: Turma[] = [];
 // ───────────────────────────── Metodologia, mídias, docentes ─────────────────────────────
 
 export const ETAPAS: Etapa[] = [
-  { id: "conhecer", n: "01", nome: "Conhecer", texto: "Fundamentos e conhecimentos que orientam o aprendizado.", midia: null },
-  { id: "praticar", n: "02", nome: "Praticar", texto: "Exercícios, demonstrações e atividades práticas conforme a proposta de cada treinamento.", midia: null },
-  { id: "desenvolver", n: "03", nome: "Desenvolver", texto: "Aperfeiçoamento de conhecimentos e habilidades relacionados à atuação profissional.", midia: null },
+  { id: "conhecer", n: "01", nome: "Conhecer", texto: "Os fundamentos de cada procedimento.", midia: null },
+  { id: "praticar", n: "02", nome: "Praticar", texto: "Exercícios e demonstrações com equipamentos e simuladores.", midia: null },
+  { id: "desenvolver", n: "03", nome: "Desenvolver", texto: "Segurança técnica para a atuação profissional.", midia: null },
 ];
 
 export const MIDIAS = {
