@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { track } from "@vercel/analytics";
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { INSTITUICAO, type Midia } from "./dados";
 
@@ -24,7 +25,7 @@ export function useRevelar(raiz: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = raiz.current;
     if (!el) return;
-    const alvos = Array.from(el.querySelectorAll<HTMLElement>(".ge-revela, .ge-foto"));
+    const alvos = Array.from(el.querySelectorAll<HTMLElement>(".ge-revela, .ge-foto, .ge-revela-linhas"));
     const h = window.innerHeight;
     alvos.forEach((a) => {
       const r = a.getBoundingClientRect();
@@ -54,6 +55,35 @@ export function Revela({ children, className = "", atraso = 0, as: Tag = "div", 
   );
 }
 
+/** Medição de cliques (Vercel Analytics, já ativo no layout raiz). Nunca quebra a navegação. */
+export function rastrear(evento: string, dados?: Record<string, string>) {
+  try {
+    track(evento, dados);
+  } catch {
+    /* sem analytics: ignora */
+  }
+}
+
+/** Título em linhas que sobem por trás de uma máscara ao entrar na tela. */
+export function Linhas({ linhas, className = "", id, as: Tag = "h2" }: { linhas: ReactNode[]; className?: string; id?: string; as?: "h1" | "h2" | "h3" }) {
+  return (
+    <Tag id={id} className={`ge-revela-linhas ${className}`}>
+      {linhas.map((l, i) => (
+        <span key={i} className="ge-linha">
+          <span className="block" style={{ ["--i" as string]: i } as CSSProperties}>
+            {l}
+          </span>
+        </span>
+      ))}
+    </Tag>
+  );
+}
+
+/** Rótulo curto em caixa alta acima de um título (eyebrow). */
+export function Rotulo({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return <p className={`ge-rotulo ${className}`}>{children}</p>;
+}
+
 /** Marca vermelha de abertura de seção. */
 export function Marcador({ branco = false }: { branco?: boolean }) {
   return <span aria-hidden="true" className={`mb-7 block h-[3px] w-10 ${branco ? "bg-white" : "bg-[var(--vermelho)]"}`} />;
@@ -73,7 +103,7 @@ export function Seta({ direcao = "direita" }: { direcao?: "direita" | "esquerda"
 type Tipo = "principal" | "contorno" | "branco";
 
 /** Botão-link. Âncoras internas rolam suavemente; links externos abrem em nova aba. */
-export function Acao({ href, children, tipo = "principal", className = "", rotuloAcessivel, seta = "direita" }: { href: string; children: ReactNode; tipo?: Tipo; className?: string; rotuloAcessivel?: string; seta?: "direita" | "baixo" }) {
+export function Acao({ href, children, tipo = "principal", className = "", rotuloAcessivel, seta = "direita", evento }: { href: string; children: ReactNode; tipo?: Tipo; className?: string; rotuloAcessivel?: string; seta?: "direita" | "baixo"; evento?: [string, Record<string, string>?] }) {
   const interno = href.startsWith("#");
   return (
     <a
@@ -82,6 +112,7 @@ export function Acao({ href, children, tipo = "principal", className = "", rotul
       aria-label={rotuloAcessivel}
       {...(!interno && /^https?:/.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       onClick={(e) => {
+        if (evento) rastrear(evento[0], evento[1]);
         if (!interno) return;
         e.preventDefault();
         irPara(href.slice(1));

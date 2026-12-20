@@ -101,8 +101,8 @@ export const INSTITUICAO = {
    */
   brasao: null as { src: string; alt: string; largura: number; altura: number } | null,
   contatos: {
-    /** Só dígitos com DDI e DDD, ex.: "5551999999999". */
-    whatsapp: null as string | null,
+    /** Só dígitos com DDI e DDD. (51) 99336-5261: número público da GETESP, confirmado para o site em 2026-12-19. */
+    whatsapp: "5551993365261" as string | null,
     telefone: null as string | null,
     email: null as string | null,
     /** Endereço completo, como deve aparecer no site. */
@@ -112,6 +112,14 @@ export const INSTITUICAO = {
   /** Redes oficiais confirmadas: { nome: "Instagram", url: "https://instagram.com/..." }. */
   redes: [] as { nome: string; url: string }[],
 };
+
+/**
+ * PENDÊNCIAS INSTITUCIONAIS — nada disto aparece no site até confirmação do Marcelo:
+ *  · Início da trajetória: o site antigo dizia 2008; uma apresentação pública fala em cursos desde 2010.
+ *  · Números do planejamento: ~15 instrutores, 16 simuladores de RCP, turma de 42 alunos em Erechim.
+ * Confirmados, entram em `INDICADORES` e o bloco "A GETESP" ganha a composição de números.
+ */
+export const INDICADORES: { valor: string; rotulo: string }[] = [];
 
 // ───────────────────────────── Cursos ─────────────────────────────
 
@@ -186,12 +194,14 @@ export const TURMAS: Turma[] = [];
 // ───────────────────────────── Metodologia, mídias, docentes ─────────────────────────────
 
 export const ETAPAS: Etapa[] = [
-  { id: "aprendizado", n: "01", nome: "Aprendizado", texto: "Conteúdo técnico e fundamentos do curso.", midia: null },
-  { id: "treinamento", n: "02", nome: "Treinamento", texto: "Exercícios, demonstrações e atividades práticas.", midia: null },
-  { id: "aplicacao", n: "03", nome: "Aplicação", texto: "Desenvolvimento das habilidades trabalhadas na capacitação.", midia: null },
+  { id: "teoria", n: "01", nome: "Teoria", texto: "Conhecimentos e fundamentos de cada curso.", midia: null },
+  { id: "treinamento", n: "02", nome: "Treinamento", texto: "Demonstrações, exercícios e prática supervisionada, conforme a capacitação.", midia: null },
+  { id: "simulacao", n: "03", nome: "Simulação", texto: "Aplicação dos conteúdos em atividades práticas e cenários simulados, quando previstos.", midia: null },
 ];
 
 export const MIDIAS = {
+  /** Depoimentos reais e autorizados (de preferência de alunos com mais de uma capacitação). */
+  depoimentos: [] as { nome: string; texto: string; cursos: string[]; foto: Midia | null }[],
   /** Vídeo ou foto do hero (treinamento real). Com vídeo, sem som e com poster. */
   hero: null as Midia | null,
   /** Foto do bloco "A GETESP" (escola, sala de aula, equipe). */
@@ -201,8 +211,35 @@ export const MIDIAS = {
   galeria: [] as Midia[],
 };
 
-/** Vazio: o bloco "Nossos instrutores" não aparece. */
+/** Vazio: o bloco "Corpo docente e direção" não aparece (junto com `DIRECAO`). */
 export const DOCENTES: Docente[] = [];
+
+/**
+ * Direção / gestão (ex.: Marcelo Gomes). Só com cargo, trajetória e foto confirmados; use o vídeo
+ * institucional da trajetória quando existir. Nada de dados biográficos inventados.
+ */
+export const DIRECAO: (Docente & { cargo: string; trajetoria: string | null; video: Midia | null })[] = [];
+
+// ───────────────────────────── Certificação ─────────────────────────────
+
+/** Condições de certificação de UM curso. Só com documentação da GETESP; nunca generalizar entre cursos. */
+export type Certificado = {
+  tipo: string;
+  emissor: string;
+  cargaHoraria: string | null;
+  criterios: string | null;
+  avaliacao: string | null;
+};
+
+export const CERTIFICACAO = {
+  /**
+   * Reprodução REAL e autorizada de um certificado GETESP, com dados pessoais ocultados (imagem em
+   * `public/images/site-getesp/`). `null`: o bloco mostra só o texto. Nunca um certificado fictício.
+   */
+  documento: null as Midia | null,
+  /** Por curso (id do curso → condições). Vazio: nada é afirmado sobre carga horária ou critérios. */
+  porCurso: {} as Record<string, Certificado>,
+};
 
 // ───────────────────────────── Endereços ─────────────────────────────
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, Inter } from "next/font/google";
 import { SiteGetesp } from "@/components/site-getesp/getesp";
-import { INSTITUICAO, ROTA, SITE_URL, pronto } from "@/components/site-getesp/dados";
+import { CURSOS, INSTITUICAO, ROTA, SITE_URL, pronto } from "@/components/site-getesp/dados";
 import { diaSP } from "@/components/site-getesp/cronograma";
 
 /**
@@ -15,8 +15,8 @@ export const revalidate = 3600;
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-ge-titulo", display: "swap", axes: ["wdth"] });
 const inter = Inter({ subsets: ["latin"], variable: "--font-ge-texto", display: "swap" });
 
-const titulo = `${INSTITUICAO.sigla} | Cursos e treinamentos em saúde`;
-const descricao = "Formação prática em saúde. Cursos e treinamentos para estudantes, profissionais e equipes de saúde.";
+const titulo = `${INSTITUICAO.sigla} | Cursos e Treinamentos em Saúde`;
+const descricao = "Conheça os cursos presenciais e treinamentos práticos da GETESP. Capacitações em saúde, simulações e certificação conforme cada curso.";
 const indexar = pronto();
 
 export const metadata: Metadata = {
@@ -31,6 +31,31 @@ export const metadata: Metadata = {
 
 export const viewport = { themeColor: "#071B40" };
 
+/** Dados estruturados: só o que está confirmado (nome, endereço do site, cursos e WhatsApp). */
+function DadosEstruturados() {
+  const tel = INSTITUICAO.contatos.whatsapp;
+  const json = {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    name: INSTITUICAO.sigla,
+    alternateName: INSTITUICAO.nome,
+    url: `${SITE_URL}${ROTA}`,
+    ...(tel ? { telephone: `+${tel}` } : {}),
+    ...(INSTITUICAO.redes.length ? { sameAs: INSTITUICAO.redes.map((r) => r.url) } : {}),
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Cursos",
+      itemListElement: CURSOS.map((c) => ({ "@type": "Course", name: c.titulo, description: c.resumo, provider: { "@type": "Organization", name: INSTITUICAO.sigla } })),
+    },
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(json).replace(/</g, "\\u003c") }} />;
+}
+
 export default function GetespPage() {
-  return <SiteGetesp hojeServidor={diaSP(new Date())} classeFonte={`${archivo.variable} ${inter.variable}`} />;
+  return (
+    <>
+      <DadosEstruturados />
+      <SiteGetesp hojeServidor={diaSP(new Date())} classeFonte={`${archivo.variable} ${inter.variable}`} />
+    </>
+  );
 }

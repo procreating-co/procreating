@@ -188,3 +188,42 @@ describe("direção V4 (guardas do briefing)", () => {
     expect(JSON.stringify(INSTITUICAO)).not.toMatch(/2008|\+20/);
   });
 });
+
+describe("direção V5 (guardas do briefing)", () => {
+  const dir = path.join(__dirname);
+  const fontes = fs
+    .readdirSync(dir)
+    .filter((f) => /\.(tsx|ts|css)$/.test(f) && !f.endsWith(".test.ts"))
+    .map((f) => fs.readFileSync(path.join(dir, f), "utf8"))
+    .join("\n");
+  const pagina = fs.readFileSync(path.join(dir, "../../app/site/getesp/page.tsx"), "utf8");
+  // Só o texto visível: comentários (/* */ e //) ficam de fora, pois documentam as pendências.
+  const visivel = fontes.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+
+  it("nenhuma alegação de certificação ou reconhecimento sem comprovação", () => {
+    for (const proibido of [/MEC/, /internacional/i, /válido em todo/i, /habilitação profissional/i, /reconhecid[oa]/i, /credenciad[oa]/i]) {
+      expect(visivel).not.toMatch(proibido);
+    }
+  });
+
+  it("datas e números institucionais pendentes não são publicados", () => {
+    for (const pendente of [/\b2008\b/, /\b2010\b/, /15 instrutores/i, /16 simuladores/i, /42 alunos/i, /Erechim/i]) {
+      expect(visivel).not.toMatch(pendente);
+    }
+  });
+
+  it("WhatsApp confirmado gera CTA contextual para cada curso", () => {
+    expect(INSTITUICAO.contatos.whatsapp).toBe("5551993365261");
+    for (const c of CURSOS) {
+      const a = acaoDaTurma(null, c)!;
+      expect(a.rotulo).toBe("Consultar próxima turma");
+      expect(decodeURIComponent(a.href)).toContain(c.titulo);
+      expect(a.href.startsWith("https://wa.me/5551993365261?text=")).toBe(true);
+    }
+  });
+
+  it("metadados conforme o briefing", () => {
+    expect(pagina).toContain("Cursos e Treinamentos em Saúde");
+    expect(pagina).toContain("Conheça os cursos presenciais e treinamentos práticos da GETESP. Capacitações em saúde, simulações e certificação conforme cada curso.");
+  });
+});

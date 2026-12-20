@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { CATEGORIAS, type Curso } from "./dados";
+import { CATEGORIAS, CURSOS, type CategoriaId, type Curso } from "./dados";
 import { ROTULO_STATUS, acaoDaTurma, cursosNaAgenda, dataCurta, local, periodo, type Classificacao, type CursoNaAgenda } from "./cronograma";
-import { Acao, Marcador, Midia, Placa, PX, Revela, Seta, WRAP } from "./primitivos";
+import { Acao, Marcador, Midia, Placa, PX, Revela, Seta, WRAP, rastrear } from "./primitivos";
 
+/** Posição fixa de cada curso no catálogo: a composição gráfica do curso não muda ao filtrar. */
+const CATALOGO = CURSOS.map((c) => c.id);
 const categoria = (c: Curso) => CATEGORIAS.find((x) => x.id === c.categoria)?.nome ?? "";
 const nn = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -45,17 +47,55 @@ function Horizontal({ itens, ativo, ativar }: { itens: CursoNaAgenda[]; ativo: n
     ativar((alvo + itens.length) % itens.length, true);
   };
 
+  // Arraste horizontal (mouse ou caneta): troca de curso. Um arraste nunca vira clique.
+  const toque = useRef<{ x: number; y: number } | null>(null);
+  const arrastou = useRef(false);
+  const inicio = (e: PointerEvent) => {
+    toque.current = { x: e.clientX, y: e.clientY };
+    arrastou.current = false;
+  };
+  const fim = (e: PointerEvent) => {
+    const ini = toque.current;
+    toque.current = null;
+    if (!ini) return;
+    const dx = e.clientX - ini.x;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(e.clientY - ini.y) * 1.4) return;
+    arrastou.current = true;
+    const alvo = Math.min(itens.length - 1, Math.max(0, ativo + (dx < 0 ? 1 : -1)));
+    if (alvo !== ativo) ativar(alvo);
+  };
+  // Parallax da imagem do painel ativo, seguindo o ponteiro (só mouse; nada no toque).
+  const mover = (e: PointerEvent<HTMLLIElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    e.currentTarget.style.setProperty("--py", ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
+
   return (
-    <ul className="ge-acc">
+    <ul
+      className="ge-acc select-none"
+      onPointerDown={inicio}
+      onPointerUp={fim}
+      onPointerCancel={() => (toque.current = null)}
+      onClickCapture={(e) => {
+        if (!arrastou.current) return;
+        arrastou.current = false;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+    >
       {itens.map((item, i) => {
         const on = i === ativo;
         const { curso } = item;
         const acao = acaoDaTurma(item.turmas[0] ?? null, curso);
         const t = item.turmas[0];
         return (
-          <li key={curso.id} className="ge-painel" data-ativo={on}>
+          <li key={curso.id} className="ge-painel" data-ativo={on} onPointerMove={on ? mover : undefined}>
             <div className="ge-painel-fundo">
-              <Fundo item={item} indice={i} sizes="(min-width: 1024px) 66vw, 100vw" />
+              <div className="ge-painel-paralaxe absolute inset-0">
+                <Fundo item={item} indice={CATALOGO.indexOf(curso.id)} sizes="(min-width: 1024px) 66vw, 100vw" />
+              </div>
             </div>
             <div className="ge-painel-veu" />
             <span aria-hidden="true" className="ge-painel-topo" />
@@ -100,7 +140,7 @@ function Horizontal({ itens, ativo, ativar }: { itens: CursoNaAgenda[]; ativo: n
                 <Situacao item={item} escuro />
               </div>
               {acao && (
-                <Acao href={acao.href} className="mt-8" rotuloAcessivel={`${acao.rotulo}: ${curso.titulo}`}>
+                <Acao href={acao.href} className="mt-8" rotuloAcessivel={`${acao.rotulo}: ${curso.titulo}`} evento={["getesp_whatsapp", { curso: curso.id, local: "cursos" }]}>
                   {acao.rotulo}
                 </Acao>
               )}
@@ -166,7 +206,7 @@ function Vertical({ itens, aberto, abrir }: { itens: CursoNaAgenda[]; aberto: nu
                     onPointerUp={(e) => fimToque(e, i)}
                     onPointerCancel={() => (toque.current = null)}
                   >
-                    <Fundo item={item} indice={i} sizes="100vw" />
+                    <Fundo item={item} indice={CATALOGO.indexOf(curso.id)} sizes="100vw" />
                     <p className="ge-rotulo absolute bottom-4 left-4 bg-[var(--azul)] px-2.5 py-1.5 !text-[11px] text-white">{categoria(curso)}</p>
                   </div>
                   <p className="ge-corpo mt-6 text-[var(--tinta-suave)]">{curso.resumo}</p>
@@ -174,7 +214,7 @@ function Vertical({ itens, aberto, abrir }: { itens: CursoNaAgenda[]; aberto: nu
                     <Situacao item={item} escuro={false} />
                   </div>
                   {acao && (
-                    <Acao href={acao.href} className="mt-7 w-full justify-between" rotuloAcessivel={`${acao.rotulo}: ${curso.titulo}`}>
+                    <Acao href={acao.href} className="mt-7 w-full justify-between" rotuloAcessivel={`${acao.rotulo}: ${curso.titulo}`} evento={["getesp_whatsapp", { curso: curso.id, local: "cursos" }]}>
                       {acao.rotulo}
                     </Acao>
                   )}
@@ -205,12 +245,21 @@ function Vertical({ itens, aberto, abrir }: { itens: CursoNaAgenda[]; aberto: nu
 
 /** 02 · Cursos e próximas turmas: catálogo e agenda num só lugar, sem lista repetida. */
 export function Cursos({ classificacao }: { classificacao: Classificacao }) {
-  const itens = useMemo(() => cursosNaAgenda(classificacao.proximas), [classificacao]);
+  const todos = useMemo(() => cursosNaAgenda(classificacao.proximas), [classificacao]);
+  const [area, setArea] = useState<CategoriaId | "todas">("todas");
+  const itens = useMemo(() => (area === "todas" ? todos : todos.filter((i) => i.curso.categoria === area)), [todos, area]);
   const [ativo, setAtivo] = useState(0);
   const [aberto, setAberto] = useState(0);
 
+  const filtrar = (a: CategoriaId | "todas") => {
+    setArea(a);
+    setAtivo(0);
+    setAberto(0);
+  };
+
   const ativar = (i: number, focar = false) => {
     setAtivo(i);
+    rastrear("getesp_curso", { curso: itens[i].curso.id });
     if (focar) document.getElementById(`ge-cd-b-${itens[i].curso.id}`)?.focus();
   };
 
@@ -235,11 +284,11 @@ export function Cursos({ classificacao }: { classificacao: Classificacao }) {
           <div className="lg:col-span-7">
             <Marcador />
             <h2 id="cursos-t" className="ge-t ge-h2 text-[var(--tinta)]">
-              Cursos e próximas turmas.
+              Encontre sua próxima formação.
             </h2>
           </div>
           <div className="lg:col-span-4 lg:col-start-9">
-            <p className="ge-corpo text-[var(--tinta-suave)]">Confira as capacitações da GETESP.</p>
+            <p className="ge-corpo text-[var(--tinta-suave)]">Conheça nossos cursos e consulte as próximas turmas.</p>
             {comTurmas > 0 && (
               <p className="mt-2 text-[14px] font-medium text-[var(--vermelho)]">
                 {comTurmas === 1 ? "1 turma confirmada" : `${comTurmas} turmas confirmadas`}
@@ -248,7 +297,17 @@ export function Cursos({ classificacao }: { classificacao: Classificacao }) {
           </div>
         </Revela>
 
-        <Revela atraso={0.1} className="mt-12 hidden lg:block">
+        <Revela atraso={0.05} className="mt-10">
+          <div role="group" aria-label="Filtrar cursos por área" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            {[{ id: "todas" as const, nome: "Todas as áreas" }, ...CATEGORIAS].map((c) => (
+              <button key={c.id} type="button" aria-pressed={area === c.id} onClick={() => filtrar(c.id)} className="ge-filtro">
+                {c.nome}
+              </button>
+            ))}
+          </div>
+        </Revela>
+
+        <Revela atraso={0.1} className="mt-8 hidden lg:block">
           <Horizontal itens={itens} ativo={ativo} ativar={ativar} />
           <div className="mt-6 flex items-center gap-8">
             <div className="flex flex-1 gap-1.5" aria-hidden="true">
