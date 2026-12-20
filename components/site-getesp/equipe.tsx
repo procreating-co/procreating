@@ -218,11 +218,11 @@ export function Equipe({ pessoas = equipePublicada() }: { pessoas?: Integrante[]
               <span aria-hidden="true" className="h-[3px] w-10 bg-[var(--vermelho)]" />A equipe GETESP
             </p>
             <h2 id="equipe-t" className="ge-t ge-h2 mt-6 max-w-[18ch]">
-              Profissionais que fazem parte da nossa escola.
+              Conheça quem ensina na GETESP.
             </h2>
           </div>
           <div className="lg:col-span-4 lg:col-start-9">
-            <p className="ge-corpo text-white/75">Conheça a equipe responsável pela gestão e pelos treinamentos da GETESP.</p>
+            <p className="ge-corpo text-white/75">Profissionais que fazem parte da gestão e dos treinamentos da escola.</p>
           </div>
         </Revela>
 

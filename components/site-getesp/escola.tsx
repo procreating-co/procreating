@@ -12,10 +12,11 @@ export function Escola() {
     <section id="sobre" aria-labelledby="sobre-t" className={`bg-white ${PX} py-24 sm:py-32 lg:py-40`}>
       <div className={WRAP}>
         <Marcador />
+        <p className="ge-rotulo mb-5 text-[var(--tinta-suave)]">Quem somos</p>
         <Linhas
           id="sobre-t"
           className="ge-t text-[clamp(2.4rem,1.2rem+4.4vw,5.4rem)] !leading-[0.95] text-[var(--tinta)]"
-          linhas={["Uma escola dedicada", "ao ensino em saúde."]}
+          linhas={["Conheça a GETESP."]}
         />
 
         <div className="mt-14 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-x-8">
@@ -28,10 +29,10 @@ export function Escola() {
           )}
           <Revela atraso={0.15} className={foto ? "lg:col-span-4 lg:col-start-9 lg:self-end" : "lg:col-span-6 lg:col-start-6"}>
             <p className="ge-t text-[clamp(1.3rem,1rem+0.9vw,1.85rem)] !font-semibold !leading-[1.2] !tracking-[-0.018em] text-[var(--tinta)]">
-              A GETESP atua com cursos e treinamentos voltados à capacitação de estudantes e profissionais da saúde.
+              A GETESP é uma instituição dedicada ao ensino e treinamento em saúde e prevenção.
             </p>
             <p className="ge-corpo mt-6 max-w-[46ch] text-[var(--tinta-suave)]">
-              Sua atuação reúne instrutores, equipamentos e atividades práticas em diferentes modalidades de formação.
+              Oferece capacitações voltadas ao desenvolvimento de conhecimentos e habilidades para estudantes e profissionais da área.
             </p>
           </Revela>
         </div>

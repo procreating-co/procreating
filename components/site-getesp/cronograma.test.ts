@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { CURSOS, CURSOS_PUBLICADOS, EQUIPE, INSTITUICAO, MIDIAS, TURMAS, equipePublicada, pronto, type Turma } from "./dados";
+import { CURSOS, CURSOS_PUBLICADOS, EQUIPE, ETAPAS, INSTITUICAO, MIDIAS, TURMAS, equipePublicada, pronto, type Turma } from "./dados";
 import { acaoDaTurma, classificar, cursosNaAgenda, dataCurta, diaDaTurma, diaSP, periodo, validarTurma } from "./cronograma";
 
 const t = (over: Partial<Turma> & Pick<Turma, "id">): Turma => ({
@@ -224,7 +224,7 @@ describe("direção V5 (guardas do briefing)", () => {
 
   it("metadados conforme o briefing", () => {
     expect(pagina).toContain("Cursos e Treinamentos em Saúde");
-    expect(pagina).toContain("Conheça os cursos presenciais e treinamentos práticos da GETESP. Capacitações em saúde, simulações e certificação conforme cada curso.");
+    expect(pagina).toContain("Conheça os cursos e treinamentos da GETESP. Capacitações presenciais, aulas práticas, simulações e certificação conforme cada curso.");
   });
 });
 
@@ -253,5 +253,20 @@ describe("V6 · catálogo ampliado e equipe", () => {
     expect(equipePublicada([completo, { ...EQUIPE[1], validado: true }]).map((p) => p.id)).toEqual([completo.id]);
     // Nenhuma formação ou resumo cadastrado sem fonte.
     for (const p of EQUIPE) expect(p.formacao.length === 0 && p.resumo === null).toBe(true);
+  });
+});
+
+describe("V7 · fotografia real e textos", () => {
+  it("toda mídia publicada aponta para um arquivo real em /public, com alt descritivo", () => {
+    const midias = [MIDIAS.hero, MIDIAS.escola, MIDIAS.instituicoes, MIDIAS.certificados, ...MIDIAS.galeria].filter((m) => m !== null);
+    expect(midias.length).toBeGreaterThan(0);
+    for (const m of midias) {
+      expect(fs.existsSync(path.join(process.cwd(), "public", m.src))).toBe(true);
+      expect(m.alt.length).toBeGreaterThan(30);
+    }
+  });
+
+  it("capítulos da metodologia conforme o briefing V7", () => {
+    expect(ETAPAS.map((e) => e.nome)).toEqual(["Aprendizado", "Treinamento", "Simulação"]);
   });
 });

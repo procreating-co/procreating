@@ -16,7 +16,7 @@ const archivo = Archivo({ subsets: ["latin"], variable: "--font-ge-titulo", disp
 const inter = Inter({ subsets: ["latin"], variable: "--font-ge-texto", display: "swap" });
 
 const titulo = `${INSTITUICAO.sigla} | Cursos e Treinamentos em Saúde`;
-const descricao = "Conheça os cursos presenciais e treinamentos práticos da GETESP. Capacitações em saúde, simulações e certificação conforme cada curso.";
+const descricao = "Conheça os cursos e treinamentos da GETESP. Capacitações presenciais, aulas práticas, simulações e certificação conforme cada curso.";
 const indexar = pronto();
 
 export const metadata: Metadata = {

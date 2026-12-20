@@ -27,7 +27,7 @@ export function Experiencias() {
         <Revela as="header">
           <Marcador />
           <h2 id="exp-t" className="ge-t ge-h2 max-w-[16ch] text-[var(--tinta)]">
-            Veja como nossos treinamentos acontecem.
+            Veja nossos treinamentos.
           </h2>
           <p className="ge-corpo mt-6 max-w-[46ch] text-[var(--tinta-suave)]">Registros de aulas, simulações e capacitações realizadas pela GETESP.</p>
         </Revela>

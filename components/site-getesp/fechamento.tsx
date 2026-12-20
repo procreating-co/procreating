@@ -38,10 +38,10 @@ export function Instituicoes() {
             <Marcador branco />
             <p className="ge-rotulo mb-5 text-white/80">Empresas e instituições</p>
             <h2 id="inst-t" className="ge-t text-[clamp(2.4rem,1.3rem+3.6vw,5rem)] !leading-[0.95]">
-              Capacitação para toda a sua equipe.
+              Treinamentos para sua equipe.
             </h2>
             <p className="ge-corpo mt-7 max-w-[44ch] text-white/90">
-              A GETESP também desenvolve oportunidades de treinamento para equipes e instituições, conforme as modalidades e condições oferecidas.
+              Capacitações para empresas e instituições, conforme as modalidades oferecidas pela GETESP.
             </p>
             {destino && (
               <Acao href={destino} tipo="branco" className="mt-10" evento={["getesp_whatsapp", { local: "instituicoes" }]}>
@@ -80,12 +80,12 @@ export function Contato() {
       <div className={`${WRAP} grid gap-14 lg:grid-cols-12`}>
         <div className="lg:col-span-8">
           <Marcador />
-          <Linhas id="contato-t" className="ge-t text-[clamp(2.6rem,1.3rem+4.6vw,6rem)] !leading-[0.93]" linhas={["Encontre seu próximo", "curso na GETESP."]} />
+          <Linhas id="contato-t" className="ge-t text-[clamp(2.6rem,1.3rem+4.6vw,6rem)] !leading-[0.93]" linhas={["Fale com a GETESP."]} />
           <Revela atraso={0.15}>
-            <p className="ge-corpo mt-8 max-w-[46ch] text-white/75">Confira nossas capacitações e entre em contato para receber informações sobre as próximas turmas.</p>
+            <p className="ge-corpo mt-8 max-w-[46ch] text-white/75">Tire suas dúvidas sobre cursos, próximas turmas e treinamentos.</p>
             <div className="mt-10 flex flex-wrap gap-3">
               <Acao href={principal} evento={["getesp_whatsapp", { local: "contato" }]}>
-                Falar com a GETESP
+                Entrar em contato
               </Acao>
               <Acao href="#cursos" tipo="contorno">
                 Ver os cursos

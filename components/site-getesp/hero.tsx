@@ -77,7 +77,7 @@ export function Hero() {
             GETESP — Ensino e treinamento em saúde
           </p>
           <h1 id="hero-t" className="ge-t ge-h1 mt-6">
-            {["Cursos, Treinamentos", "e Certificação em Saúde."].map((l, n) => (
+            {["Cursos e treinamentos", "em saúde."].map((l, n) => (
               <span key={l} className="ge-entra-linha">
                 <span style={i(n)}>{l}</span>
               </span>
@@ -91,7 +91,7 @@ export function Hero() {
               Conhecer os cursos
             </Acao>
             <Acao href="#sobre" tipo="contorno">
-              Sobre a GETESP
+              Conheça a GETESP
             </Acao>
           </div>
         </div>

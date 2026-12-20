@@ -287,11 +287,11 @@ export function Cursos({ classificacao }: { classificacao: Classificacao }) {
           <div className="lg:col-span-7">
             <Marcador />
             <h2 id="cursos-t" className="ge-t ge-h2 text-[var(--tinta)]">
-              Encontre sua próxima formação.
+              Escolha sua próxima capacitação.
             </h2>
           </div>
           <div className="lg:col-span-4 lg:col-start-9">
-            <p className="ge-corpo text-[var(--tinta-suave)]">Conheça nossos cursos e consulte as próximas turmas.</p>
+            <p className="ge-corpo text-[var(--tinta-suave)]">Conheça os cursos da GETESP e consulte as próximas turmas.</p>
             {comTurmas > 0 && (
               <p className="mt-2 text-[14px] font-medium text-[var(--vermelho)]">
                 {comTurmas === 1 ? "1 turma confirmada" : `${comTurmas} turmas confirmadas`}

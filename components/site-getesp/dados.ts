@@ -242,9 +242,9 @@ export const TURMAS: Turma[] = [];
 // ───────────────────────────── Metodologia, mídias, docentes ─────────────────────────────
 
 export const ETAPAS: Etapa[] = [
-  { id: "teoria", n: "01", nome: "Teoria", texto: "Conhecimentos e fundamentos de cada curso.", midia: null },
-  { id: "treinamento", n: "02", nome: "Treinamento", texto: "Demonstrações, exercícios e prática supervisionada, conforme a capacitação.", midia: null },
-  { id: "simulacao", n: "03", nome: "Simulação", texto: "Aplicação dos conteúdos em atividades práticas e cenários simulados, quando previstos.", midia: null },
+  { id: "teoria", n: "01", nome: "Aprendizado", texto: "Fundamentos técnicos de cada capacitação.", midia: null },
+  { id: "treinamento", n: "02", nome: "Treinamento", texto: "Exercícios, demonstrações e atividades práticas.", midia: null },
+  { id: "simulacao", n: "03", nome: "Simulação", texto: "Aplicação dos conteúdos em cenários simulados, quando previstos no curso.", midia: null },
 ];
 
 export const MIDIAS = {
@@ -255,6 +255,17 @@ export const MIDIAS = {
   /** Foto do bloco "A GETESP" (escola, sala de aula, equipe). */
   escola: null as Midia | null,
   instituicoes: null as Midia | null,
+  /**
+   * Foto real de uma turma com certificados (enviada pela equipe em 2026-12-20, pasta Desktop/getesp).
+   * Original preservado fora do repo; versão web otimizada em /public. Única foto real disponível até agora.
+   * Autorização de imagem dos participantes: a confirmar com a GETESP.
+   */
+  certificados: {
+    tipo: "imagem",
+    src: "/images/site-getesp/turma-certificados.jpg",
+    alt: "Alunos de uma turma da GETESP exibem seus certificados ao ar livre, ao lado de uma ambulância e do banner da GETESP.",
+    formato: "paisagem",
+  } as Midia | null,
   /** Galeria "A GETESP na prática" (aulas, instrutores, equipamentos). Vazia: o bloco não aparece. */
   galeria: [] as Midia[],
 };
