@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { CURSOS, DOCENTES, INSTITUICAO, MIDIAS, TURMAS, pronto, type Turma } from "./dados";
+import { CURSOS, CURSOS_PUBLICADOS, EQUIPE, INSTITUICAO, MIDIAS, TURMAS, equipePublicada, pronto, type Turma } from "./dados";
 import { acaoDaTurma, classificar, cursosNaAgenda, dataCurta, diaDaTurma, diaSP, periodo, validarTurma } from "./cronograma";
 
 const t = (over: Partial<Turma> & Pick<Turma, "id">): Turma => ({
@@ -128,7 +128,7 @@ describe("dados reais publicados", () => {
       const fontes = fs.readdirSync(__dirname).filter((f) => /\.tsx$/.test(f)).map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
       expect(fontes).not.toMatch(/wa\.me\/55\d{10,11}/);
     }
-    for (const d of DOCENTES) expect(d.nome && d.foto.src).toBeTruthy();
+    for (const d of equipePublicada()) expect(fs.existsSync(path.join(process.cwd(), "public", d.foto!.src))).toBe(true);
     for (const m of [MIDIAS.hero, MIDIAS.escola, MIDIAS.instituicoes, ...MIDIAS.galeria].filter(Boolean)) {
       expect(fs.existsSync(path.join(process.cwd(), "public", m!.src))).toBe(true);
       expect(m!.alt.length).toBeGreaterThan(8);
@@ -144,7 +144,7 @@ describe("dados reais publicados", () => {
 describe("cursos e próximas turmas (accordion)", () => {
   it("sem turmas confirmadas, mantém a ordem do catálogo (nenhuma cronologia inventada)", () => {
     const itens = cursosNaAgenda(classificar([t({ id: "p", courseId: "sala-de-vacinas", status: "planned" })], "2026-12-19").proximas);
-    expect(itens.map((i) => i.curso.id)).toEqual(CURSOS.map((c) => c.id));
+    expect(itens.map((i) => i.curso.id)).toEqual(CURSOS_PUBLICADOS.map((c) => c.id));
     expect(itens.every((i) => i.turmas.length === 0)).toBe(true);
   });
 
@@ -159,7 +159,7 @@ describe("cursos e próximas turmas (accordion)", () => {
       "2026-12-19",
     );
     const itens = cursosNaAgenda(proximas);
-    expect(itens.map((i) => i.curso.id)).toEqual(["puncao-coleta", "sala-de-vacinas", "aph-sbv", "emergencias-clinicas", "urgencia-neonatal-pediatrica"]);
+    expect(itens.map((i) => i.curso.id)).toEqual(["puncao-coleta", "sala-de-vacinas", "aph-sbv", "emergencias-clinicas", "urgencia-neonatal-pediatrica", "primeiros-socorros-pediatricos"]);
     expect(itens[0].turmas.map((x) => x.id)).toEqual(["pun-1", "pun-2"]);
     expect(itens[2].turmas).toEqual([]);
   });
@@ -214,7 +214,7 @@ describe("direção V5 (guardas do briefing)", () => {
 
   it("WhatsApp confirmado gera CTA contextual para cada curso", () => {
     expect(INSTITUICAO.contatos.whatsapp).toBe("5551993365261");
-    for (const c of CURSOS) {
+    for (const c of CURSOS_PUBLICADOS) {
       const a = acaoDaTurma(null, c)!;
       expect(a.rotulo).toBe("Consultar próxima turma");
       expect(decodeURIComponent(a.href)).toContain(c.titulo);
@@ -225,5 +225,33 @@ describe("direção V5 (guardas do briefing)", () => {
   it("metadados conforme o briefing", () => {
     expect(pagina).toContain("Cursos e Treinamentos em Saúde");
     expect(pagina).toContain("Conheça os cursos presenciais e treinamentos práticos da GETESP. Capacitações em saúde, simulações e certificação conforme cada curso.");
+  });
+});
+
+describe("V6 · catálogo ampliado e equipe", () => {
+  it("catálogo com os cursos do briefing; Cálculo de Medicamentos fica oculto até confirmação", () => {
+    expect(CURSOS.map((c) => c.titulo)).toEqual([
+      "APH e Suporte Básico de Vida",
+      "Emergências Clínicas",
+      "Urgência e Emergência Neonatal e Pediátrica",
+      "Punção e Coleta de Sangue",
+      "Sala de Vacinas",
+      "Primeiros Socorros Pediátricos",
+      "Cálculo e Administração de Medicamentos",
+    ]);
+    const calc = CURSOS.find((c) => c.id === "calculo-medicamentos")!;
+    expect(calc.publicado).toBe(false);
+    expect(calc.pendencia).toBeTruthy();
+    expect(CURSOS_PUBLICADOS.map((c) => c.id)).not.toContain("calculo-medicamentos");
+    expect(validarTurma(t({ id: "c", courseId: "calculo-medicamentos" }))[0]).toMatch(/não publicado/);
+  });
+
+  it("ninguém da equipe aparece sem apresentação validada e foto real", () => {
+    expect(EQUIPE.length).toBe(8);
+    expect(equipePublicada()).toEqual([]);
+    const completo = { ...EQUIPE[0], validado: true, foto: { tipo: "imagem" as const, src: "/x.jpg", alt: "Retrato" } };
+    expect(equipePublicada([completo, { ...EQUIPE[1], validado: true }]).map((p) => p.id)).toEqual([completo.id]);
+    // Nenhuma formação ou resumo cadastrado sem fonte.
+    for (const p of EQUIPE) expect(p.formacao.length === 0 && p.resumo === null).toBe(true);
   });
 });

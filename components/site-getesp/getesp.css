@@ -295,4 +295,54 @@
     .ge-js .ge-revela-linhas .ge-linha > span { transform: none; }
     .ge-painel-paralaxe { transform: none !important; }
   }
+
+  /* ───────── V6 · Nossa equipe: accordion de retratos ───────── */
+  .ge-eq { display: flex; gap: 8px; height: clamp(540px, 74vh, 680px); }
+  .ge-eq-painel {
+    position: relative; flex: 1 1 0; min-width: 128px; overflow: hidden; border-radius: 2px;
+    background: var(--azul-2); transition: flex-grow 0.85s var(--ease);
+  }
+  .ge-eq-painel[data-ativo="true"] { flex-grow: 5.6; }
+  .ge-eq-foto {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
+    filter: grayscale(1) contrast(1.05) brightness(0.72);
+    transition: width 0.85s var(--ease), filter 0.9s var(--ease);
+  }
+  .ge-eq-foto img { transform: scale(1.06); transition: transform 1.4s var(--ease); }
+  .ge-eq-painel[data-ativo="true"] .ge-eq-foto { width: 44%; filter: none; }
+  .ge-eq-painel[data-ativo="true"] .ge-eq-foto img { transform: scale(1); }
+  .ge-eq-painel:not([data-ativo="true"]):hover .ge-eq-foto { filter: grayscale(0.6) brightness(0.85); }
+  .ge-eq-veu { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(7 27 64 / 0.95) 0%, rgb(7 27 64 / 0.35) 38%, transparent 60%); transition: opacity 0.5s var(--ease); }
+  .ge-eq-painel[data-ativo="true"] .ge-eq-veu { opacity: 0; }
+  .ge-eq-filete { position: absolute; top: 0; bottom: 0; left: 44%; width: 2px; background: var(--ouro); transform: scaleY(0); transform-origin: top; transition: transform 0.9s var(--ease) 0.2s; z-index: 2; }
+  .ge-eq-painel:not([data-ativo="true"]) .ge-eq-filete { transition-duration: 0.25s; transition-delay: 0s; }
+  .ge-eq-painel[data-ativo="true"] .ge-eq-filete { transform: scaleY(1); }
+  .ge-eq-gatilho { position: absolute; inset: 0; z-index: 1; width: 100%; text-align: left; cursor: pointer; }
+  .ge-eq-painel[data-ativo="true"] .ge-eq-gatilho { cursor: default; }
+  .ge-eq-gatilho:focus-visible { outline-offset: -5px; }
+  .ge-eq-rotulo { position: absolute; left: 18px; right: 14px; bottom: 22px; transition: opacity 0.3s var(--ease), transform 0.5s var(--ease); }
+  .ge-eq-painel[data-ativo="true"] .ge-eq-rotulo { opacity: 0; transform: translateY(12px); }
+  .ge-eq-texto {
+    position: absolute; right: 0; top: 0; bottom: 0; z-index: 2; width: 56%;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: clamp(28px, 3.2vw, 56px); pointer-events: none;
+  }
+  .ge-eq-item, .ge-eq-palavra > span { opacity: 0; transform: translateY(18px); transition: opacity 0.25s var(--ease), transform 0.35s var(--ease); }
+  .ge-eq-palavra { display: inline-block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; vertical-align: top; }
+  .ge-eq-palavra > span { display: inline-block; transform: translateY(105%); opacity: 1; }
+  .ge-eq-painel[data-ativo="true"] .ge-eq-item { opacity: 1; transform: none; transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); transition-delay: calc(0.45s + var(--k, 0) * 0.1s); }
+  .ge-eq-painel[data-ativo="true"] .ge-eq-palavra > span { transform: none; transition: transform 0.95s var(--ease); transition-delay: calc(0.4s + var(--k, 0) * 0.07s); }
+
+  .ge-controle-escuro { color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); }
+  .ge-controle-escuro:hover:not(:disabled) { background: #fff; color: var(--azul); }
+
+  .ge-eq-miniatura { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2); color: rgb(255 255 255 / 0.8); transition: background-color 0.3s var(--ease), color 0.3s var(--ease); }
+  .ge-eq-miniatura[aria-pressed="true"] { background: #fff; color: var(--azul); box-shadow: none; }
+  .ge-eq-entra { animation: ge-eq-entra 0.7s var(--ease) both; }
+  @keyframes ge-eq-entra { from { opacity: 0; transform: translateY(16px); } }
+  .ge-eq-entra .ge-eq-item { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ge-eq-palavra > span, .ge-eq-item { transform: none !important; }
+  }
 }

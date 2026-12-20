@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import type { CSSProperties } from "react";
-import { DIRECAO, DOCENTES, MIDIAS, type Midia as TMidia } from "./dados";
+import { MIDIAS, type Midia as TMidia } from "./dados";
 import { Marcador, Midia, PX, Revela, WRAP } from "./primitivos";
 
 /** Posições da galeria editorial: composição assimétrica que se repete a cada cinco itens. */
@@ -61,63 +60,6 @@ export function Experiencias() {
             ))}
           </ul>
         )}
-      </div>
-    </section>
-  );
-}
-
-/** 07 · Corpo docente e direção. Só profissionais confirmados, com foto real; sem dados, o bloco não existe. */
-export function Docentes() {
-  if (DOCENTES.length === 0 && DIRECAO.length === 0) return null;
-  return (
-    <section id="instrutores" aria-labelledby="doc-t" className={`bg-[var(--papel)] ${PX} py-24 sm:py-28 lg:py-36`}>
-      <div className={WRAP}>
-        <Revela as="header">
-          <Marcador />
-          <h2 id="doc-t" className="ge-t ge-h2 max-w-[18ch] text-[var(--tinta)]">
-            Por trás de cada curso, profissionais que ensinam.
-          </h2>
-        </Revela>
-        {DIRECAO.map((d) => (
-          <div key={d.id} className="mt-14 grid gap-10 border-b border-[var(--linha)] pb-16 lg:grid-cols-12 lg:items-end">
-            <div className="ge-foto relative aspect-[4/5] overflow-hidden rounded-[2px] bg-[var(--azul-2)] lg:col-span-5">
-              <div className="ge-foto-interno absolute inset-0">
-                <Image src={d.foto.src} alt={d.foto.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
-              </div>
-            </div>
-            <Revela className="lg:col-span-6 lg:col-start-7">
-              <p className="ge-rotulo text-[var(--vermelho)]">{d.cargo}</p>
-              <h3 className="ge-t ge-h3 mt-4 text-[var(--tinta)]">{d.nome}</h3>
-              {d.trajetoria && <p className="ge-corpo mt-5 max-w-[48ch] text-[var(--tinta-suave)]">{d.trajetoria}</p>}
-              {d.video && (
-                <div className="relative mt-8 aspect-video overflow-hidden rounded-[2px] bg-[var(--azul)]">
-                  <Midia midia={d.video} sizes="(min-width: 1024px) 45vw, 100vw" />
-                </div>
-              )}
-            </Revela>
-          </div>
-        ))}
-        <ul className="mt-14 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-          {DOCENTES.map((d, i) => (
-            <li key={d.id} className={i % 3 === 1 ? "lg:mt-20" : ""}>
-              <div className="ge-foto relative aspect-[4/5] overflow-hidden rounded-[2px] bg-[var(--azul-2)]" style={{ ["--d" as string]: `${(i % 3) * 0.1}s` } as CSSProperties}>
-                <div className="ge-foto-interno absolute inset-0">
-                  <Image src={d.foto.src} alt={d.foto.alt} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
-                </div>
-              </div>
-              <h3 className="ge-t mt-5 text-[24px] text-[var(--tinta)]">{d.nome}</h3>
-              {d.area && <p className="mt-1.5 text-[15px] text-[var(--tinta-suave)]">{d.area}</p>}
-              {(d.formacao || d.credenciais.length > 0) && (
-                <ul className="mt-4 space-y-1 border-t border-[var(--linha)] pt-4 text-[14px] text-[var(--tinta)]">
-                  {d.formacao && <li>{d.formacao}</li>}
-                  {d.credenciais.map((c) => (
-                    <li key={c}>{c}</li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

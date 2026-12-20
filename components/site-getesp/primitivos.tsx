@@ -205,7 +205,9 @@ export function Placa({ indice }: { indice: number }) {
     { base: 180, batidas: 2, amp: 1.35 },
     { base: 155, batidas: 5, amp: 0.9 },
     { base: 175, batidas: 3, amp: 1.1 },
-  ][indice % 5];
+    { base: 160, batidas: 2, amp: 1.25 },
+    { base: 165, batidas: 4, amp: 1.05 },
+  ][indice % 7];
   return (
     <div aria-hidden="true" className="ge-placa">
       <svg className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 800">
@@ -220,7 +222,7 @@ export function Placa({ indice }: { indice: number }) {
         </defs>
         <rect width="1200" height="800" fill={`url(#ge-r-${uid})`} />
         <rect width="1200" height="800" fill={`url(#ge-g-${uid})`} />
-        <path d={tracoVital({ largura: 1200, base: v.base, batidas: v.batidas, amplitude: v.amp, inicio: 0.3 + indice * 0.05 })} fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="2" strokeLinejoin="round" />
+        <path d={tracoVital({ largura: 1200, base: v.base, batidas: v.batidas, amplitude: v.amp, inicio: 0.3 + (indice % 7) * 0.05 })} fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="2" strokeLinejoin="round" />
       </svg>
     </div>
   );

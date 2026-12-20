@@ -77,14 +77,14 @@ export function Hero() {
             GETESP — Ensino e treinamento em saúde
           </p>
           <h1 id="hero-t" className="ge-t ge-h1 mt-6">
-            {["Grandes profissionais", "precisam de uma", "formação à altura."].map((l, n) => (
+            {["Cursos, Treinamentos", "e Certificação em Saúde."].map((l, n) => (
               <span key={l} className="ge-entra-linha">
                 <span style={i(n)}>{l}</span>
               </span>
             ))}
           </h1>
           <p className="ge-entra ge-corpo mt-7 max-w-[46ch] text-white/85" style={i(4)}>
-            Cursos presenciais em saúde com treinamento prático, simulações realistas e certificação conforme cada capacitação.
+            Capacitações presenciais, aulas práticas, simulações realistas e certificação conforme cada curso.
           </p>
           <div className="ge-entra mt-9 flex flex-wrap gap-3" style={i(5)}>
             <Acao href="#cursos" evento={["getesp_cta", { local: "hero", destino: "cursos" }]}>

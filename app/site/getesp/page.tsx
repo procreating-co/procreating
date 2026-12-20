@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, Inter } from "next/font/google";
 import { SiteGetesp } from "@/components/site-getesp/getesp";
-import { CURSOS, INSTITUICAO, ROTA, SITE_URL, pronto } from "@/components/site-getesp/dados";
+import { CURSOS_PUBLICADOS, INSTITUICAO, ROTA, SITE_URL, pronto } from "@/components/site-getesp/dados";
 import { diaSP } from "@/components/site-getesp/cronograma";
 
 /**
@@ -45,7 +45,7 @@ function DadosEstruturados() {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Cursos",
-      itemListElement: CURSOS.map((c) => ({ "@type": "Course", name: c.titulo, description: c.resumo, provider: { "@type": "Organization", name: INSTITUICAO.sigla } })),
+      itemListElement: CURSOS_PUBLICADOS.map((c) => ({ "@type": "Course", name: c.titulo, description: c.resumo, provider: { "@type": "Organization", name: INSTITUICAO.sigla } })),
     },
   };
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(json).replace(/</g, "\\u003c") }} />;

@@ -2,7 +2,7 @@
 
 import { MotionConfig } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DIRECAO, DOCENTES, MIDIAS, TURMAS } from "./dados";
+import { MIDIAS, TURMAS, equipePublicada } from "./dados";
 import { classificar, diaSP } from "./cronograma";
 import { Certificacao } from "./certificacao";
 import { Cursos } from "./cursos";
@@ -10,14 +10,15 @@ import { Escola } from "./escola";
 import { Contato, Instituicoes, Rodape, temCanal, type ItemNav } from "./fechamento";
 import { Hero } from "./hero";
 import { Metodologia } from "./metodologia";
-import { Docentes, Experiencias } from "./pratica";
+import { Equipe } from "./equipe";
+import { Experiencias } from "./pratica";
 import { useRevelar } from "./primitivos";
 import "./getesp.css";
 
 /**
  * Site institucional da GETESP (V5). Sem menu: a navegação é o scroll, os CTAs e o rodapé.
  * Ordem: hero → cursos e próximas turmas → a GETESP → estrutura e metodologia → certificação →
- * experiências (só com registros reais) → corpo docente e direção (só com dados confirmados) →
+ * experiências (só com registros reais) → nossa equipe (só com apresentações validadas e fotos reais) →
  * empresas e instituições → contato (só com canal oficial) → rodapé.
  */
 export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string; classeFonte: string }) {
@@ -40,7 +41,7 @@ export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string
     { href: "#metodologia", rotulo: "Estrutura e metodologia" },
     { href: "#certificacao", rotulo: "Certificação" },
     ...(MIDIAS.galeria.length + MIDIAS.depoimentos.length > 0 ? [{ href: "#experiencias", rotulo: "Experiências" }] : []),
-    ...(DOCENTES.length + DIRECAO.length > 0 ? [{ href: "#instrutores", rotulo: "Corpo docente" }] : []),
+    ...(equipePublicada().length > 0 ? [{ href: "#equipe", rotulo: "Nossa equipe" }] : []),
     { href: "#instituicoes", rotulo: "Empresas e instituições" },
     ...(temCanal() ? [{ href: "#contato", rotulo: "Contato" }] : []),
   ];
@@ -58,7 +59,7 @@ export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string
         <Metodologia />
         <Certificacao />
         <Experiencias />
-        <Docentes />
+        <Equipe />
         <Instituicoes />
         <Contato />
       </main>

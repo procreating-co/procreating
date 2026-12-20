@@ -2,7 +2,7 @@
  * Lógica pura do cronograma: classificação, ordenação e textos das turmas.
  * A ordem NUNCA vem da posição no array: é calculada pela data, no fuso de São Paulo.
  */
-import { CURSOS, INSTITUICAO, type Curso, type StatusTurma, type Turma } from "./dados";
+import { CURSOS, CURSOS_PUBLICADOS, INSTITUICAO, type Curso, type StatusTurma, type Turma } from "./dados";
 
 export const FUSO = "America/Sao_Paulo";
 
@@ -147,7 +147,7 @@ export type CursoNaAgenda = { curso: Curso; turmas: Turma[] };
  *  · depois os demais, na ordem do catálogo. Sem datas, nenhuma ordem cronológica é inventada.
  * @param proximas turmas já classificadas e ordenadas por `classificar`.
  */
-export function cursosNaAgenda(proximas: Turma[], cursos: Curso[] = CURSOS): CursoNaAgenda[] {
+export function cursosNaAgenda(proximas: Turma[], cursos: Curso[] = CURSOS_PUBLICADOS): CursoNaAgenda[] {
   const itens = cursos.map((curso) => ({ curso, turmas: proximas.filter((t) => t.courseId === curso.id) }));
   const comData = itens.filter((i) => i.turmas.length > 0).sort((a, b) => proximas.indexOf(a.turmas[0]) - proximas.indexOf(b.turmas[0]));
   return [...comData, ...itens.filter((i) => i.turmas.length === 0)];
@@ -160,6 +160,7 @@ export function validarTurma(t: Turma, cursos: Curso[] = CURSOS): string[] {
   const erros: string[] = [];
   const curso = cursos.find((c) => c.id === t.courseId);
   if (!curso) erros.push(`${t.id}: curso "${t.courseId}" não existe`);
+  else if (!curso.publicado) erros.push(`${t.id}: curso "${t.courseId}" ainda não publicado (${curso.pendencia ?? "pendente"})`);
   else if (curso.categoria !== t.category) erros.push(`${t.id}: categoria diferente da do curso`);
   if (t.startDate && !ISO_COMPLETO.test(t.startDate)) erros.push(`${t.id}: startDate precisa ser ISO completo com fuso`);
   if (t.endDate && !ISO_COMPLETO.test(t.endDate)) erros.push(`${t.id}: endDate precisa ser ISO completo com fuso`);

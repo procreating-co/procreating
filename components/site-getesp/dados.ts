@@ -30,7 +30,7 @@ export type Midia = {
   formato?: "retrato" | "paisagem" | "quadrado";
 };
 
-export type CategoriaId = "urgencia-emergencia" | "procedimentos-pratica-clinica";
+export type CategoriaId = "urgencia-emergencia" | "procedimentos-pratica-clinica" | "primeiros-socorros";
 
 export type Categoria = { id: CategoriaId; nome: string; resumo: string };
 
@@ -45,6 +45,12 @@ export type Curso = {
   imagem: Midia | null;
   /** Página própria do curso, quando existir (ainda não existe nenhuma nesta etapa). */
   paginaUrl: string | null;
+  /**
+   * `false`: cadastrado, mas fora do site até a GETESP confirmar a oferta (o motivo fica em `pendencia`).
+   * O accordion, o filtro, os dados estruturados e as turmas só usam cursos publicados.
+   */
+  publicado: boolean;
+  pendencia?: string;
 };
 
 /**
@@ -78,14 +84,26 @@ export type Turma = {
   updatedAt: string;
 };
 
-export type Docente = {
+/**
+ * Integrante da equipe (direção ou instrutor). Só aparece no site com `validado: true` (apresentação
+ * conferida pelo Marcelo) E foto real autorizada. Formação, área e resumo: somente o que estiver legível
+ * e verificável nos materiais oficiais da GETESP. Nada de currículo gerado, títulos ou anos inventados.
+ */
+export type Integrante = {
   id: string;
   nome: string;
-  foto: Midia;
-  /** Somente formação validada. */
-  formacao: string | null;
+  grupo: "direcao" | "instrutores";
+  /** Cargo como aparece no material oficial (ex.: "Diretor GETESP"). */
+  cargo: string | null;
+  /** Identificação curta para o painel compacto (ex.: "Direção", "Instrutora"). */
+  identificacao: string | null;
+  formacao: string[];
   area: string | null;
-  credenciais: string[];
+  resumo: string | null;
+  foto: Midia | null;
+  validado: boolean;
+  /** O que falta conferir antes de publicar. */
+  pendencia: string | null;
 };
 
 export type Etapa = { id: string; n: string; nome: string; texto: string; midia: Midia | null };
@@ -126,6 +144,7 @@ export const INDICADORES: { valor: string; rotulo: string }[] = [];
 export const CATEGORIAS: Categoria[] = [
   { id: "urgencia-emergencia", nome: "Urgência e Emergência", resumo: "Atendimento inicial e suporte à vida." },
   { id: "procedimentos-pratica-clinica", nome: "Procedimentos e Prática Clínica", resumo: "Técnica para a rotina assistencial." },
+  { id: "primeiros-socorros", nome: "Primeiros Socorros e Saúde Infantil", resumo: "Atendimento inicial a bebês e crianças." },
 ];
 
 export const CURSOS: Curso[] = [
@@ -137,6 +156,7 @@ export const CURSOS: Curso[] = [
     resumo: "Treinamento em atendimento pré-hospitalar e suporte básico de vida.",
     imagem: null,
     paginaUrl: null,
+    publicado: true,
   },
   {
     id: "emergencias-clinicas",
@@ -146,15 +166,17 @@ export const CURSOS: Curso[] = [
     resumo: "Capacitação em atendimento a emergências clínicas.",
     imagem: null,
     paginaUrl: null,
+    publicado: true,
   },
   {
     id: "urgencia-neonatal-pediatrica",
-    titulo: "Urgência Neonatal e Pediátrica",
+    titulo: "Urgência e Emergência Neonatal e Pediátrica",
     curto: "Neonatal e Pediátrica",
     categoria: "urgencia-emergencia",
     resumo: "Capacitação em urgências neonatais e pediátricas.",
     imagem: null,
     paginaUrl: null,
+    publicado: true,
   },
   {
     id: "puncao-coleta",
@@ -164,6 +186,7 @@ export const CURSOS: Curso[] = [
     resumo: "Capacitação em técnicas de punção venosa e coleta de sangue.",
     imagem: null,
     paginaUrl: null,
+    publicado: true,
   },
   {
     id: "sala-de-vacinas",
@@ -173,8 +196,33 @@ export const CURSOS: Curso[] = [
     resumo: "Capacitação em rotinas e procedimentos da sala de vacinas.",
     imagem: null,
     paginaUrl: null,
+    publicado: true,
+  },
+  {
+    id: "primeiros-socorros-pediatricos",
+    titulo: "Primeiros Socorros Pediátricos",
+    curto: "Socorros Pediátricos",
+    categoria: "primeiros-socorros",
+    resumo: "Capacitação voltada ao atendimento inicial de emergências envolvendo bebês e crianças.",
+    imagem: null,
+    paginaUrl: null,
+    publicado: true,
+  },
+  {
+    id: "calculo-medicamentos",
+    titulo: "Cálculo e Administração de Medicamentos",
+    curto: "Cálculo de Medicamentos",
+    categoria: "procedimentos-pratica-clinica",
+    resumo: "Capacitação em cálculos, preparo e administração de medicamentos, conforme o conteúdo programático da formação.",
+    imagem: null,
+    paginaUrl: null,
+    publicado: false,
+    pendencia: "Aparece em divulgação conjunta com Punção e Coleta: confirmar se é ofertado individualmente.",
   },
 ];
+
+/** Cursos que aparecem no site. */
+export const CURSOS_PUBLICADOS = CURSOS.filter((c) => c.publicado);
 
 // ───────────────────────────── Turmas ─────────────────────────────
 
@@ -211,14 +259,42 @@ export const MIDIAS = {
   galeria: [] as Midia[],
 };
 
-/** Vazio: o bloco "Corpo docente e direção" não aparece (junto com `DIRECAO`). */
-export const DOCENTES: Docente[] = [];
+// ───────────────────────────── Equipe ─────────────────────────────
+
+const pendente = (nome: string, grupo: Integrante["grupo"], cargo: string | null, pendencia: string): Integrante => ({
+  id: nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+  nome,
+  grupo,
+  cargo,
+  identificacao: null,
+  formacao: [],
+  area: null,
+  resumo: null,
+  foto: null,
+  validado: false,
+  pendencia,
+});
+
+const SEM_FOTO = "Foto original autorizada, formação e área conforme o criativo oficial; validação do Marcelo.";
 
 /**
- * Direção / gestão (ex.: Marcelo Gomes). Só com cargo, trajetória e foto confirmados; use o vídeo
- * institucional da trajetória quando existir. Nada de dados biográficos inventados.
+ * Nomes que aparecem nos materiais públicos da GETESP (referência do briefing V6). Nenhum está publicado:
+ * faltam fotos originais autorizadas e a validação das apresentações. O bloco "Nossa equipe" só mostra
+ * quem estiver completo (`validado` + foto); com ninguém completo, o bloco não aparece.
  */
-export const DIRECAO: (Docente & { cargo: string; trajetoria: string | null; video: Midia | null })[] = [];
+export const EQUIPE: Integrante[] = [
+  pendente("Marcelo Dell'Aglio Gomes", "direcao", "Diretor GETESP", SEM_FOTO),
+  pendente("Daiane", "direcao", "Direção administrativa", `Confirmar o nome completo. ${SEM_FOTO}`),
+  pendente("Jessica Teloken", "instrutores", null, `Confirmar cargo. ${SEM_FOTO}`),
+  pendente("Tania de Oliveira", "instrutores", null, `Confirmar cargo. ${SEM_FOTO}`),
+  pendente("Ana Carolina Stein", "instrutores", null, `Confirmar cargo. ${SEM_FOTO}`),
+  pendente("Aline Moraes de Abreu", "instrutores", null, `Confirmar cargo. ${SEM_FOTO}`),
+  pendente("Márcia de Oliveira", "instrutores", null, `Conferir nome, vínculo e cargo na publicação original. ${SEM_FOTO}`),
+  pendente("Winch (nome a confirmar)", "instrutores", null, `Identificar nome completo, vínculo e cargo na publicação original. ${SEM_FOTO}`),
+];
+
+/** Integrantes que podem aparecer no site: apresentação validada e foto real. */
+export const equipePublicada = (equipe: Integrante[] = EQUIPE) => equipe.filter((p) => p.validado && p.foto !== null && Boolean(p.cargo));
 
 // ───────────────────────────── Certificação ─────────────────────────────
 

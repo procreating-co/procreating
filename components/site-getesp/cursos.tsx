@@ -1,9 +1,12 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { CATEGORIAS, CURSOS, type CategoriaId, type Curso } from "./dados";
+import { CATEGORIAS, CURSOS, CURSOS_PUBLICADOS, type CategoriaId, type Curso } from "./dados";
 import { ROTULO_STATUS, acaoDaTurma, cursosNaAgenda, dataCurta, local, periodo, type Classificacao, type CursoNaAgenda } from "./cronograma";
 import { Acao, Marcador, Midia, Placa, PX, Revela, Seta, WRAP, rastrear } from "./primitivos";
+
+/** Áreas do filtro: só as que têm curso publicado. */
+const AREAS = CATEGORIAS.filter((a) => CURSOS_PUBLICADOS.some((c) => c.categoria === a.id));
 
 /** Posição fixa de cada curso no catálogo: a composição gráfica do curso não muda ao filtrar. */
 const CATALOGO = CURSOS.map((c) => c.id);
@@ -299,7 +302,7 @@ export function Cursos({ classificacao }: { classificacao: Classificacao }) {
 
         <Revela atraso={0.05} className="mt-10">
           <div role="group" aria-label="Filtrar cursos por área" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-            {[{ id: "todas" as const, nome: "Todas as áreas" }, ...CATEGORIAS].map((c) => (
+            {[{ id: "todas" as const, nome: "Todas as áreas" }, ...AREAS].map((c) => (
               <button key={c.id} type="button" aria-pressed={area === c.id} onClick={() => filtrar(c.id)} className="ge-filtro">
                 {c.nome}
               </button>
