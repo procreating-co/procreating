@@ -95,6 +95,11 @@ describe("site /site/nicole — reconstrução visual", () => {
     for (const t of C.TRABALHOS.itens) expect(C.indiceGaleria(t.foto), t.foto.id).toBeGreaterThanOrEqual(0);
   });
 
+  it("títulos na Jost da LP (nunca a serif Bodoni Moda)", () => {
+    for (const [f, t] of codigo()) expect(t, f).not.toMatch(/Bodoni/i);
+    expect(fs.readFileSync(path.join(DIR, "../../app/site/nicole/page.tsx"), "utf8")).toMatch(/Jost\(/);
+  });
+
   it("sem menu no topo", () => {
     expect(fs.existsSync(path.join(DIR, "cabecalho.tsx"))).toBe(false);
     for (const [f, t] of codigo()) expect(t, f).not.toMatch(/sn-cab\b|<header className="sn-cab/);

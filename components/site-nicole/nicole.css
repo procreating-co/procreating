@@ -1,7 +1,6 @@
 /*
  * /site/nicole — Nicole Kaspary · reconstrução visual (editorial de moda).
- * Tipografia: Bodoni Moda (Didone de alto contraste, eixo óptico) nos títulos + Inter Tight na
- * interface. Paleta: branco predominante · preto · cinzas · vinho #920929 em detalhes, linhas,
+ * Tipografia: Jost (a da LP, geométrica) nos títulos + Inter Tight na interface. Paleta: branco predominante · preto · cinzas · vinho #920929 em detalhes, linhas,
  * botões, progresso e estados · rosa #F3A5D1 só como ponto de detalhe.
  * Ritmo: hero (filme, preto) → exposição (branco) → trabalhos (branco) → assinatura (branco)
  * → detalhes (preto) → experiência (branco) → artista (branco) → agendamento (preto) → FAQ
@@ -21,7 +20,7 @@
   --pad: clamp(20px, 4.6vw, 72px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-io: cubic-bezier(0.7, 0, 0.2, 1);
-  --display: var(--nk-serif), "Bodoni 72", "Didot", "Times New Roman", serif;
+  --display: var(--nk-display), "Futura", "Century Gothic", "Helvetica Neue", sans-serif;
   --sans: var(--nk-sans), "Helvetica Neue", Arial, sans-serif;
   background: var(--papel);
   color: var(--tinta);
@@ -128,7 +127,7 @@
 }
 .sn-h2 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 300;
   font-size: clamp(2rem, 4.6vw, 4.1rem);
   line-height: 1.04;
   letter-spacing: -0.015em;
@@ -345,7 +344,7 @@
 }
 .sn-hero__h1 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 300;
   font-size: clamp(1.95rem, 7.6vw, 2.5rem);
   line-height: 1.04;
   letter-spacing: -0.01em;
@@ -513,7 +512,7 @@
 }
 .sn-ex__titulo {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 300;
   font-size: clamp(2.6rem, 12vw, 7.5rem);
   line-height: 0.96;
   letter-spacing: -0.02em;
@@ -818,7 +817,7 @@
 }
 .sn-tr__h {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 300;
   font-size: clamp(1.9rem, 4vw, 3.4rem);
   line-height: 1.05;
   letter-spacing: -0.015em;
@@ -1009,7 +1008,7 @@
 }
 .sn-as__h2 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 300;
   font-size: clamp(2rem, 4.4vw, 4rem);
   line-height: 1.04;
   letter-spacing: -0.015em;
@@ -1361,7 +1360,7 @@
 }
 .sn-art__nome {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 300;
   font-size: clamp(3rem, 14vw, 9rem);
   line-height: 0.9;
   letter-spacing: -0.03em;
@@ -1377,7 +1376,7 @@
 }
 .sn-art__h2 {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 300;
   font-size: clamp(1.45rem, 2.2vw, 2rem);
   line-height: 1.2;
   max-width: 22ch;
@@ -1451,7 +1450,7 @@
 }
 .sn-ag__titulo {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 300;
   font-size: clamp(2.5rem, 7.4vw, 7rem);
   line-height: 0.98;
   letter-spacing: -0.02em;
