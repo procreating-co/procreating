@@ -16,7 +16,7 @@ const N = JORNADA.etapas.length;
  * e o indicador marca 01/04 — 04/04. A rolagem é a natural da página (sem scroll artificial).
  * Mobile / movimento reduzido / sem JS: capítulos em sequência, com revelação suave de imagem.
  */
-export function Jornada({ eyebrow }: { eyebrow: string }) {
+export function Jornada({ numero }: { numero: string }) {
   const palco = useRef<HTMLDivElement>(null);
   const [fixo, setFixo] = useState(false);
   const [ativa, setAtiva] = useState(0);
@@ -43,7 +43,9 @@ export function Jornada({ eyebrow }: { eyebrow: string }) {
   return (
     <section id="experiencia" className="sn-j2" data-tema="claro" data-fixo={fixo ? "" : undefined} aria-labelledby="sn-j2-t">
       <header className="sn-j2__abre">
-        <p className="sn-eyebrow">{eyebrow}</p>
+        <p className="sn-rot">
+          <span>{numero}</span> A experiência
+        </p>
         <h2 id="sn-j2-t" className="sn-h2">
           {JORNADA.h2}
         </h2>

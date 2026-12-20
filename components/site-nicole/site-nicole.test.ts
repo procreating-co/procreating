@@ -19,9 +19,10 @@ function textos(o: unknown, acc: string[] = []): string[] {
   else if (o && typeof o === "object") Object.values(o).forEach((x) => textos(x, acc));
   return acc;
 }
-const COPY = textos([C.HERO, C.CTA, C.PORTFOLIO, C.JORNADA, C.ASSINATURA, C.ARTISTA, C.HISTORIAS, C.AGENDA, C.FAQ, C.NAV, C.SEO]).filter((t) => !t.startsWith("/"));
+const semFotos = (o: object) => JSON.parse(JSON.stringify(o, (k, v) => (k === "foto" || k === "principal" ? undefined : v)));
+const COPY = textos([C.HERO, C.CTA, C.EXPOSICAO, C.TRABALHOS, C.JORNADA, C.ASSINATURA, C.DETALHES, C.ARTISTA, C.HISTORIAS, C.AGENDA, C.FAQ, C.NAV, C.SEO].map(semFotos)).filter((t) => !t.startsWith("/"));
 
-describe("site /site/nicole — V3", () => {
+describe("site /site/nicole — reconstrução visual", () => {
   it("rota, title e description do briefing", () => {
     expect(C.MARCA.rota).toBe("/site/nicole");
     expect(C.SEO.titulo).toBe("Nicole Kaspary | Maquiagem para Noivas");
@@ -49,13 +50,32 @@ describe("site /site/nicole — V3", () => {
     for (const [f, t] of codigo()) expect(t, f).not.toMatch(/selected brides/i);
   });
 
-  it("somente fotografias reais (sem IA, banco ou terceiros)", () => {
-    const fotos = [...Object.values(C.F), C.RETRATO, ...C.GALERIA, ...C.JORNADA.etapas.map((e) => e.foto), ...C.PORTFOLIO.detalhes.map((d) => d.foto), C.ASSINATURA.principal];
+  it("trabalhos da Nicole: somente fotografias reais", () => {
+    const fotos = [...Object.values(C.F), C.RETRATO, ...C.GALERIA, ...C.TRABALHOS.itens.map((t) => t.foto)];
     for (const f of fotos) {
       expect(f.src, f.src).toMatch(/^\/images\/(nicolekaspary\/site|site-nicole\/real)\//);
       expect(fs.existsSync(path.join(DIR, "../../public", f.src)), f.src).toBe(true);
     }
     for (const [f, t] of codigo()) expect(t, f).not.toMatch(/site-nicole\/ia\/|gerada por IA/i);
+  });
+
+  it("fotografias editoriais: locais, creditadas, com página da licença e fora da galeria de trabalhos", () => {
+    const ed = Object.values(C.E);
+    expect(C.CREDITOS_FOTOS).toHaveLength(ed.length);
+    for (const f of ed) {
+      expect(f.src, f.src).toMatch(/^\/images\/site-nicole\/editorial\//);
+      expect(fs.existsSync(path.join(DIR, "../../public", f.src)), f.src).toBe(true);
+      expect(f.autor.length, f.id).toBeGreaterThan(1);
+      expect(f.pagina, f.id).toMatch(/^https:\/\/unsplash\.com\/photos\/[\w-]{11}$/);
+      expect(C.indiceGaleria(f), f.id).toBe(-1);
+    }
+    expect(C.AVISO_EDITORIAL).toMatch(/Não são trabalhos de Nicole Kaspary/);
+  });
+
+  it("toda foto editorial do disco está em uso e creditada", () => {
+    const disco = fs.readdirSync(path.join(DIR, "../../public/images/site-nicole/editorial"));
+    const usadas = Object.values(C.E).map((f) => path.basename(f.src));
+    expect(disco.sort()).toEqual([...usadas].sort());
   });
 
   it("jornada: 4 capítulos com os títulos aprovados", () => {
@@ -64,11 +84,20 @@ describe("site /site/nicole — V3", () => {
 
   it("títulos compostos em linhas preservam o texto aprovado", () => {
     expect(C.AGENDA.linhas.join(" ")).toBe(C.AGENDA.h2);
-    expect(C.PORTFOLIO.h2.join(" ")).toBe("Belezas reais. Histórias únicas.");
+    expect(C.ASSINATURA.h2.join(" ")).toBe("No seu grande dia, o mais importante é ser você.");
   });
 
-  it("toda foto clicável do portfólio está na visualização ampliada", () => {
-    for (const f of [C.F.noiva, C.F.preparo, C.F.veu, ...C.PORTFOLIO.detalhes.map((d) => d.foto)]) expect(C.indiceGaleria(f), f.id).toBeGreaterThanOrEqual(0);
+  it("detalhes: pele, olhar, lábios e acabamento", () => {
+    expect(C.DETALHES.itens.map((d) => d.rotulo)).toEqual(["Pele", "Olhar", "Lábios", "Acabamento"]);
+  });
+
+  it("todo trabalho real clicável está na visualização ampliada", () => {
+    for (const t of C.TRABALHOS.itens) expect(C.indiceGaleria(t.foto), t.foto.id).toBeGreaterThanOrEqual(0);
+  });
+
+  it("sem menu no topo", () => {
+    expect(fs.existsSync(path.join(DIR, "cabecalho.tsx"))).toBe(false);
+    for (const [f, t] of codigo()) expect(t, f).not.toMatch(/sn-cab\b|<header className="sn-cab/);
   });
 
   it("FAQ com as 5 perguntas", () => {
@@ -78,9 +107,9 @@ describe("site /site/nicole — V3", () => {
   it("histórias reais vazias → bloco oculto e numeração ajustada", () => {
     expect(C.HISTORIAS.itens).toHaveLength(0);
     const n = C.numeracao(false);
-    expect([n("portfolio"), n("beleza"), n("experiencia"), n("artista"), n("agenda"), n("faq")]).toEqual(["01 /", "02 /", "03 /", "04 /", "05 /", "06 /"]);
+    expect(["hero", "exposicao", "assinatura", "detalhes", "experiencia", "artista", "agenda", "faq"].map(n)).toEqual(["01", "02", "03", "04", "05", "06", "07", "08"]);
     const m = C.numeracao(true);
-    expect([m("historias"), m("agenda"), m("faq")]).toEqual(["05 /", "06 /", "07 /"]);
+    expect([m("historias"), m("agenda"), m("faq")]).toEqual(["07", "08", "09"]);
   });
 
   it("nenhuma URL do Calendly escrita no código", () => {

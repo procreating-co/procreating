@@ -2,28 +2,47 @@ import Image from "next/image";
 import { Fragment } from "react";
 import { AgendaInline, AgendaPopup, BotaoAgendar } from "./agenda";
 import { Ampliar } from "./ampliar";
-import { Cabecalho } from "./cabecalho";
-import { AGENDA, ARTISTA, ASSINATURA, CALENDLY_URL, CREDITO, CTA, F, FAQ, GALERIA, HERO, HISTORIAS, MARCA, NAV, PORTFOLIO, RETRATO, indiceGaleria, numeracao, type Foto } from "./conteudo";
+import {
+  AGENDA,
+  ARTISTA,
+  ASSINATURA,
+  AVISO_EDITORIAL,
+  CALENDLY_URL,
+  CREDITO,
+  CREDITOS_FOTOS,
+  CTA,
+  EXPOSICAO,
+  FAQ,
+  GALERIA,
+  HERO,
+  HISTORIAS,
+  MARCA,
+  NAV,
+  RETRATO,
+  TRABALHOS,
+  indiceGaleria,
+  numeracao,
+} from "./conteudo";
 import { Detalhes } from "./detalhes";
 import { Filme, PausarFilme } from "./filme";
 import { Jornada } from "./jornada";
-import { Magnetico } from "./magnetico";
 import { Cena, Progresso, Pronto } from "./movimento";
 
 /**
- * /site/nicole — V3 editorial. Direção: preto profundo, branco e papel; fotografia como protagonista.
- * Movimento: a gramática da Leiteria Verão (palco sticky com `--p`, títulos por linha em máscara,
- * revelação ao entrar, texto que se preenche com a rolagem, tela 9:16 temporizada, revelação
- * circular, camadas que assentam). Ver `movimento.tsx`.
+ * /site/nicole — reconstrução visual: editorial de moda, majoritariamente branco e preto, vinho e
+ * rosa só em detalhes. Sem menu no topo: a página abre no filme e a navegação é a rolagem, com
+ * CTAs nos pontos certos (e um atalho acessível para o agendamento).
+ * Movimento: a gramática da Leiteria Verão (palco sticky publicando a rolagem em `--p`, títulos
+ * por linha em máscara, revelação ao entrar) — ver `movimento.tsx`.
  */
 
 /** Título por linhas: cada linha sobe de dentro da própria máscara (lv-l / lv-sobe da Leiteria). */
-function Linhas({ linhas, recuo = false }: { linhas: string[]; recuo?: boolean }) {
+function Linhas({ linhas }: { linhas: string[] }) {
   return (
     <>
       {linhas.map((l, i) => (
         <Fragment key={l}>
-          <span className={`sn-l${recuo ? ` sn-l--r${i}` : ""}`}>
+          <span className="sn-l">
             <span style={{ ["--i" as string]: i }}>{l}</span>
           </span>
           {i < linhas.length - 1 ? " " : null}
@@ -33,216 +52,220 @@ function Linhas({ linhas, recuo = false }: { linhas: string[]; recuo?: boolean }
   );
 }
 
-/** Fotografia do portfólio: cortina de baixo para cima ao entrar, parallax interno e ampliação. */
-function Quadro({ f, sizes, className, legenda, n, prioridade }: { f: Foto; sizes: string; className: string; legenda?: string; n?: number; prioridade?: boolean }) {
-  return (
-    <figure className={`sn-q ${className}`} data-revela="">
-      <button type="button" className="sn-q__btn" data-ampliar={indiceGaleria(f)} aria-label={`Ampliar fotografia: ${f.alt}`}>
-        <Image src={f.src} alt="" width={f.largura} height={f.altura} sizes={sizes} priority={prioridade} style={{ objectPosition: f.foco }} />
-      </button>
-      {legenda && (
-        <figcaption className="sn-q__leg">
-          <span>{String(n).padStart(2, "0")}</span>
-          {legenda}
-        </figcaption>
-      )}
-    </figure>
-  );
-}
-
 export function SiteNicole() {
   const temHistorias = HISTORIAS.itens.length > 0;
   const num = numeracao(temHistorias);
-  const L = PORTFOLIO.legendas;
 
   return (
     <div className="sn" id="topo">
-      <a className="sn-pular" href="#conteudo">
-        Pular para o conteúdo
+      <a className="sn-pular" href="#agendamento">
+        Ir para o agendamento
       </a>
       <Progresso />
-      <Cabecalho />
 
       <main id="conteudo">
-        {/* 01 · HERO — palco sticky: o filme se fecha numa janela e vira o primeiro retrato do portfólio */}
-        <Cena modo="fixo" className="sn-palco" tema="video">
-          <div className="sn-palco__pin">
-            <div className="sn-palco__janela">
-              <Filme />
-              <div className="sn-hero__veu" aria-hidden="true" />
-            </div>
-
-            <section className="sn-hero" aria-labelledby="sn-h1">
-              <p className="sn-hero__eyebrow">
-                <span aria-hidden="true" />
-                {HERO.eyebrow}
-              </p>
-              <h1 id="sn-h1" className="sn-hero__h1">
-                <Linhas linhas={HERO.h1} recuo />
-              </h1>
-              <div className="sn-hero__lado">
-                <p className="sn-hero__sub">{HERO.sub}</p>
-                <div className="sn-hero__ctas">
-                  <Magnetico>
-                    <BotaoAgendar origem="hero" className="sn-btn sn-btn--claro">
-                      {CTA.principal}
-                    </BotaoAgendar>
-                  </Magnetico>
-                  <a className="sn-link sn-link--claro" href="#portfolio">
-                    {CTA.trabalhos}
-                  </a>
-                </div>
+        {/* 01 · Hero — o filme é o protagonista; o título é pequeno e fica abaixo do rosto */}
+        <section className="sn-hero" data-tema="video" aria-labelledby="sn-h1">
+          <Filme />
+          <div className="sn-hero__veu" aria-hidden="true" />
+          <div className="sn-hero__marca">
+            <p className="sn-hero__nome">{MARCA.nome}</p>
+            <p className="sn-hero__oficio">{MARCA.oficio}</p>
+          </div>
+          <div className="sn-hero__base">
+            <h1 id="sn-h1" className="sn-hero__h1">
+              <span className="sn-l">
+                <span style={{ ["--i" as string]: 0 }}>{HERO.h1[0]}</span>
+              </span>{" "}
+              <span className="sn-l">
+                <span style={{ ["--i" as string]: 1 }}>
+                  para seu <em>grande dia.</em>
+                </span>
+              </span>
+            </h1>
+            <div className="sn-hero__texto">
+              <p className="sn-hero__sub">{HERO.sub}</p>
+              <div className="sn-hero__ctas">
+                <BotaoAgendar origem="hero" className="sn-btn">
+                  {CTA.curto}
+                </BotaoAgendar>
+                <a className="sn-link" href="#exposicao">
+                  {CTA.trabalhos}
+                </a>
               </div>
-              <p className="sn-hero__rolar" aria-hidden="true">
-                <span>Role</span>
-                <i />
-              </p>
+            </div>
+            <div className="sn-hero__rodape">
+              <span className="sn-hero__rolar" aria-hidden="true">
+                Role
+              </span>
               <PausarFilme />
-            </section>
+            </div>
+          </div>
+        </section>
 
-            {/* abertura do portfólio: título de campanha ao redor da janela */}
-            <div className="sn-camp">
-              <p className="sn-camp__eyebrow">
-                {num("portfolio")} Portfólio
-              </p>
-              <h2 id="sn-port-t" className="sn-camp__t">
-                {PORTFOLIO.h2.map((l, i) => (
-                  <span key={l} className={`sn-camp__l sn-camp__l--${i + 1}`}>
-                    {l}{" "}
+        {/* 02 · A arte da noiva — exposição: tela inteira → janela → galeria assimétrica */}
+        <Cena modo="fixo" as="section" id="exposicao" className="sn-ex" tema="claro" rotulo="sn-ex-t">
+          <div className="sn-ex__pin">
+            <p className="sn-rot sn-ex__rot">
+              <span>{num("exposicao")}</span> {EXPOSICAO.rotulo}
+            </p>
+            <h2 id="sn-ex-t" className="sn-ex__titulo">
+              {EXPOSICAO.titulo.map((l, i) => (
+                <Fragment key={l}>
+                  <span className={`sn-ex__l sn-ex__l--${i + 1}`}>
+                    <span>{l}</span>
                   </span>
-                ))}
-              </h2>
-              <button type="button" className="sn-camp__foto" data-ampliar={indiceGaleria(F.noiva)} aria-label={`Ampliar fotografia: ${F.noiva.alt}`}>
-                <Image src={F.noiva.src} alt="" width={F.noiva.largura} height={F.noiva.altura} sizes="(min-width: 900px) 34vw, 72vw" style={{ objectPosition: F.noiva.foco }} />
-              </button>
-            </div>
-          </div>
-        </Cena>
-
-        {/* 02 · PORTFÓLIO — grid editorial, imagem que expande para a tela inteira e a tela de detalhes */}
-        <section id="portfolio" className="sn-port" data-tema="escuro" aria-labelledby="sn-port-t">
-          <div className="sn-port__a">
-            <Quadro f={F.preparo} className="sn-port__preparo" sizes="(min-width: 900px) 50vw, 92vw" legenda={L.preparo} n={1} />
-            <div className="sn-port__manifesto">
-              <p className="sn-preenche">{PORTFOLIO.texto}</p>
-            </div>
-          </div>
-
-          <Cena modo="passagem" className="sn-expande">
-            <button type="button" className="sn-expande__btn" data-ampliar={indiceGaleria(F.veu)} aria-label={`Ampliar fotografia: ${F.veu.alt}`}>
-              <Image src={F.veu.src} alt="" width={F.veu.largura} height={F.veu.altura} sizes="100vw" style={{ objectPosition: F.veu.foco }} />
-            </button>
-            <p className="sn-expande__leg">
-              <span>02</span>
-              {L.veu}
-            </p>
-          </Cena>
-
-          <Detalhes />
-        </section>
-
-        {/* 03 · A ASSINATURA — manifesto: a fotografia se abre num círculo e poucas palavras */}
-        <Cena modo="fixo" as="section" className="sn-ass" tema="escuro" rotulo="sn-ass-t">
-          <div className="sn-ass__pin">
-            <figure className="sn-ass__foto">
-              <Image src={ASSINATURA.principal.src} alt={ASSINATURA.principal.alt} width={ASSINATURA.principal.largura} height={ASSINATURA.principal.altura} sizes="100vw" style={{ objectPosition: ASSINATURA.principal.foco }} />
-            </figure>
-            <div className="sn-ass__texto">
-              <p className="sn-eyebrow">{num("beleza")} A assinatura</p>
-              <h2 id="sn-ass-t" className="sn-ass__t">
-                {ASSINATURA.h2}
-              </h2>
-              <p className="sn-ass__destaque">{ASSINATURA.destaque}</p>
-            </div>
-          </div>
-        </Cena>
-
-        {/* 04 · A EXPERIÊNCIA — narrativa sticky em quatro capítulos */}
-        <Jornada eyebrow={`${num("experiencia")} A experiência`} />
-
-        {/* 05 · A ARTISTA */}
-        <section id="artista" className="sn-art" data-tema="escuro" aria-labelledby="sn-art-t">
-          <figure className="sn-art__foto" data-revela="">
-            <Image src={RETRATO.src} alt={RETRATO.alt} width={RETRATO.largura} height={RETRATO.altura} sizes="(min-width: 900px) 46vw, 92vw" style={{ objectPosition: RETRATO.foco }} />
-          </figure>
-          <div className="sn-art__texto">
-            <p className="sn-eyebrow" data-revela="">
-              {num("artista")} A artista
-            </p>
-            <h2 id="sn-art-t" className="sn-h2" data-revela="">
-              {ARTISTA.h2}
-            </h2>
-            <p className="sn-art__id" data-revela="">
-              <strong>{ARTISTA.nome}</strong>
-              <span>{ARTISTA.oficio}</span>
-            </p>
-            <div className="sn-art__bio" data-revela="">
-              {ARTISTA.bio.map((p) => (
-                <p key={p}>{p}</p>
+                  {i === 0 ? " " : null}
+                </Fragment>
               ))}
-            </div>
-            <p className="sn-art__final sn-preenche">{ARTISTA.final}</p>
-          </div>
-        </section>
-
-        {/* 06 · HISTÓRIAS REAIS — só com depoimentos reais autorizados (hoje: nenhum, bloco oculto) */}
-        {temHistorias && (
-          <section id="historias" className="sn-hist" data-tema="claro" aria-labelledby="sn-hist-t">
-            <p className="sn-eyebrow">{num("historias")} Histórias</p>
-            <h2 id="sn-hist-t" className="sn-h2">
-              {HISTORIAS.h2}
             </h2>
-            <p className="sn-hist__texto">{HISTORIAS.texto}</p>
-            {HISTORIAS.itens.map((h) => (
-              <figure key={h.nome} className="sn-hist__item" data-revela="">
-                <Image src={h.foto.src} alt={h.foto.alt} width={h.foto.largura} height={h.foto.altura} sizes="(min-width: 900px) 30vw, 80vw" />
-                <blockquote>{h.texto}</blockquote>
-                <figcaption>{h.nome}</figcaption>
+            <figure className="sn-ex__principal">
+              <Image src={EXPOSICAO.principal.src} alt={EXPOSICAO.principal.alt} width={EXPOSICAO.principal.largura} height={EXPOSICAO.principal.altura} sizes="100vw" style={{ objectPosition: EXPOSICAO.principal.foco }} />
+              <figcaption>
+                <b>01</b> Pérola
+              </figcaption>
+            </figure>
+            {EXPOSICAO.molduras.map((m, i) => (
+              <figure key={m.foto.id} className="sn-ex__m" data-de={m.de}>
+                <div className="sn-ex__mi">
+                  <Image src={m.foto.src} alt={m.foto.alt} width={m.foto.largura} height={m.foto.altura} sizes="(min-width: 900px) 26vw, 54vw" style={{ objectPosition: m.foto.foco }} />
+                </div>
+                <figcaption>
+                  <b>{String(i + 2).padStart(2, "0")}</b> {m.legenda}
+                </figcaption>
               </figure>
             ))}
-          </section>
-        )}
+            <p className="sn-ex__texto">{EXPOSICAO.texto}</p>
+            <p className="sn-ex__aviso">{AVISO_EDITORIAL}</p>
+          </div>
+        </Cena>
 
-        {/* 07 · AGENDAMENTO — encerramento: fotografia grande que assenta, título e a agenda */}
-        <section id="agendamento" className="sn-agenda" data-tema="escuro" aria-labelledby="sn-agenda-t">
-          <Cena modo="passagem" className="sn-fim">
-            <div className="sn-fim__foto" aria-hidden="true">
-              <Image src={F.preparo.src} alt="" width={F.preparo.largura} height={F.preparo.altura} sizes="100vw" style={{ objectPosition: "50% 30%" }} />
-            </div>
-            <div className="sn-fim__texto" data-revela="">
-              <p className="sn-eyebrow">
-                {num("agenda")} {AGENDA.eyebrow}
+        {/* 02b · O espaço próprio dos trabalhos reais da Nicole */}
+        <section className="sn-tr" aria-labelledby="sn-tr-t">
+          <header className="sn-tr__topo" data-revela="">
+            <p className="sn-rot">
+              <span>{num("exposicao")}</span> {TRABALHOS.rotulo}
+            </p>
+            <h2 id="sn-tr-t" className="sn-tr__h">
+              {TRABALHOS.h3}
+            </h2>
+            <p className="sn-tr__nota">Fotografias reais de clientes. Toque para ampliar.</p>
+          </header>
+          <ul className="sn-tr__lista">
+            {TRABALHOS.itens.map((t, i) => (
+              <li key={t.foto.id} className="sn-tr__item">
+                <figure className="sn-q" data-revela="">
+                  <button type="button" className="sn-q__img" data-ampliar={indiceGaleria(t.foto)} aria-label={`Ampliar fotografia: ${t.foto.alt}`}>
+                    <Image src={t.foto.src} alt="" width={t.foto.largura} height={t.foto.altura} sizes="(min-width: 900px) 34vw, 80vw" style={{ objectPosition: t.foto.foco }} />
+                  </button>
+                  <figcaption className="sn-q__leg">
+                    <span>{t.legenda}</span>
+                    <span>{String(i + 1).padStart(2, "0")}</span>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+          <div className="sn-tr__trilho" aria-hidden="true">
+            <span />
+          </div>
+        </section>
+
+        {/* 03 · A assinatura — a imagem entra grande e fecha o enquadramento no olhar */}
+        <Cena modo="fixo" as="section" className="sn-as" tema="claro" rotulo="sn-as-t">
+          <div className="sn-as__pin">
+            <figure className="sn-as__foto">
+              <Image src={ASSINATURA.foto.src} alt={ASSINATURA.foto.alt} width={ASSINATURA.foto.largura} height={ASSINATURA.foto.altura} sizes="(min-width: 900px) 50vw, 100vw" style={{ objectPosition: ASSINATURA.foto.foco }} />
+              <figcaption>Imagem editorial</figcaption>
+            </figure>
+            <div className="sn-as__texto">
+              <p className="sn-rot">
+                <span>{num("assinatura")}</span> A assinatura
               </p>
-              <h2 id="sn-agenda-t" className="sn-fim__t">
+              <h2 id="sn-as-t" className="sn-as__h2" data-revela="">
+                <Linhas linhas={ASSINATURA.h2} />
+              </h2>
+              <p className="sn-as__destaque">{ASSINATURA.destaque}</p>
+            </div>
+          </div>
+        </Cena>
+
+        {/* 04 · Os detalhes */}
+        <Detalhes numero={num("detalhes")} />
+
+        {/* 05 · A experiência */}
+        <Jornada numero={num("experiencia")} />
+
+        {/* 06 · A artista — página de revista */}
+        <section id="artista" className="sn-art" data-tema="claro" aria-labelledby="sn-art-t">
+          <div className="sn-art__grade">
+            <p className="sn-art__nome" aria-hidden="true" data-revela="">
+              <Linhas linhas={ARTISTA.nome.split(" ")} />
+            </p>
+            <figure className="sn-art__foto" data-revela="">
+              <div>
+                <Image src={RETRATO.src} alt={RETRATO.alt} width={RETRATO.largura} height={RETRATO.altura} sizes="(min-width: 900px) 40vw, 92vw" style={{ objectPosition: RETRATO.foco }} />
+              </div>
+              <figcaption className="sn-art__folio">
+                <span>{ARTISTA.nome}</span>
+                <span>{num("artista")}</span>
+              </figcaption>
+            </figure>
+            <div className="sn-art__texto" data-revela="">
+              <p className="sn-rot">
+                <span>{num("artista")}</span> A artista
+              </p>
+              <h2 id="sn-art-t" className="sn-art__h2">
+                {ARTISTA.h2}
+              </h2>
+              <div className="sn-art__bio">
+                {ARTISTA.bio.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+              <p className="sn-art__ass">{ARTISTA.oficio}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* 07 · Agendamento — encerramento em preto, vinho como assinatura */}
+        <section id="agendamento" className="sn-ag" data-tema="escuro" aria-labelledby="sn-ag-t">
+          <div className="sn-ag__grade">
+            <div className="sn-ag__cab">
+              <p className="sn-rot" data-revela="">
+                <span>{num("agenda")}</span> {AGENDA.eyebrow}
+              </p>
+              <h2 id="sn-ag-t" className="sn-ag__titulo" data-revela="">
                 <Linhas linhas={AGENDA.linhas} />
               </h2>
             </div>
-          </Cena>
-          <div className="sn-agenda__corpo">
-            <div className="sn-agenda__texto" data-revela="">
-              {AGENDA.texto.map((p) => (
-                <p key={p} className="sn-agenda__p">
-                  {p}
-                </p>
-              ))}
+            <figure className="sn-ag__foto" data-revela="">
+              <div>
+                <Image src={AGENDA.foto.src} alt={AGENDA.foto.alt} width={AGENDA.foto.largura} height={AGENDA.foto.altura} sizes="(min-width: 900px) 22vw, 46vw" style={{ objectPosition: AGENDA.foto.foco }} />
+              </div>
+              <figcaption>Imagem editorial</figcaption>
+            </figure>
+            <div className="sn-ag__linha" data-revela="" aria-hidden="true" />
+            <div className="sn-ag__corpo" data-revela="">
+              <p className="sn-ag__texto">{AGENDA.texto}</p>
               {CALENDLY_URL && (
-                <Magnetico>
-                  <BotaoAgendar origem="agenda" className="sn-btn sn-btn--claro">
-                    {CTA.principal}
-                  </BotaoAgendar>
-                </Magnetico>
+                <BotaoAgendar origem="agenda" className="sn-btn">
+                  {CTA.principal}
+                </BotaoAgendar>
               )}
-              <p className="sn-agenda__micro">{AGENDA.micro}</p>
+              <p className="sn-ag__micro">{AGENDA.micro}</p>
             </div>
-            <AgendaInline />
+            <div className="sn-ag__agenda">
+              <AgendaInline />
+            </div>
           </div>
         </section>
 
-        {/* 08 · FAQ — camadas que assentam (Leiteria) e acordeão de uma pergunta por vez */}
+        {/* FAQ — camadas que assentam (Leiteria) e uma pergunta por vez */}
         <section id="faq" className="sn-faq" data-tema="claro" aria-labelledby="sn-faq-t">
           <div className="sn-faq__topo">
-            <p className="sn-eyebrow">
-              {num("faq")} {FAQ.eyebrow}
+            <p className="sn-rot">
+              <span>{num("faq")}</span> Informações
             </p>
             <h2 id="sn-faq-t" className="sn-h2">
               {FAQ.h2}
@@ -295,6 +318,19 @@ export function SiteNicole() {
             </Fragment>
           ))}
         </p>
+        <details className="sn-rod__creditos">
+          <summary>Créditos das imagens editoriais</summary>
+          <p>{AVISO_EDITORIAL} Fotografias sob a Licença Unsplash:</p>
+          <ul>
+            {CREDITOS_FOTOS.map((f) => (
+              <li key={f.id}>
+                <a href={f.pagina} target="_blank" rel="noopener noreferrer">
+                  {f.autor}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
         <p className="sn-rod__cred">{CREDITO}</p>
       </footer>
 

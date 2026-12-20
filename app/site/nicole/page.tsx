@@ -1,19 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, Jost } from "next/font/google";
+import { Bodoni_Moda, Inter_Tight } from "next/font/google";
 import { MARCA, SEO } from "@/components/site-nicole/conteudo";
 import { SiteNicole } from "@/components/site-nicole/site";
 import "@/components/site-nicole/nicole.css";
 
 /**
- * `/site/nicole` — site de Nicole Kaspary, maquiagem para noivas (V3, "Editorial Couture").
+ * `/site/nicole` — site de Nicole Kaspary, maquiagem para noivas (reconstrução visual editorial).
  * A LP `/clientes/nicolekaspary/lp1` segue intocada; daqui se reaproveitam o filme, as fotografias
- * reais, a configuração do Calendly e a TIPOGRAFIA ORIGINAL da LP (mesma configuração de
- * `app/clientes/nicolekaspary/layout.tsx`):
- *  · Jost (geométrica, variável) — títulos, em 200–400;
- *  · Inter Tight (variável) — texto e interface, em 300–500.
- * Ambas OFL (Google Fonts), servidas pelo próprio domínio via next/font.
+ * reais, o retrato e a configuração do Calendly.
+ * Tipografia (OFL, Google Fonts, servidas pelo próprio domínio via next/font):
+ *  · Bodoni Moda — Didone de alto contraste com eixo óptico, para os títulos;
+ *  · Inter Tight — texto e interface.
  */
-const display = Jost({ subsets: ["latin"], variable: "--nk-display", display: "swap" });
+const serif = Bodoni_Moda({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"], variable: "--nk-serif", display: "swap" });
 const sans = Inter_Tight({ subsets: ["latin"], variable: "--nk-sans", display: "swap" });
 
 export const metadata: Metadata = {
@@ -42,7 +41,7 @@ const jsonLd = {
 
 export default function NicolePage() {
   return (
-    <div className={`${display.variable} ${sans.variable}`}>
+    <div className={`${serif.variable} ${sans.variable}`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <SiteNicole />
     </div>

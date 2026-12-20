@@ -104,8 +104,14 @@ export function Pronto() {
       { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
     );
     // só o que está abaixo da dobra fica "pendente" (oculto); o resto, e o que for montado depois, já aparece
-    raiz.querySelectorAll('[data-revela=""]').forEach((a) => {
-      if (a.getBoundingClientRect().top < window.innerHeight * 0.88) return;
+    // (inclui "pendente": no StrictMode o efeito roda duas vezes e a segunda precisa reobservar)
+    raiz.querySelectorAll('[data-revela=""], [data-revela="pendente"]').forEach((a) => {
+      const r = a.getBoundingClientRect();
+      // acima da dobra, ou fora da tela na horizontal (itens de um trilho com swipe): já visível
+      if (r.top < window.innerHeight * 0.88 || r.left >= window.innerWidth || r.right <= 0) {
+        a.setAttribute("data-revela", "");
+        return;
+      }
       a.setAttribute("data-revela", "pendente");
       io.observe(a);
     });
