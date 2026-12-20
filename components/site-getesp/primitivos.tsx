@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
-import { INSTITUICAO, type Curso, type Midia } from "./dados";
+import { INSTITUICAO, type Midia } from "./dados";
 
 export const PX = "px-5 sm:px-8 lg:px-12";
 export const WRAP = "mx-auto w-full max-w-[1360px]";
@@ -17,14 +17,14 @@ export function irPara(id: string) {
 }
 
 /**
- * Um único observador para todo o site: marca `.ge-visivel` em `.ge-revela` e `.ge-revela-linhas`.
+ * Um único observador para o site inteiro: marca `.ge-visivel` em `.ge-revela` e `.ge-foto`.
  * O que já está na tela ao carregar é marcado antes de ativar o modo animado (sem piscar).
  */
 export function useRevelar(raiz: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = raiz.current;
     if (!el) return;
-    const alvos = Array.from(el.querySelectorAll<HTMLElement>(".ge-revela, .ge-revela-linhas"));
+    const alvos = Array.from(el.querySelectorAll<HTMLElement>(".ge-revela, .ge-foto"));
     const h = window.innerHeight;
     alvos.forEach((a) => {
       const r = a.getBoundingClientRect();
@@ -39,54 +39,32 @@ export function useRevelar(raiz: React.RefObject<HTMLElement | null>) {
             io.unobserve(e.target);
           }
         }),
-      { rootMargin: "0px 0px -8% 0px" },
+      { rootMargin: "0px 0px -10% 0px" },
     );
     alvos.filter((a) => !a.classList.contains("ge-visivel")).forEach((a) => io.observe(a));
     return () => io.disconnect();
   }, [raiz]);
 }
 
-// ───────────────────────────── Tipografia ─────────────────────────────
-
-/** Título em linhas que sobem por trás de uma máscara ao entrar na tela (M01). */
-export function Linhas({ linhas, className = "", id, as: Tag = "h2" }: { linhas: ReactNode[]; className?: string; id?: string; as?: "h2" | "h3" }) {
+export function Revela({ children, className = "", atraso = 0, as: Tag = "div", id }: { children: ReactNode; className?: string; atraso?: number; as?: "div" | "p" | "li" | "header"; id?: string }) {
   return (
-    <Tag id={id} className={`ge-revela-linhas ${className}`}>
-      {linhas.map((l, i) => (
-        <span key={i} className="ge-linha">
-          <span className="block" style={{ ["--i" as string]: i } as CSSProperties}>
-            {l}
-          </span>
-        </span>
-      ))}
-    </Tag>
-  );
-}
-
-export function Revela({ children, className = "", atraso = 0, as: Tag = "div" }: { children: ReactNode; className?: string; atraso?: number; as?: "div" | "p" | "li" }) {
-  return (
-    <Tag className={`ge-revela ${className}`} style={{ ["--d" as string]: `${atraso}s` } as CSSProperties}>
+    <Tag id={id} className={`ge-revela ${className}`} style={{ ["--d" as string]: `${atraso}s` } as CSSProperties}>
       {children}
     </Tag>
   );
 }
 
-/** Rótulo do capítulo: "01 — Cursos". */
-export function Capitulo({ n, children, claro = false }: { n: string; children: ReactNode; claro?: boolean }) {
-  return (
-    <p className={`ge-rotulo flex items-center gap-3 ${claro ? "text-[var(--tinta-suave)]" : "text-[var(--gelo)]"}`}>
-      <span className={claro ? "text-[var(--azul)]" : "text-[var(--ouro)]"}>{n}</span>
-      <span aria-hidden="true" className={`h-px w-8 ${claro ? "bg-[var(--ouro)]" : "bg-[var(--ouro)]/70"}`} />
-      <span>{children}</span>
-    </p>
-  );
+/** Marca vermelha de abertura de seção. */
+export function Marcador({ branco = false }: { branco?: boolean }) {
+  return <span aria-hidden="true" className={`mb-7 block h-[3px] w-10 ${branco ? "bg-white" : "bg-[var(--vermelho)]"}`} />;
 }
 
 // ───────────────────────────── Ações ─────────────────────────────
 
-export function Seta() {
+export function Seta({ direcao = "direita" }: { direcao?: "direita" | "esquerda" | "baixo" }) {
+  const rot = { direita: 0, esquerda: 180, baixo: 90 }[direcao];
   return (
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0" style={{ transform: `rotate(${rot}deg)` }}>
       <path d="M1.5 8h12M9 3.5 13.5 8 9 12.5" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   );
@@ -95,7 +73,7 @@ export function Seta() {
 type Tipo = "principal" | "contorno" | "branco";
 
 /** Botão-link. Âncoras internas rolam suavemente; links externos abrem em nova aba. */
-export function Acao({ href, children, tipo = "principal", className = "", rotuloAcessivel }: { href: string; children: ReactNode; tipo?: Tipo; className?: string; rotuloAcessivel?: string }) {
+export function Acao({ href, children, tipo = "principal", className = "", rotuloAcessivel, seta = "direita" }: { href: string; children: ReactNode; tipo?: Tipo; className?: string; rotuloAcessivel?: string; seta?: "direita" | "baixo" }) {
   const interno = href.startsWith("#");
   return (
     <a
@@ -111,27 +89,29 @@ export function Acao({ href, children, tipo = "principal", className = "", rotul
       className={`ge-acao ${className}`}
     >
       <span>{children}</span>
-      <Seta />
+      <Seta direcao={seta} />
     </a>
   );
 }
 
 // ───────────────────────────── Marca ─────────────────────────────
 
-/** Brasão oficial quando existir; até lá, só a sigla em texto (o brasão nunca é redesenhado). */
-export function Marca({ compacta = false }: { compacta?: boolean }) {
+/**
+ * Logotipo oficial quando existir em `INSTITUICAO.brasao`; até lá, a sigla em texto.
+ * A marca nunca é redesenhada, recortada ou distorcida.
+ */
+export function Marca({ tamanho = "grande", prioridade = false }: { tamanho?: "grande" | "pequena"; prioridade?: boolean }) {
   const b = INSTITUICAO.brasao;
+  const grande = tamanho === "grande";
   return (
-    <span className="flex items-center gap-3 text-white">
-      {b && <Image src={b.src} alt="" width={b.largura} height={b.altura} className="h-10 w-auto" priority />}
-      <span className="text-[21px] font-semibold tracking-[-0.03em]">{INSTITUICAO.sigla}</span>
-      {!compacta && (
-        <span aria-hidden="true" className="hidden border-l border-[var(--ouro)]/40 pl-3 text-[10.5px] leading-[1.3] text-white/70 sm:block">
-          Ensino e Treinamento
-          <br />
-          em Saúde e Prevenção
+    <span className="flex items-center gap-4 text-white">
+      {b && <Image src={b.src} alt={b.alt} width={b.largura} height={b.altura} className={grande ? "h-16 w-auto sm:h-20" : "h-12 w-auto"} priority={prioridade} />}
+      <span className="flex flex-col gap-1.5">
+        <span className={`ge-t leading-none ${grande ? "text-[30px] sm:text-[34px]" : "text-[26px]"}`} style={{ fontStretch: "100%", letterSpacing: "-0.02em" }}>
+          {INSTITUICAO.sigla}
         </span>
-      )}
+        <span className="max-w-[30ch] text-[10.5px] font-semibold uppercase leading-[1.35] tracking-[0.1em] text-white/70">{INSTITUICAO.nome}</span>
+      </span>
     </span>
   );
 }
@@ -159,31 +139,57 @@ export function Midia({ midia, sizes, prioridade = false, className = "object-co
   return <Image src={midia.src} alt={midia.alt} fill sizes={sizes} priority={prioridade} onLoad={() => setOk(true)} data-carregada={ok} className={`ge-midia ${className}`} />;
 }
 
+// ───────────────────────────── Sinais vitais ─────────────────────────────
+
+const n2 = (v: number) => Math.round(v * 100) / 100;
+
 /**
- * Placa gráfica de um curso sem fotografia: padrão de linhas próprio de cada curso e o número.
+ * Traço de sinais vitais (linha de base com complexos P-QRS-T), elemento gráfico da identidade.
+ * Só aritmética simples e arredondada: o mesmo resultado no servidor e no navegador.
+ */
+export function tracoVital({ largura, base, batidas, amplitude = 1, inicio = 0.4 }: { largura: number; base: number; batidas: number; amplitude?: number; inicio?: number }) {
+  const passo = largura / batidas;
+  const a = amplitude;
+  let d = `M0 ${base}`;
+  for (let i = 0; i < batidas; i++) {
+    const x = n2(i * passo + passo * inicio);
+    d +=
+      ` L${x} ${base}` +
+      ` q9 ${n2(-11 * a)} 18 0` + // onda P
+      ` l12 0 l5 ${n2(7 * a)} l9 ${n2(-78 * a)} l10 ${n2(100 * a)} l7 ${n2(-29 * a)} l18 0` + // QRS
+      ` q16 ${n2(-20 * a)} 32 0`; // onda T
+  }
+  return `${d} L${largura} ${base}`;
+}
+
+/**
+ * Placa gráfica de um curso sem fotografia: grade técnica, contorno e um traço de sinais vitais próprio.
  * É uma composição de marca, não uma foto: nunca se passa por registro real.
  */
-export function Placa({ curso, indice }: { curso: Curso; indice: number }) {
-  const angulo = [18, -24, 62, -58, 4][indice % 5];
-  const passo = [14, 18, 11, 16, 20][indice % 5];
-  // id único por instância: a mesma placa aparece no desktop e no mobile (um deles em display:none).
-  const uid = `${curso.id}-${useId().replace(/:/g, "")}`;
+export function Placa({ indice }: { indice: number }) {
+  const uid = useId().replace(/:/g, "");
+  const v = [
+    { base: 170, batidas: 3, amp: 1.2 },
+    { base: 150, batidas: 4, amp: 1 },
+    { base: 180, batidas: 2, amp: 1.35 },
+    { base: 155, batidas: 5, amp: 0.9 },
+    { base: 175, batidas: 3, amp: 1.1 },
+  ][indice % 5];
   return (
-    <div aria-hidden="true" className="ge-placa bg-[var(--azul-2)] text-white">
-      <svg className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 400 300">
+    <div aria-hidden="true" className="ge-placa">
+      <svg className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1200 800">
         <defs>
-          <pattern id={`ge-p-${uid}`} width={passo} height={passo} patternUnits="userSpaceOnUse" patternTransform={`rotate(${angulo})`}>
-            <line x1="0" y1="0" x2="0" y2={passo} stroke="currentColor" strokeOpacity="0.13" strokeWidth="1" />
+          <pattern id={`ge-g-${uid}`} width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M48 0H0V48" fill="none" stroke="#fff" strokeOpacity="0.06" />
           </pattern>
-          <radialGradient id={`ge-r-${uid}`} cx="0.72" cy="0.28" r="0.85">
-            <stop offset="0" stopColor="#000080" stopOpacity="0.95" />
+          <radialGradient id={`ge-r-${uid}`} cx="0.78" cy="0.22" r="0.9">
+            <stop offset="0" stopColor="#000080" stopOpacity="0.55" />
             <stop offset="1" stopColor="#000080" stopOpacity="0" />
           </radialGradient>
         </defs>
-        <rect width="400" height="300" fill={`url(#ge-r-${uid})`} />
-        <rect width="400" height="300" fill={`url(#ge-p-${uid})`} />
-        <circle cx={290 - indice * 20} cy={96 + indice * 16} r="48" fill="none" stroke="#F0A900" strokeOpacity="0.8" strokeWidth="1" />
-        <circle cx={290 - indice * 20} cy={96 + indice * 16} r="3.5" fill="#F0A900" />
+        <rect width="1200" height="800" fill={`url(#ge-r-${uid})`} />
+        <rect width="1200" height="800" fill={`url(#ge-g-${uid})`} />
+        <path d={tracoVital({ largura: 1200, base: v.base, batidas: v.batidas, amplitude: v.amp, inicio: 0.3 + indice * 0.05 })} fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="2" strokeLinejoin="round" />
       </svg>
     </div>
   );

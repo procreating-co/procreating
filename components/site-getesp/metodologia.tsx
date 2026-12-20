@@ -1,53 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { ETAPAS } from "./dados";
-import { Capitulo, Linhas, Midia, PX, WRAP } from "./primitivos";
+import { Marcador, Midia, PX, Revela, WRAP, tracoVital } from "./primitivos";
 
-const L = { pathLength: 1 } as const;
+const TRACO = tracoVital({ largura: 1000, base: 430, batidas: ETAPAS.length, amplitude: 2.1, inicio: 0.32 });
+const total = String(ETAPAS.length).padStart(2, "0");
 
-/** Desenhos em traço de cada etapa (viewBox 200×200). Símbolos genéricos: nenhum procedimento é ilustrado. */
-const DESENHOS: Record<string, ReactNode> = {
-  conhecer: (
-    <>
-      <path {...L} d="M100 62 C80 50 50 48 28 54 V150 C50 144 80 146 100 158 C120 146 150 144 172 150 V54 C150 48 120 50 100 62 Z" stroke="#fff" />
-      <path {...L} d="M100 62 V158" stroke="#fff" />
-      <path {...L} d="M44 80 H84 M44 96 H84 M44 112 H76" stroke="#F0A900" />
-      <path {...L} d="M116 80 H156 M116 96 H150" stroke="#F0A900" />
-    </>
-  ),
-  praticar: (
-    <>
-      <circle {...L} cx="100" cy="100" r="66" stroke="#fff" />
-      <circle {...L} cx="100" cy="100" r="82" stroke="rgba(212,223,237,.35)" />
-      <path {...L} d="M88 64 H112 V88 H136 V112 H112 V136 H88 V112 H64 V88 H88 Z" stroke="#F0A900" />
-    </>
-  ),
-  desenvolver: (
-    <>
-      <polyline {...L} points="26,164 66,164 66,128 106,128 106,92 146,92 146,56 176,56" stroke="#fff" />
-      <path {...L} d="M150 38 L178 56 L150 74" stroke="#F0A900" />
-      <path {...L} d="M26 176 H176" stroke="rgba(212,223,237,.35)" />
-    </>
-  ),
-};
-
-function Desenho({ id, ativa }: { id: string; ativa: boolean }) {
+function Grade() {
+  const id = `ge-met-${useId().replace(/:/g, "")}`;
   return (
-    <svg viewBox="0 0 200 200" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ge-desenho absolute left-[18%] top-[16%] size-[64%]" data-ativa={ativa} aria-hidden="true">
-      {DESENHOS[id]}
+    <svg aria-hidden="true" className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1000 800">
+      <defs>
+        <pattern id={id} width="50" height="50" patternUnits="userSpaceOnUse">
+          <path d="M50 0H0V50" fill="none" stroke="#fff" strokeOpacity="0.055" />
+        </pattern>
+      </defs>
+      <rect width="1000" height="800" fill={`url(#${id})`} />
     </svg>
   );
 }
 
-const FUNDO = "absolute inset-0 bg-[radial-gradient(80%_70%_at_50%_35%,#123571_0%,#071b40_75%)]";
-
 /**
- * Da teoria à prática (M04): storytelling com coluna fixa. À esquerda, o quadro fica parado (sticky,
- * CSS) e redesenha o símbolo da etapa; à direita, o texto rola. Um IntersectionObserver só informa qual
- * etapa está no centro da tela. No mobile, as etapas ficam empilhadas, cada uma com o seu desenho.
+ * 04 · Teoria e prática. Uma cena e três etapas. No desktop a cena fica parada (sticky, CSS) enquanto as
+ * etapas rolam; o traço de sinais vitais avança um batimento por etapa. Um IntersectionObserver só informa
+ * qual etapa está no centro da tela. Fotos reais das etapas, quando existirem, entram no lugar do traço.
  */
-export function Metodologia({ numero }: { numero: string }) {
+export function Metodologia() {
   const [ativa, setAtiva] = useState(0);
   const refs = useRef<(HTMLLIElement | null)[]>([]);
 
@@ -64,35 +43,72 @@ export function Metodologia({ numero }: { numero: string }) {
   }, []);
 
   const etapa = ETAPAS[ativa];
+  const comFotos = ETAPAS.some((e) => e.midia);
 
   return (
-    <section id="metodologia" aria-labelledby="metodo-t" className={`relative bg-[var(--azul)] text-white ${PX} pt-24 lg:pt-32`}>
+    <section id="metodologia" aria-labelledby="metodo-t" className={`relative bg-[var(--azul)] text-white ${PX} pt-24 sm:pt-28 lg:pt-36`}>
       <div className={WRAP}>
-        <Capitulo n={numero}>Metodologia</Capitulo>
-        <Linhas id="metodo-t" className="ge-titulo ge-h2 mt-7" linhas={["Da teoria", <span key="s" className="ge-serif text-[var(--ouro)]">à prática.</span>]} />
+        <Revela as="header" className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-6">
+            <Marcador />
+            <h2 id="metodo-t" className="ge-t ge-h2">
+              Teoria e prática.
+            </h2>
+          </div>
+          <p className="ge-corpo max-w-[46ch] text-white/75 lg:col-span-5 lg:col-start-8">
+            Os treinamentos combinam conteúdo técnico com atividades práticas, conforme a proposta de cada capacitação.
+          </p>
+        </Revela>
 
-        <div className="mt-6 grid lg:mt-0 lg:grid-cols-12 lg:gap-10">
-          {/* quadro fixo (desktop) */}
+        {/* Cena no mobile: uma vez, antes das etapas. */}
+        <Revela className="relative mt-12 aspect-[4/3] overflow-hidden rounded-[2px] bg-[var(--azul-2)] lg:hidden">
+          {comFotos && ETAPAS[0].midia ? (
+            <Midia midia={ETAPAS[0].midia} sizes="100vw" />
+          ) : (
+            <>
+              <Grade />
+              <svg aria-hidden="true" className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1000 800">
+                <path className="ge-traco" data-desenha="visivel" pathLength={1} d={TRACO} fill="none" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
+              </svg>
+            </>
+          )}
+        </Revela>
+
+        <div className="grid pb-16 lg:grid-cols-12 lg:gap-10 lg:pb-0">
+          {/* Cena fixa (desktop) */}
           <div className="hidden lg:col-span-6 lg:block">
             <div className="sticky top-0 flex h-[100svh] items-center">
-              <div className="ge-quadro relative aspect-square w-full rounded-[4px] ring-1 ring-white/10">
-                <div aria-hidden="true" className={FUNDO} />
+              <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[2px] bg-[var(--azul-2)]">
+                <Grade />
                 {ETAPAS.map((e, i) =>
                   e.midia ? (
-                    <div key={e.id} className="ge-quadro-camada" data-ativa={i === ativa}>
+                    <div key={e.id} className="ge-cena-camada absolute inset-0" data-ativa={i === ativa}>
                       <Midia midia={e.midia} sizes="45vw" />
                     </div>
-                  ) : (
-                    <Desenho key={e.id} id={e.id} ativa={i === ativa} />
-                  ),
+                  ) : null,
                 )}
-                <div className="absolute inset-x-6 bottom-5 z-[3] flex items-center justify-between">
-                  <span className="ge-rotulo text-white/60">
-                    {etapa.n} / {String(ETAPAS.length).padStart(2, "0")} · {etapa.nome}
+                {!comFotos && (
+                  <svg aria-hidden="true" className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1000 800">
+                    <path d={TRACO} fill="none" stroke="#fff" strokeOpacity="0.12" strokeWidth="3" strokeLinejoin="round" />
+                    <path
+                      className="ge-cena-traco"
+                      style={{ ["--p" as string]: (ativa + 1) / ETAPAS.length } as CSSProperties}
+                      pathLength={1}
+                      d={TRACO}
+                      fill="none"
+                      stroke="#fff"
+                      strokeWidth="3"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                )}
+                <div className="absolute inset-x-7 bottom-6 flex items-center justify-between">
+                  <span className="ge-rotulo ge-num text-white/70">
+                    <span className="text-white">{etapa.n}</span> / {total} <span className="mx-2 text-white/35">·</span> {etapa.nome}
                   </span>
                   <span aria-hidden="true" className="flex gap-1.5">
                     {ETAPAS.map((e, i) => (
-                      <span key={e.id} className={`h-[3px] w-8 transition-colors duration-500 ${i <= ativa ? "bg-[var(--ouro)]" : "bg-white/20"}`} />
+                      <span key={e.id} className={`h-[3px] w-8 transition-colors duration-500 ${i <= ativa ? "bg-[var(--vermelho)]" : "bg-white/20"}`} />
                     ))}
                   </span>
                 </div>
@@ -100,8 +116,8 @@ export function Metodologia({ numero }: { numero: string }) {
             </div>
           </div>
 
-          {/* etapas */}
-          <ol className="lg:col-span-5 lg:col-start-8">
+          {/* Etapas */}
+          <ol className="mt-4 lg:col-span-5 lg:col-start-8 lg:mt-0">
             {ETAPAS.map((e, i) => (
               <li
                 key={e.id}
@@ -110,22 +126,11 @@ export function Metodologia({ numero }: { numero: string }) {
                 }}
                 data-i={i}
                 data-ativa={i === ativa}
-                aria-current={i === ativa ? "step" : undefined}
-                className="ge-etapa flex flex-col justify-center border-t border-white/15 py-12 lg:min-h-[100svh] lg:border-0 lg:py-0"
+                className="ge-etapa flex flex-col justify-center border-t border-white/15 py-10 first:border-t-0 lg:min-h-[78svh] lg:border-0 lg:py-0"
               >
-                <div className="ge-quadro relative mb-8 aspect-[4/3] rounded-[4px] ring-1 ring-white/10 lg:hidden">
-                  <div aria-hidden="true" className={FUNDO} />
-                  {e.midia ? (
-                    <div className="ge-quadro-camada" data-ativa="true">
-                      <Midia midia={e.midia} sizes="100vw" />
-                    </div>
-                  ) : (
-                    <Desenho id={e.id} ativa />
-                  )}
-                </div>
-                <p className="ge-mono text-sm text-[var(--ouro)]">{e.n}</p>
-                <h3 className="ge-titulo mt-3 text-[clamp(2.4rem,4.4vw,4rem)]">{e.nome}</h3>
-                <p className="mt-4 max-w-[34ch] text-[clamp(1.05rem,1.4vw,1.25rem)] leading-relaxed text-white/75">{e.texto}</p>
+                <p className="ge-num text-[14px] font-semibold text-[var(--ouro)]">{e.n}</p>
+                <h3 className="ge-t mt-3 text-[clamp(2rem,1.4rem+2.2vw,3.4rem)]">{e.nome}</h3>
+                <p className="ge-corpo mt-4 max-w-[34ch] text-white/75">{e.texto}</p>
               </li>
             ))}
           </ol>

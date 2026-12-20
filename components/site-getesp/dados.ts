@@ -11,8 +11,9 @@
  *    Nenhuma imagem gerada por IA ou de banco no lugar de um registro da GETESP.
  *  · Docentes só com nome, foto e credenciais confirmadas.
  *
- * Fontes já usadas: proposta aprovada `/proposta/marcelogomes` (trajetória desde 2008, mais de 20 cursos,
- * estrutura de equipamentos e simuladores) e o briefing V3 do site (cursos e categorias).
+ * Fontes já usadas: briefings V3 e V4 do site (cursos, categorias e textos).
+ * Números institucionais (ano de fundação, quantidade de cursos ou de alunos) só entram com comprovação
+ * em material oficial da GETESP. A proposta comercial da Procreating não conta como comprovação.
  */
 
 // ───────────────────────────── Tipos ─────────────────────────────
@@ -95,16 +96,10 @@ export const INSTITUICAO = {
   sigla: "GETESP",
   nome: "Grupo de Ensino e Treinamento em Saúde e Prevenção",
   /**
-   * Brasão oficial (SVG ou PNG em `public/images/site-getesp/`). `null` até receber o arquivo: a página usa
-   * a sigla em texto e o símbolo genérico da saúde (Bastão de Asclépio). Nunca redesenhar o brasão.
+   * Logotipo / brasão oficial (SVG ou PNG em `public/images/site-getesp/`). `null` até receber o arquivo:
+   * a página usa a sigla em texto. Nunca redesenhar, recortar ou distorcer a marca.
    */
   brasao: null as { src: string; alt: string; largura: number; altura: number } | null,
-  /** Fatos documentados na proposta aprovada. Não acrescentar números sem fonte. */
-  fatos: [
-    { valor: "2008", rotulo: "Início da trajetória" },
-    { valor: "+20", rotulo: "Cursos no portfólio" },
-  ],
-  estrutura: "Estrutura de equipamentos e simuladores para as atividades práticas.",
   contatos: {
     /** Só dígitos com DDI e DDD, ex.: "5551999999999". */
     whatsapp: null as string | null,
@@ -131,7 +126,7 @@ export const CURSOS: Curso[] = [
     titulo: "APH e Suporte Básico de Vida",
     curto: "APH + SBV",
     categoria: "urgencia-emergencia",
-    resumo: "Atendimento pré-hospitalar e suporte básico de vida.",
+    resumo: "Treinamento em atendimento pré-hospitalar e suporte básico de vida.",
     imagem: null,
     paginaUrl: null,
   },
@@ -140,7 +135,7 @@ export const CURSOS: Curso[] = [
     titulo: "Emergências Clínicas",
     curto: "Emergências Clínicas",
     categoria: "urgencia-emergencia",
-    resumo: "Reconhecimento e condução inicial de emergências clínicas.",
+    resumo: "Capacitação em atendimento a emergências clínicas.",
     imagem: null,
     paginaUrl: null,
   },
@@ -149,7 +144,7 @@ export const CURSOS: Curso[] = [
     titulo: "Urgência Neonatal e Pediátrica",
     curto: "Neonatal e Pediátrica",
     categoria: "urgencia-emergencia",
-    resumo: "Urgências no atendimento a recém-nascidos e crianças.",
+    resumo: "Capacitação em urgências neonatais e pediátricas.",
     imagem: null,
     paginaUrl: null,
   },
@@ -158,7 +153,7 @@ export const CURSOS: Curso[] = [
     titulo: "Punção e Coleta de Sangue",
     curto: "Punção e Coleta",
     categoria: "procedimentos-pratica-clinica",
-    resumo: "Punção venosa e coleta de sangue.",
+    resumo: "Capacitação em técnicas de punção venosa e coleta de sangue.",
     imagem: null,
     paginaUrl: null,
   },
@@ -167,7 +162,7 @@ export const CURSOS: Curso[] = [
     titulo: "Sala de Vacinas",
     curto: "Sala de Vacinas",
     categoria: "procedimentos-pratica-clinica",
-    resumo: "Rotinas e organização da sala de vacinas.",
+    resumo: "Capacitação em rotinas e procedimentos da sala de vacinas.",
     imagem: null,
     paginaUrl: null,
   },
@@ -191,21 +186,22 @@ export const TURMAS: Turma[] = [];
 // ───────────────────────────── Metodologia, mídias, docentes ─────────────────────────────
 
 export const ETAPAS: Etapa[] = [
-  { id: "conhecer", n: "01", nome: "Conhecer", texto: "Os fundamentos de cada procedimento.", midia: null },
-  { id: "praticar", n: "02", nome: "Praticar", texto: "Exercícios e demonstrações com equipamentos e simuladores.", midia: null },
-  { id: "desenvolver", n: "03", nome: "Desenvolver", texto: "Segurança técnica para a atuação profissional.", midia: null },
+  { id: "aprendizado", n: "01", nome: "Aprendizado", texto: "Conteúdo técnico e fundamentos do curso.", midia: null },
+  { id: "treinamento", n: "02", nome: "Treinamento", texto: "Exercícios, demonstrações e atividades práticas.", midia: null },
+  { id: "aplicacao", n: "03", nome: "Aplicação", texto: "Desenvolvimento das habilidades trabalhadas na capacitação.", midia: null },
 ];
 
 export const MIDIAS = {
   /** Vídeo ou foto do hero (treinamento real). Com vídeo, sem som e com poster. */
   hero: null as Midia | null,
+  /** Foto do bloco "A GETESP" (escola, sala de aula, equipe). */
   escola: null as Midia | null,
   instituicoes: null as Midia | null,
-  /** Galeria "Na prática". Vazia: o bloco não aparece. */
+  /** Galeria "A GETESP na prática" (aulas, instrutores, equipamentos). Vazia: o bloco não aparece. */
   galeria: [] as Midia[],
 };
 
-/** Vazio: o bloco "Quem ensina" não aparece. */
+/** Vazio: o bloco "Nossos instrutores" não aparece. */
 export const DOCENTES: Docente[] = [];
 
 // ───────────────────────────── Endereços ─────────────────────────────

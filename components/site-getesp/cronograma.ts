@@ -136,8 +136,22 @@ export function acaoDaTurma(t: Turma | null, curso: Curso, whatsapp: string | nu
   return wa ? { rotulo, href: wa } : null;
 }
 
-/** Turma mais próxima de um curso (para "Consultar próximas turmas" no bloco de formações). */
+/** Turma mais próxima de um curso. */
 export const proximaDoCurso = (cursoId: string, proximas: Turma[]) => proximas.find((t) => t.courseId === cursoId) ?? null;
+
+export type CursoNaAgenda = { curso: Curso; turmas: Turma[] };
+
+/**
+ * Ordem do accordion de cursos:
+ *  · cursos com turma futura confirmada primeiro, pela data mais próxima (cronológico);
+ *  · depois os demais, na ordem do catálogo. Sem datas, nenhuma ordem cronológica é inventada.
+ * @param proximas turmas já classificadas e ordenadas por `classificar`.
+ */
+export function cursosNaAgenda(proximas: Turma[], cursos: Curso[] = CURSOS): CursoNaAgenda[] {
+  const itens = cursos.map((curso) => ({ curso, turmas: proximas.filter((t) => t.courseId === curso.id) }));
+  const comData = itens.filter((i) => i.turmas.length > 0).sort((a, b) => proximas.indexOf(a.turmas[0]) - proximas.indexOf(b.turmas[0]));
+  return [...comData, ...itens.filter((i) => i.turmas.length === 0)];
+}
 
 // ───────────────────────────── Validação dos dados ─────────────────────────────
 

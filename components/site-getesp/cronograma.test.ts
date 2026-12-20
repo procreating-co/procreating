@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { CURSOS, DOCENTES, INSTITUICAO, MIDIAS, TURMAS, pronto, type Turma } from "./dados";
-import { acaoDaTurma, classificar, dataCurta, diaDaTurma, diaSP, periodo, validarTurma } from "./cronograma";
+import { acaoDaTurma, classificar, cursosNaAgenda, dataCurta, diaDaTurma, diaSP, periodo, validarTurma } from "./cronograma";
 
 const t = (over: Partial<Turma> & Pick<Turma, "id">): Turma => ({
   courseId: "puncao-coleta",
@@ -138,5 +138,53 @@ describe("dados reais publicados", () => {
   it("fica fora do Google até existir um canal oficial", () => {
     expect(pronto({ ...INSTITUICAO.contatos, whatsapp: null, telefone: null, email: null })).toBe(false);
     expect(pronto({ ...INSTITUICAO.contatos, whatsapp: "5551999999999" })).toBe(true);
+  });
+});
+
+describe("cursos e próximas turmas (accordion)", () => {
+  it("sem turmas confirmadas, mantém a ordem do catálogo (nenhuma cronologia inventada)", () => {
+    const itens = cursosNaAgenda(classificar([t({ id: "p", courseId: "sala-de-vacinas", status: "planned" })], "2026-12-19").proximas);
+    expect(itens.map((i) => i.curso.id)).toEqual(CURSOS.map((c) => c.id));
+    expect(itens.every((i) => i.turmas.length === 0)).toBe(true);
+  });
+
+  it("cursos com turma futura vêm primeiro, pela data mais próxima; os demais seguem o catálogo", () => {
+    const { proximas } = classificar(
+      [
+        t({ id: "vac", courseId: "sala-de-vacinas", status: "confirmed", startDate: "2027-02-20T08:00:00-03:00" }),
+        t({ id: "pun-2", courseId: "puncao-coleta", status: "confirmed", startDate: "2027-04-10T08:00:00-03:00" }),
+        t({ id: "pun-1", courseId: "puncao-coleta", status: "open", startDate: "2027-01-16T08:00:00-03:00" }),
+        t({ id: "velha", courseId: "aph-sbv", category: "urgencia-emergencia", status: "confirmed", startDate: "2026-11-01T08:00:00-03:00" }),
+      ],
+      "2026-12-19",
+    );
+    const itens = cursosNaAgenda(proximas);
+    expect(itens.map((i) => i.curso.id)).toEqual(["puncao-coleta", "sala-de-vacinas", "aph-sbv", "emergencias-clinicas", "urgencia-neonatal-pediatrica"]);
+    expect(itens[0].turmas.map((x) => x.id)).toEqual(["pun-1", "pun-2"]);
+    expect(itens[2].turmas).toEqual([]);
+  });
+});
+
+describe("direção V4 (guardas do briefing)", () => {
+  const dir = path.join(__dirname);
+  const fontes = fs.readdirSync(dir).filter((f) => /\.(tsx|ts|css)$/.test(f) && !f.endsWith(".test.ts"));
+  const tudo = fontes.map((f) => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+  const pagina = fs.readFileSync(path.join(dir, "../../app/site/getesp/page.tsx"), "utf8");
+
+  it("nenhuma fonte serifada nem itálico editorial", () => {
+    expect(pagina).not.toMatch(/Serif|Playfair|Lora|Merriweather|Garamond/);
+    expect(tudo).not.toMatch(/ge-serif|font-serif|font-style:\s*italic/);
+  });
+
+  it("sem menu superior", () => {
+    expect(fontes).not.toContain("topo.tsx");
+    expect(tudo).not.toMatch(/<header[^>]*sticky|<Topo|aria-label="Principal"/);
+  });
+
+  it("sem frases reprovadas e sem números institucionais sem fonte", () => {
+    for (const frase of ["O conhecimento prepara", "Conhecimento em movimento", "Seu próximo passo começa aqui", "vai além da sala de aula", "Data a definir", "Canais oficiais de contato em atualização"]) {
+      expect(tudo).not.toContain(frase);
+    }
+    expect(JSON.stringify(INSTITUICAO)).not.toMatch(/2008|\+20/);
   });
 });

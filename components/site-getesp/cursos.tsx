@@ -1,172 +1,282 @@
 "use client";
 
-import { useState } from "react";
-import { CATEGORIAS, CURSOS, type Curso, type Turma } from "./dados";
-import { acaoDaTurma, dataCurta, local, type Classificacao } from "./cronograma";
-import { Acao, Capitulo, Linhas, Midia, PX, Placa, Revela, WRAP } from "./primitivos";
+import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { CATEGORIAS, type Curso } from "./dados";
+import { ROTULO_STATUS, acaoDaTurma, cursosNaAgenda, dataCurta, local, periodo, type Classificacao, type CursoNaAgenda } from "./cronograma";
+import { Acao, Marcador, Midia, Placa, PX, Revela, Seta, WRAP } from "./primitivos";
 
-type Situacao = { turma: Turma | null; texto: string; destaque: boolean };
+const categoria = (c: Curso) => CATEGORIAS.find((x) => x.id === c.categoria)?.nome ?? "";
+const nn = (i: number) => String(i + 1).padStart(2, "0");
 
-/** Próxima turma de um curso, a partir da classificação única (nada recalculado aqui). */
-function situacao(curso: Curso, c: Classificacao): Situacao {
-  const conf = c.proximas.find((t) => t.courseId === curso.id);
-  if (conf) {
-    const onde = local(conf);
-    return { turma: conf, texto: `${dataCurta(conf.startDate)}${onde ? ` · ${onde}` : ""}`, destaque: true };
-  }
-  const plan = c.planejadas.find((t) => t.courseId === curso.id);
-  if (plan) return { turma: plan, texto: "Em planejamento", destaque: false };
-  return { turma: null, texto: "Data a definir", destaque: false };
-}
-
-/**
- * Cursos e turmas (M03): lista por área e um quadro cuja imagem troca por máscara (CSS) ao passar o
- * mouse, focar ou tocar. Cada curso mostra a própria próxima turma, então o catálogo não se repete
- * em outro bloco. No mobile, acordeão com a imagem dentro.
- */
-export function Cursos({ classificacao, numero, temCronograma }: { classificacao: Classificacao; numero: string; temCronograma: boolean }) {
-  const [sel, setSel] = useState(CURSOS[0].id);
-  const [aberto, setAberto] = useState<string | null>(null);
-  const atual = CURSOS.find((c) => c.id === sel) ?? CURSOS[0];
-  const sAtual = situacao(atual, classificacao);
-  const acaoAtual = acaoDaTurma(sAtual.turma, atual);
-  const n = classificacao.proximas.length;
-
+/** Situação do curso: a próxima turma confirmada, ou uma única linha "sob consulta". */
+function Situacao({ item, escuro }: { item: CursoNaAgenda; escuro: boolean }) {
+  const t = item.turmas[0];
+  const rotulo = escuro ? "text-white/55" : "text-[var(--tinta-suave)]";
+  if (!t) return <p className={`text-[15px] ${escuro ? "text-white/85" : "text-[var(--tinta)]"}`}>Próximas datas sob consulta.</p>;
+  const linhas: [string, string][] = [
+    ["Próxima turma", periodo(t) ?? ""],
+    ...(local(t) ? ([["Local", local(t)!]] as [string, string][]) : []),
+    ["Situação", ROTULO_STATUS[t.status]],
+    ...(item.turmas.length > 1 ? ([["Outras datas", item.turmas.slice(1, 4).map((x) => dataCurta(x.startDate)).join(" · ")]] as [string, string][]) : []),
+  ];
   return (
-    <section id="cursos" aria-labelledby="cursos-t" className={`ge-claro relative bg-white text-[var(--azul)] ${PX} py-24 lg:py-32`}>
-      <div className={WRAP}>
-        <div className="grid gap-8 border-b border-[var(--linha)] pb-10 lg:grid-cols-12 lg:items-end lg:pb-14">
-          <div className="lg:col-span-7">
-            <Capitulo n={numero} claro>
-              Cursos
-            </Capitulo>
-            <Linhas id="cursos-t" className="ge-titulo ge-h2 mt-7" linhas={["Áreas de", <span key="s" className="ge-serif">formação.</span>]} />
-          </div>
-          <Revela className="lg:col-span-5 lg:justify-self-end" atraso={0.1}>
-            <p className="ge-rotulo text-[var(--tinta-suave)]">Próximas turmas</p>
-            {n > 0 ? (
-              <p className="mt-2 text-[17px]">
-                {n === 1 ? "1 turma confirmada." : `${n} turmas confirmadas.`}{" "}
-                {temCronograma && (
-                  <a href="#turmas" className="ge-link font-semibold">
-                    Ver datas
-                  </a>
-                )}
-              </p>
-            ) : (
-              <p className="mt-2 text-[17px]">Datas em definição.</p>
-            )}
-          </Revela>
+    <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+      {linhas.map(([dt, dd]) => (
+        <div key={dt}>
+          <dt className={`ge-rotulo !text-[11px] ${rotulo}`}>{dt}</dt>
+          <dd className={`mt-1 text-[15px] font-medium ${escuro ? "text-white" : "text-[var(--tinta)]"}`}>{dd}</dd>
         </div>
-
-        {/* desktop: lista + quadro fixo */}
-        <div className="hidden gap-10 pt-12 lg:grid lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            {CATEGORIAS.map((cat) => (
-              <div key={cat.id} className="mb-10 last:mb-0">
-                <p className="ge-rotulo mb-2 text-[var(--tinta-suave)]">{cat.nome}</p>
-                <ul>
-                  {CURSOS.filter((c) => c.categoria === cat.id).map((c) => {
-                    const s = situacao(c, classificacao);
-                    const ativo = c.id === atual.id;
-                    return (
-                      <li key={c.id} className="border-b border-[var(--linha)]">
-                        <button
-                          type="button"
-                          aria-pressed={ativo}
-                          aria-controls="ge-curso-detalhe"
-                          onClick={() => setSel(c.id)}
-                          onMouseEnter={() => setSel(c.id)}
-                          onFocus={() => setSel(c.id)}
-                          className="ge-curso-item group relative flex w-full items-baseline gap-4 py-5 text-left"
-                        >
-                          <span className="ge-mono w-6 shrink-0 text-xs text-[var(--tinta-suave)]">{String(CURSOS.indexOf(c) + 1).padStart(2, "0")}</span>
-                          <span className="ge-curso-nome flex-1 text-[clamp(1.25rem,1.9vw,1.6rem)] font-semibold leading-tight tracking-[-0.02em]">{c.titulo}</span>
-                          <span className={`ge-mono shrink-0 text-xs ${s.destaque ? "text-[var(--vermelho)]" : "text-[var(--tinta-suave)]"}`}>{s.destaque ? s.texto.split(" · ")[0] : "—"}</span>
-                          <span aria-hidden="true" className="ge-filete absolute inset-x-0 -bottom-px h-[2px] bg-[var(--ouro)]" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div className="lg:col-span-7">
-            <div className="sticky top-28">
-              <div className="ge-quadro aspect-[16/11] rounded-[4px]">
-                {CURSOS.map((c, i) => (
-                  <div key={c.id} className="ge-quadro-camada" data-ativa={c.id === atual.id} aria-hidden={c.id !== atual.id}>
-                    {c.imagem ? <Midia midia={c.imagem} sizes="(min-width:1024px) 56vw, 100vw" /> : <Placa curso={c} indice={i} />}
-                  </div>
-                ))}
-                <span className="ge-mono absolute right-5 top-4 z-[3] text-[64px] leading-none tracking-[-0.06em] text-white/20" aria-hidden="true">
-                  {String(CURSOS.indexOf(atual) + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <Detalhe id="ge-curso-detalhe" curso={atual} s={sAtual} acao={acaoAtual} />
-            </div>
-          </div>
-        </div>
-
-        {/* mobile e tablet: acordeão */}
-        <div className="pt-6 lg:hidden">
-          {CATEGORIAS.map((cat) => (
-            <div key={cat.id} className="mt-8">
-              <p className="ge-rotulo mb-1 text-[var(--tinta-suave)]">{cat.nome}</p>
-              <ul>
-                {CURSOS.filter((c) => c.categoria === cat.id).map((c) => {
-                  const s = situacao(c, classificacao);
-                  const ab = aberto === c.id;
-                  const acao = acaoDaTurma(s.turma, c);
-                  return (
-                    <li key={c.id} className="border-b border-[var(--linha)]">
-                      <button type="button" aria-expanded={ab} aria-controls={`ge-c-${c.id}`} onClick={() => setAberto(ab ? null : c.id)} className="ge-curso-item relative flex min-h-16 w-full items-center gap-3 py-4 text-left">
-                        <span className="ge-curso-nome flex-1 text-[1.2rem] font-semibold leading-tight tracking-[-0.02em]">{c.titulo}</span>
-                        <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full border border-[var(--linha)] text-lg transition-transform duration-500 ${ab ? "rotate-45" : ""}`}>
-                          +
-                        </span>
-                        <span aria-hidden="true" className="ge-filete absolute inset-x-0 -bottom-px h-[2px] bg-[var(--ouro)]" />
-                      </button>
-                      <div id={`ge-c-${c.id}`} hidden={!ab} className="pb-7">
-                        <div className="ge-quadro relative aspect-[16/11] rounded-[4px]">
-                          <div className="ge-quadro-camada" data-ativa="true">
-                            {c.imagem ? <Midia midia={c.imagem} sizes="100vw" /> : <Placa curso={c} indice={CURSOS.indexOf(c)} />}
-                          </div>
-                        </div>
-                        <Detalhe curso={c} s={s} acao={acao} compacto />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+      ))}
+    </dl>
   );
 }
 
-function Detalhe({ id, curso, s, acao, compacto = false }: { id?: string; curso: Curso; s: Situacao; acao: ReturnType<typeof acaoDaTurma>; compacto?: boolean }) {
-  const cat = CATEGORIAS.find((c) => c.id === curso.categoria);
+function Fundo({ item, indice, sizes }: { item: CursoNaAgenda; indice: number; sizes: string }) {
+  return item.curso.imagem ? <Midia midia={item.curso.imagem} sizes={sizes} /> : <Placa indice={indice} />;
+}
+
+// ───────────────────────────── Desktop: painéis lado a lado ─────────────────────────────
+
+function Horizontal({ itens, ativo, ativar }: { itens: CursoNaAgenda[]; ativo: number; ativar: (i: number, focar?: boolean) => void }) {
+  const teclas = (e: KeyboardEvent, i: number) => {
+    const alvo = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: itens.length - 1 }[e.key];
+    if (alvo === undefined) return;
+    e.preventDefault();
+    ativar((alvo + itens.length) % itens.length, true);
+  };
+
   return (
-    <div id={id} aria-live={id ? "polite" : undefined} className={`grid gap-6 ${compacto ? "pt-5" : "pt-7 sm:grid-cols-[1fr_auto] sm:items-end"}`}>
-      <div>
-        {!compacto && <p className="ge-rotulo text-[var(--tinta-suave)]">{cat?.nome}</p>}
-        {!compacto && <p className="ge-titulo mt-3 text-[2rem]">{curso.titulo}</p>}
-        <p className={`${compacto ? "" : "mt-2"} text-[17px] text-[var(--tinta-suave)]`}>{curso.resumo}</p>
-        <p className="mt-4 flex items-center gap-3 text-[15px]">
-          <span className="ge-rotulo text-[11px] text-[var(--tinta-suave)]">Próxima turma</span>
-          <span className={s.destaque ? "font-semibold text-[var(--vermelho)]" : ""}>{s.texto}</span>
-        </p>
+    <ul className="ge-acc">
+      {itens.map((item, i) => {
+        const on = i === ativo;
+        const { curso } = item;
+        const acao = acaoDaTurma(item.turmas[0] ?? null, curso);
+        const t = item.turmas[0];
+        return (
+          <li key={curso.id} className="ge-painel" data-ativo={on}>
+            <div className="ge-painel-fundo">
+              <Fundo item={item} indice={i} sizes="(min-width: 1024px) 66vw, 100vw" />
+            </div>
+            <div className="ge-painel-veu" />
+            <span aria-hidden="true" className="ge-painel-topo" />
+            <button
+              type="button"
+              id={`ge-cd-b-${curso.id}`}
+              data-curso={i}
+              className="ge-painel-gatilho"
+              aria-expanded={on}
+              aria-controls={`ge-cd-p-${curso.id}`}
+              onClick={() => ativar(i)}
+              onKeyDown={(e) => teclas(e, i)}
+            >
+              <span className="sr-only">
+                {curso.titulo}
+                {t ? `, próxima turma ${periodo(t)}` : ""}
+              </span>
+              <span aria-hidden="true" className="ge-painel-rotulo">
+                <span className="flex flex-col items-center gap-4">
+                  <span className="ge-num text-[13px] font-semibold text-white/75">{nn(i)}</span>
+                  {t && (
+                    <span className="ge-vertical ge-num flex items-center gap-2 text-[12px] font-medium text-white/80">
+                      <span className="size-1.5 rounded-full bg-[var(--vermelho)]" />
+                      {dataCurta(t.startDate)}
+                    </span>
+                  )}
+                </span>
+                <span className="ge-vertical ge-t text-[22px] leading-none text-white" style={{ fontStretch: "88%" }}>
+                  {curso.curto}
+                </span>
+              </span>
+            </button>
+            <div id={`ge-cd-p-${curso.id}`} role="region" aria-labelledby={`ge-cd-b-${curso.id}`} inert={!on} className="ge-painel-conteudo">
+              <p className="ge-rotulo text-white/70">
+                <span className="ge-num text-[var(--ouro)]">{nn(i)}</span>
+                <span aria-hidden="true" className="mx-2.5 text-white/35">/</span>
+                {categoria(curso)}
+              </p>
+              <h3 className="ge-t ge-h3 mt-4 max-w-[17ch]">{curso.titulo}</h3>
+              <p className="ge-corpo mt-4 max-w-[44ch] text-white/80">{curso.resumo}</p>
+              <div className="mt-7 max-w-[520px] border-t border-white/15 pt-5">
+                <Situacao item={item} escuro />
+              </div>
+              {acao && (
+                <Acao href={acao.href} className="mt-8" rotuloAcessivel={`${acao.rotulo}: ${curso.titulo}`}>
+                  {acao.rotulo}
+                </Acao>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+// ───────────────────────────── Mobile: um painel aberto por vez ─────────────────────────────
+
+function Vertical({ itens, aberto, abrir }: { itens: CursoNaAgenda[]; aberto: number; abrir: (i: number) => void }) {
+  const toque = useRef<{ x: number; y: number } | null>(null);
+  const fimToque = (e: PointerEvent, i: number) => {
+    const ini = toque.current;
+    toque.current = null;
+    if (!ini) return;
+    const dx = e.clientX - ini.x;
+    const dy = e.clientY - ini.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    const alvo = dx < 0 ? i + 1 : i - 1;
+    if (alvo >= 0 && alvo < itens.length) abrir(alvo);
+  };
+
+  return (
+    <ol className="border-t border-[var(--linha)]">
+      {itens.map((item, i) => {
+        const on = i === aberto;
+        const { curso } = item;
+        const t = item.turmas[0];
+        const acao = acaoDaTurma(t ?? null, curso);
+        return (
+          <li key={curso.id} className="border-b border-[var(--linha)]">
+            <h3>
+              <button
+                type="button"
+                id={`ge-cm-b-${curso.id}`}
+                aria-expanded={on}
+                aria-controls={`ge-cm-p-${curso.id}`}
+                onClick={() => abrir(on ? -1 : i)}
+                className="flex min-h-[72px] w-full items-center gap-4 py-4 text-left"
+              >
+                <span className="ge-num w-7 shrink-0 text-[13px] font-semibold text-[var(--vermelho)]">{nn(i)}</span>
+                <span className="flex-1">
+                  <span className="ge-t block text-[clamp(1.3rem,5.4vw,1.7rem)] leading-[1.05] text-[var(--tinta)]">{curso.titulo}</span>
+                  {t && <span className="ge-num mt-1.5 block text-[13px] text-[var(--tinta-suave)]">{dataCurta(t.startDate)}</span>}
+                </span>
+                <span aria-hidden="true" className="ge-mac-icone grid size-10 shrink-0 place-items-center rounded-[2px] bg-[var(--azul)] text-white">
+                  <svg width="14" height="14" viewBox="0 0 14 14">
+                    <path d="M7 0v14M0 7h14" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
+                </span>
+              </button>
+            </h3>
+            <div id={`ge-cm-p-${curso.id}`} role="region" aria-labelledby={`ge-cm-b-${curso.id}`} inert={!on} className="ge-mac-corpo" data-aberto={on}>
+              <div>
+                <div className="pb-8">
+                  <div
+                    className="ge-mac-quadro relative aspect-[16/11] overflow-hidden rounded-[2px] bg-[var(--azul-2)]"
+                    onPointerDown={(e) => (toque.current = { x: e.clientX, y: e.clientY })}
+                    onPointerUp={(e) => fimToque(e, i)}
+                    onPointerCancel={() => (toque.current = null)}
+                  >
+                    <Fundo item={item} indice={i} sizes="100vw" />
+                    <p className="ge-rotulo absolute bottom-4 left-4 bg-[var(--azul)] px-2.5 py-1.5 !text-[11px] text-white">{categoria(curso)}</p>
+                  </div>
+                  <p className="ge-corpo mt-6 text-[var(--tinta-suave)]">{curso.resumo}</p>
+                  <div className="mt-6 border-t border-[var(--linha)] pt-5">
+                    <Situacao item={item} escuro={false} />
+                  </div>
+                  {acao && (
+                    <Acao href={acao.href} className="mt-7 w-full justify-between" rotuloAcessivel={`${acao.rotulo}: ${curso.titulo}`}>
+                      {acao.rotulo}
+                    </Acao>
+                  )}
+                  <div className="mt-6 flex items-center justify-between text-[14px] font-medium text-[var(--azul)]">
+                    <button type="button" disabled={i === 0} onClick={() => abrir(i - 1)} className="flex min-h-11 items-center gap-2 disabled:opacity-30">
+                      <Seta direcao="esquerda" />
+                      Anterior
+                    </button>
+                    <span className="ge-num text-[13px] text-[var(--tinta-suave)]">
+                      {nn(i)} / {nn(itens.length - 1)}
+                    </span>
+                    <button type="button" disabled={i === itens.length - 1} onClick={() => abrir(i + 1)} className="flex min-h-11 items-center gap-2 disabled:opacity-30">
+                      Próximo
+                      <Seta />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+// ───────────────────────────── Bloco ─────────────────────────────
+
+/** 02 · Cursos e próximas turmas: catálogo e agenda num só lugar, sem lista repetida. */
+export function Cursos({ classificacao }: { classificacao: Classificacao }) {
+  const itens = useMemo(() => cursosNaAgenda(classificacao.proximas), [classificacao]);
+  const [ativo, setAtivo] = useState(0);
+  const [aberto, setAberto] = useState(0);
+
+  const ativar = (i: number, focar = false) => {
+    setAtivo(i);
+    if (focar) document.getElementById(`ge-cd-b-${itens[i].curso.id}`)?.focus();
+  };
+
+  const abrir = (i: number) => {
+    setAberto(i);
+    if (i < 0) return;
+    // Depois da troca, o cabeçalho do curso aberto volta para a tela (o anterior fechou acima dele).
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(() => {
+      const b = document.getElementById(`ge-cm-b-${itens[i].curso.id}`);
+      if (b && b.getBoundingClientRect().top < 0) b.scrollIntoView({ behavior: reduzido ? "auto" : "smooth", block: "start" });
+    }, reduzido ? 0 : 620);
+  };
+
+  const atual = itens[ativo];
+  const comTurmas = classificacao.proximas.length;
+
+  return (
+    <section id="cursos" aria-labelledby="cursos-t" className={`bg-[var(--papel)] ${PX} py-24 sm:py-28 lg:py-32`}>
+      <div className={WRAP}>
+        <Revela as="header" className="grid gap-6 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <Marcador />
+            <h2 id="cursos-t" className="ge-t ge-h2 text-[var(--tinta)]">
+              Cursos e próximas turmas.
+            </h2>
+          </div>
+          <div className="lg:col-span-4 lg:col-start-9">
+            <p className="ge-corpo text-[var(--tinta-suave)]">Confira as capacitações da GETESP.</p>
+            {comTurmas > 0 && (
+              <p className="mt-2 text-[14px] font-medium text-[var(--vermelho)]">
+                {comTurmas === 1 ? "1 turma confirmada" : `${comTurmas} turmas confirmadas`}
+              </p>
+            )}
+          </div>
+        </Revela>
+
+        <Revela atraso={0.1} className="mt-12 hidden lg:block">
+          <Horizontal itens={itens} ativo={ativo} ativar={ativar} />
+          <div className="mt-6 flex items-center gap-8">
+            <div className="flex flex-1 gap-1.5" aria-hidden="true">
+              {itens.map((it, i) => (
+                <span key={it.curso.id} className="ge-indicador" data-ativo={i === ativo} />
+              ))}
+            </div>
+            <p className="ge-num w-16 text-right text-[14px] font-semibold text-[var(--tinta)]" aria-hidden="true">
+              {nn(ativo)} <span className="text-[var(--tinta-suave)]">/ {nn(itens.length - 1)}</span>
+            </p>
+            <div className="flex gap-2">
+              <button type="button" className="ge-controle" aria-label="Curso anterior" disabled={ativo === 0} onClick={() => ativar(ativo - 1)}>
+                <Seta direcao="esquerda" />
+              </button>
+              <button type="button" className="ge-controle" aria-label="Próximo curso" disabled={ativo === itens.length - 1} onClick={() => ativar(ativo + 1)}>
+                <Seta />
+              </button>
+            </div>
+          </div>
+          <p className="sr-only" aria-live="polite">
+            Curso {ativo + 1} de {itens.length}: {atual.curso.titulo}
+          </p>
+        </Revela>
+
+        <div className="mt-10 lg:hidden">
+          <Vertical itens={itens} aberto={aberto} abrir={abrir} />
+        </div>
       </div>
-      {acao && (
-        <Acao href={acao.href} rotuloAcessivel={`${acao.rotulo}: ${curso.titulo}`}>
-          {acao.rotulo}
-        </Acao>
-      )}
-    </div>
+    </section>
   );
 }
