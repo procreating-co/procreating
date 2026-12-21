@@ -44,7 +44,7 @@ describe("site da Exclusivo Táxi Cadeirante", () => {
     expect(fontes).toContain('["Sua mobilidade", "em boas mãos."]');
     expect(fontes).toContain("Transporte adaptado, atendimento especializado e respeito às necessidades de cada passageiro.");
     const main = fontes.slice(fontes.indexOf('<main id="conteudo"'));
-    const ordem = ["<Hero />", "<Veiculo />", "<ComoFunciona />", "<Destinos />", "<Depoimentos />", "<Galeria />", "<Empresa />", "<Area />", "<Perguntas />", "<Agendar />"].map((c) => main.indexOf(c));
+    const ordem = ["<Hero />", "<Veiculo />", "<ComoFunciona />", "<Destinos />", "<Area />", "<Depoimentos />", "<Empresa />", "<Galeria />", "<Perguntas />", "<Agendar />"].map((c) => main.indexOf(c));
     expect(ordem.every((v, i) => v >= 0 && (i === 0 || v > ordem[i - 1]))).toBe(true);
   });
 

@@ -175,6 +175,34 @@ const CONVERSA = [
 function ComoFunciona() {
   const [ativo, setAtivo] = useState(0);
   const itens = useRef<(HTMLLIElement | null)[]>([]);
+  const chat = useRef<HTMLDivElement>(null);
+  const [celular, setCelular] = useState(false);
+  const [auto, setAuto] = useState(0);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const muda = () => setCelular(mq.matches);
+    muda();
+    mq.addEventListener("change", muda);
+    return () => mq.removeEventListener("change", muda);
+  }, []);
+  useEffect(() => {
+    if (!celular || !chat.current) return;
+    let t: ReturnType<typeof setInterval> | undefined;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting || t) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setAuto(PASSOS.length - 1);
+        t = setInterval(() => setAuto((a) => (a >= PASSOS.length - 1 ? (clearInterval(t), a) : a + 1)), 1600);
+      },
+      { threshold: 0.5 },
+    );
+    io.observe(chat.current);
+    return () => {
+      io.disconnect();
+      clearInterval(t);
+    };
+  }, [celular]);
+  const etapaChat = celular ? auto : ativo;
   useEffect(() => {
     const io = new IntersectionObserver(
       (es) => es.forEach((e) => e.isIntersecting && setAtivo(Number((e.target as HTMLElement).dataset.i))),
@@ -184,10 +212,10 @@ function ComoFunciona() {
     return () => io.disconnect();
   }, []);
   return (
-    <section id="como-funciona" aria-labelledby="como-t" className={ESCURO}>
+    <section id="como-funciona" aria-labelledby="como-t" className={`${ESCURO} !pt-6 lg:!pt-36`}>
       <div className={WRAP}>
         <Abertura id="como-t" linhas={["Sua próxima viagem", "começa aqui."]} />
-        <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-10 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <ol className="relative">
               <span aria-hidden="true" className="absolute bottom-6 left-[1.35rem] top-6 w-px bg-[var(--papel)]/20" />
@@ -215,7 +243,7 @@ function ComoFunciona() {
               <p className="max-w-[34ch] text-[14px] leading-snug text-[var(--cinza)]">O agendamento só é confirmado pela equipe.</p>
             </div>
           </div>
-          <div className="lg:col-span-5">
+          <div ref={chat} className="order-first lg:order-none lg:col-span-5">
             <div className="lg:sticky lg:top-28">
               <div role="img" aria-label="Exemplo ilustrativo de conversa de agendamento pelo WhatsApp" className="tx-zap mx-auto max-w-[360px] overflow-hidden rounded-[2.2rem] border-[9px] border-[#1b1e1d] shadow-[0_30px_60px_-25px_rgba(0,0,0,0.8)]">
                 <div className="flex items-center gap-3 bg-[#008069] px-3.5 pb-3 pt-4 text-white">
@@ -231,7 +259,7 @@ function ComoFunciona() {
                 <div className="tx-zap-fundo flex min-h-[24rem] flex-col justify-end gap-1.5 px-3 py-4">
                   <span className="mb-2 self-center rounded-md bg-white/90 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-[#54656f] shadow-sm">Hoje</span>
                   <AnimatePresence initial={false}>
-                    {CONVERSA.filter((m) => m.passo <= ativo).map((m) => (
+                    {CONVERSA.filter((m) => m.passo <= etapaChat).map((m) => (
                       <motion.div
                         key={m.texto}
                         initial={{ opacity: 0, y: 14, scale: 0.97 }}
@@ -290,10 +318,10 @@ function Depoimentos() {
   };
   const d = DEPOIMENTOS[ativo];
   return (
-    <section aria-labelledby="dep-t" className={`${ESCURO} !bg-[var(--grafite)]`}>
+    <section id="depoimentos" aria-labelledby="dep-t" className={`${ESCURO} !bg-[var(--grafite)]`}>
       <div className={WRAP}>
         <Abertura id="dep-t" linhas={["Quem viaja com a gente", "tem o que contar."]} />
-        <div className="mt-14 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12">
+        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12">
           <div
             className="relative min-h-[22rem] lg:col-span-8 lg:min-h-[26rem]"
             onTouchStart={(e) => { toque.current = e.touches[0].clientX; }}
@@ -632,14 +660,18 @@ function Rodape() {
 function CtaFixo() {
   const [ver, setVer] = useState(false);
   useEffect(() => {
-    const alvo = document.getElementById("agendar");
-    let noForm = false;
-    const io = alvo ? new IntersectionObserver(([e]) => { noForm = e.isIntersecting; atualiza(); }) : null;
-    const atualiza = () => setVer(window.scrollY > window.innerHeight * 0.9 && !noForm);
-    if (alvo && io) io.observe(alvo);
+    // some no formulário e nos depoimentos (cobriria o texto)
+    const alvos = ["agendar", "depoimentos"].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    const dentro = new Set<Element>();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? dentro.add(e.target) : dentro.delete(e.target)));
+      atualiza();
+    });
+    const atualiza = () => setVer(window.scrollY > window.innerHeight * 0.9 && dentro.size === 0);
+    alvos.forEach((el) => io.observe(el));
     window.addEventListener("scroll", atualiza, { passive: true });
     return () => {
-      io?.disconnect();
+      io.disconnect();
       window.removeEventListener("scroll", atualiza);
     };
   }, []);
@@ -670,10 +702,10 @@ export function SiteTaxi() {
           <Veiculo />
           <ComoFunciona />
           <Destinos />
-          <Depoimentos />
-          <Galeria />
-          <Empresa />
           <Area />
+          <Depoimentos />
+          <Empresa />
+          <Galeria />
           <Perguntas />
           <Agendar />
         </main>
