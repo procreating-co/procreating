@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { AREA, A_BORDO, ARQUIVO, DEPOIMENTOS, EMPRESA, FOTOS, linkTelefone, linkWhatsapp, telefoneLegivel, type Foto } from "./config";
+import { AREA, A_BORDO, ARQUIVO, DEPOIMENTOS, EMPRESA, FOTOS, linkWhatsapp, telefoneLegivel, type Foto } from "./config";
 import { Estrada } from "./estrada";
 import { Formulario } from "./formulario";
 import { Galeria } from "./galeria";
@@ -19,8 +19,8 @@ import "./taxi.css";
 
 const NAV = [
   { href: "#veiculo", rotulo: "Nossa frota" },
-  { href: "#destinos", rotulo: "Para onde vamos" },
   { href: "#como-funciona", rotulo: "Como funciona" },
+  { href: "#destinos", rotulo: "Para onde vamos" },
   { href: "#galeria", rotulo: "Galeria" },
   { href: "#perguntas", rotulo: "Perguntas" },
 ];
@@ -38,20 +38,13 @@ function Hero() {
         <Estrada />
         <div className={`tx-hero ${PX}`}>
           <div className={`${WRAP} flex h-full flex-col`}>
-            <div className="tx-entra flex items-center justify-between gap-4" style={{ ["--d" as string]: "0.15s" }}>
-              <a href="#inicio" className="tx-foco" aria-label={`${EMPRESA.nome}, início`}>
+            <div className="tx-entra" style={{ ["--d" as string]: "0.15s" }}>
+              <a href="#inicio" className="tx-foco inline-block" aria-label={`${EMPRESA.nome}, início`}>
                 <Marca />
-              </a>
-              <a href={linkTelefone()} className="tx-link tx-foco hidden text-[15px] font-semibold text-[var(--papel)] sm:inline">
-                {telefoneLegivel(EMPRESA.whatsapp)}
               </a>
             </div>
             <div className="mt-auto">
-              <p className="tx-entra tx-rotulo text-[var(--sol)]" style={{ ["--d" as string]: "0.25s" }}>
-                <span className="block">Exclusivo Táxi Cadeirante</span>
-                <span className="mt-1 block text-[var(--papel)]/70">Porto Alegre · Desde {EMPRESA.desde}</span>
-              </p>
-              <h1 id="hero-t" className="tx-display tx-h1 mt-5 lg:mt-6">
+              <h1 id="hero-t" className="tx-display tx-h1">
                 {["Sua mobilidade", "em boas mãos."].map((l, i) => (
                   <span key={l} className="tx-linha">
                     <span className={`tx-sobe ${i === 1 ? "tx-grifo" : ""}`} style={{ ["--i" as string]: i }}>
@@ -68,9 +61,6 @@ function Hero() {
                   <Acao href={linkWhatsapp()} externo>
                     Agendar meu transporte
                   </Acao>
-                  <Acao href="#veiculo" tipo="secundario" className="text-[var(--papel)]">
-                    Conheça a frota
-                  </Acao>
                 </div>
               </div>
             </div>
@@ -81,17 +71,17 @@ function Hero() {
   );
 }
 
-// ───────────────────────────── 02 · Para onde vamos ─────────────────────────────
+// ───────────────────────────── Para onde vamos ─────────────────────────────
 
-type Destino = { n: string; nome: string; texto: string; largura: string; foto?: Foto; legenda?: string; palavra?: string };
+type Destino = { n: string; nome: string; largura: string; foto?: Foto; palavra?: string };
 
 const DESTINOS: Destino[] = [
-  { n: "01", nome: "Consultas e exames", texto: "Transporte programado para consultas e exames.", largura: "w-[84vw] sm:w-[34rem]", foto: A_BORDO.cabine, legenda: "A bordo da frota atual" },
-  { n: "02", nome: "Hospitais e tratamentos", texto: "Deslocamentos para hospitais, clínicas e tratamentos recorrentes.", largura: "w-[78vw] sm:w-[26rem]", foto: FOTOS.lateral, legenda: "Frota atual" },
-  { n: "03", nome: "Compromissos do dia a dia", texto: "Bancos, perícias, compromissos pessoais e outros deslocamentos.", largura: "w-[84vw] sm:w-[34rem]", foto: A_BORDO.dupla, legenda: "A bordo da frota atual" },
-  { n: "04", nome: "Passeios e eventos", texto: "Mais acessibilidade para aproveitar momentos especiais.", largura: "w-[78vw] sm:w-[26rem]", foto: ARQUIVO.natal, legenda: "Arquivo · veículo anterior" },
-  { n: "05", nome: "Viagens para a Serra", texto: "Deslocamentos programados para destinos da Serra Gaúcha.", largura: "w-[78vw] sm:w-[26rem]", foto: ARQUIVO.gramado, legenda: "Arquivo · veículo anterior" },
-  { n: "06", nome: "Viagens para o Litoral", texto: "Transporte para viagens e passeios no litoral, conforme agendamento.", largura: "w-[84vw] sm:w-[30rem]", palavra: "Litoral" },
+  { n: "01", nome: "Consultas e exames", largura: "w-[84vw] sm:w-[34rem]", foto: A_BORDO.cabine },
+  { n: "02", nome: "Hospitais e tratamentos", largura: "w-[78vw] sm:w-[26rem]", foto: FOTOS.lateral },
+  { n: "03", nome: "Compromissos do dia a dia", largura: "w-[84vw] sm:w-[34rem]", foto: A_BORDO.dupla },
+  { n: "04", nome: "Passeios e eventos", largura: "w-[78vw] sm:w-[26rem]", foto: ARQUIVO.natal },
+  { n: "05", nome: "Viagens para a Serra", largura: "w-[78vw] sm:w-[26rem]", foto: ARQUIVO.gramado },
+  { n: "06", nome: "Viagens para o Litoral", largura: "w-[84vw] sm:w-[30rem]", palavra: "Litoral" },
 ];
 
 function CartaoDestino({ d, i }: { d: Destino; i: number }) {
@@ -123,8 +113,6 @@ function CartaoDestino({ d, i }: { d: Destino; i: number }) {
       <span className="tx-rotulo relative z-[1]">{d.n}</span>
       <div className="relative z-[1]">
         <h3 className="tx-display text-[clamp(1.6rem,2.6vw,2.3rem)]">{d.nome}</h3>
-        <p className="mt-3 max-w-[34ch] text-[16px] leading-snug opacity-90">{d.texto}</p>
-        {d.legenda && <p className="tx-rotulo mt-4 !text-[10px] opacity-70">{d.legenda}</p>}
       </div>
     </motion.li>
   );
@@ -137,7 +125,7 @@ function Destinos() {
   return (
     <section id="destinos" aria-labelledby="destinos-t" className={`${CLARO} overflow-hidden`}>
       <div className={WRAP}>
-        <Abertura n="02" rotulo="Para onde vamos?" id="destinos-t" claro linhas={["Para onde", "vamos?"]} texto="De compromissos importantes a novos lugares. Estamos aqui para acompanhar você." />
+        <Abertura id="destinos-t" claro linhas={["Para onde", "vamos?"]} />
       </div>
       <ul ref={trilho} aria-label="Destinos e serviços" tabIndex={0} className="tx-trilho tx-foco mt-14 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-5 sm:px-8 lg:mt-20 lg:px-[max(3rem,calc((100vw-1320px)/2))] lg:scroll-px-[max(3rem,calc((100vw-1320px)/2))]">
         {DESTINOS.map((d, i) => (
@@ -166,22 +154,22 @@ function Destinos() {
   );
 }
 
-// ───────────────────────────── 03 · Como funciona ─────────────────────────────
+// ───────────────────────────── Como funciona ─────────────────────────────
 
 const PASSOS = [
   { n: "01", nome: "Conte para onde vamos.", texto: "Informe origem, destino, data e horário." },
-  { n: "02", nome: "Alinhamos os detalhes.", texto: "Nossa equipe verifica as necessidades do transporte, a disponibilidade e o orçamento." },
-  { n: "03", nome: "Confirme e viaje.", texto: "Com tudo combinado, seu transporte fica programado." },
+  { n: "02", nome: "Alinhamos os detalhes.", texto: "Verificamos a disponibilidade e enviamos o orçamento." },
+  { n: "03", nome: "Confirme e viaje.", texto: "Tudo combinado, é só viajar." },
 ];
 
 /** Exemplo ilustrativo: cada mensagem aparece a partir do passo indicado. */
 const CONVERSA = [
-  { passo: 0, de: "voce", texto: "Olá! Gostaria de agendar um transporte.\nOrigem: [seu endereço]\nDestino: [hospital ou clínica]\nData e horário: [quando]" },
-  { passo: 1, de: "equipe", texto: "Olá! Vai com acompanhante? Há escadas na saída ou na chegada?" },
-  { passo: 1, de: "voce", texto: "Uma acompanhante. Tem escada na saída do prédio." },
-  { passo: 1, de: "equipe", texto: "Temos disponibilidade nesse horário. Seguem as condições e o orçamento." },
-  { passo: 2, de: "voce", texto: "Combinado, pode confirmar." },
-  { passo: 2, de: "equipe", texto: "Transporte programado. Até lá!" },
+  { passo: 0, de: "voce", hora: "09:12", texto: "Olá! Gostaria de agendar um transporte.\nOrigem: [seu endereço]\nDestino: [hospital ou clínica]\nData e horário: [quando]" },
+  { passo: 1, de: "equipe", hora: "09:14", texto: "Olá! Vai com acompanhante? Há escadas na saída ou na chegada?" },
+  { passo: 1, de: "voce", hora: "09:15", texto: "Uma acompanhante. Tem escada na saída do prédio." },
+  { passo: 1, de: "equipe", hora: "09:18", texto: "Temos disponibilidade nesse horário. Seguem as condições e o orçamento." },
+  { passo: 2, de: "voce", hora: "09:20", texto: "Combinado, pode confirmar." },
+  { passo: 2, de: "equipe", hora: "09:21", texto: "Transporte programado. Até lá!" },
 ];
 
 function ComoFunciona() {
@@ -198,7 +186,7 @@ function ComoFunciona() {
   return (
     <section id="como-funciona" aria-labelledby="como-t" className={ESCURO}>
       <div className={WRAP}>
-        <Abertura n="03" rotulo="Como funciona" id="como-t" linhas={["Sua próxima viagem", "começa aqui."]} texto="Agendar seu transporte é simples. Você conta o que precisa, e nossa equipe ajuda a organizar cada detalhe." />
+        <Abertura id="como-t" linhas={["Sua próxima viagem", "começa aqui."]} />
         <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <ol className="relative">
@@ -224,28 +212,52 @@ function ComoFunciona() {
               <Acao href={linkWhatsapp()} externo>
                 Agendar pelo WhatsApp
               </Acao>
-              <p className="max-w-[34ch] text-[14px] leading-snug text-[var(--cinza)]">A mensagem não confirma a corrida automaticamente: a equipe responde com disponibilidade e orçamento.</p>
+              <p className="max-w-[34ch] text-[14px] leading-snug text-[var(--cinza)]">O agendamento só é confirmado pela equipe.</p>
             </div>
           </div>
           <div className="lg:col-span-5">
             <div className="lg:sticky lg:top-28">
-              <div className="mx-auto max-w-[360px] border-[10px] border-[var(--grafite)] bg-[#e9e5da] p-4 pb-6 text-[var(--preto)]" aria-label="Exemplo ilustrativo de conversa de agendamento" role="img">
-                <p className="tx-rotulo mb-4 text-center text-[var(--tinta-suave)]">Exemplo de conversa</p>
-                <div className="flex min-h-[22rem] flex-col justify-end gap-2.5">
+              <div role="img" aria-label="Exemplo ilustrativo de conversa de agendamento pelo WhatsApp" className="tx-zap mx-auto max-w-[360px] overflow-hidden rounded-[2.2rem] border-[9px] border-[#1b1e1d] shadow-[0_30px_60px_-25px_rgba(0,0,0,0.8)]">
+                <div className="flex items-center gap-3 bg-[#008069] px-3.5 pb-3 pt-4 text-white">
+                  <span aria-hidden="true" className="text-[20px] leading-none">‹</span>
+                  <span className="relative size-9 shrink-0 overflow-hidden rounded-full bg-[var(--sol)]">
+                    <Image src="/images/site-taxi/simbolo.png" alt="" fill sizes="36px" className="object-contain p-1" />
+                  </span>
+                  <span className="min-w-0 leading-tight">
+                    <span className="block truncate text-[15px] font-semibold">{EMPRESA.nome}</span>
+                    <span className="block text-[12px] text-white/80">online</span>
+                  </span>
+                </div>
+                <div className="tx-zap-fundo flex min-h-[24rem] flex-col justify-end gap-1.5 px-3 py-4">
+                  <span className="mb-2 self-center rounded-md bg-white/90 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-[#54656f] shadow-sm">Hoje</span>
                   <AnimatePresence initial={false}>
                     {CONVERSA.filter((m) => m.passo <= ativo).map((m) => (
-                      <motion.p
+                      <motion.div
                         key={m.texto}
                         initial={{ opacity: 0, y: 14, scale: 0.97 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8 }}
                         transition={{ duration: 0.45, ease: EASE }}
-                        className={`max-w-[85%] whitespace-pre-line px-3.5 py-2.5 text-[14px] leading-snug ${m.de === "voce" ? "self-end bg-[var(--preto)] text-[var(--papel)]" : "self-start bg-white text-[var(--preto)]"}`}
+                        className={`tx-balao relative max-w-[82%] rounded-lg px-2.5 pb-1.5 pt-1.5 text-[14px] leading-snug text-[#111b21] shadow-[0_1px_0.5px_rgba(11,20,26,0.13)] ${m.de === "voce" ? "tx-balao-eu self-end rounded-tr-none bg-[#d9fdd3]" : "tx-balao-ele self-start rounded-tl-none bg-white"}`}
                       >
-                        {m.texto}
-                      </motion.p>
+                        <span className="whitespace-pre-line">{m.texto}</span>
+                        <span className="float-right ml-2 mt-1.5 flex items-center gap-0.5 text-[11px] leading-none text-[#667781]">
+                          {m.hora}
+                          {m.de === "voce" && (
+                            <span aria-hidden="true" className="text-[13px] tracking-[-0.3em] text-[#53bdeb]">
+                              ✓✓
+                            </span>
+                          )}
+                        </span>
+                      </motion.div>
                     ))}
                   </AnimatePresence>
+                </div>
+                <div aria-hidden="true" className="flex items-center gap-2 bg-[#efeae2] px-2 pb-3 pt-1">
+                  <span className="flex-1 rounded-full bg-white px-4 py-2.5 text-[14px] text-[#8696a0]">Mensagem</span>
+                  <span className="grid size-10 place-items-center rounded-full bg-[#00a884] text-white">
+                    <svg viewBox="0 0 24 24" className="size-5" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" /></svg>
+                  </span>
                 </div>
               </div>
             </div>
@@ -256,7 +268,7 @@ function ComoFunciona() {
   );
 }
 
-// ───────────────────────────── 04 · Quem confia ─────────────────────────────
+// ───────────────────────────── Quem confia ─────────────────────────────
 
 function Depoimentos() {
   const [ativo, setAtivo] = useState(0);
@@ -280,7 +292,7 @@ function Depoimentos() {
   return (
     <section aria-labelledby="dep-t" className={`${ESCURO} !bg-[var(--grafite)]`}>
       <div className={WRAP}>
-        <Abertura n="04" rotulo="Quem confia" id="dep-t" linhas={["Quem viaja com a gente", "tem o que contar."]} texto="Histórias reais de quem conhece nosso cuidado em cada trajeto." />
+        <Abertura id="dep-t" linhas={["Quem viaja com a gente", "tem o que contar."]} />
         <div className="mt-14 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12">
           <div
             className="relative min-h-[22rem] lg:col-span-8 lg:min-h-[26rem]"
@@ -359,9 +371,7 @@ function Depoimentos() {
   );
 }
 
-// ───────────────────────────── 06 · A empresa ─────────────────────────────
-
-const VALORES = ["Hombridade", "Compromisso", "Qualidade", "Pontualidade", "Empatia", "Segurança"];
+// ───────────────────────────── A empresa ─────────────────────────────
 
 function Empresa() {
   const ref = useRef<HTMLDivElement>(null);
@@ -372,7 +382,7 @@ function Empresa() {
       <div className={WRAP}>
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
-            <Abertura n="06" rotulo={`Desde ${EMPRESA.desde}`} id="empresa-t" claro tamanho="text-[clamp(2.5rem,5.8vw,5.8rem)]" linhas={[`Desde ${EMPRESA.desde},`, "movendo histórias."]} />
+            <Abertura id="empresa-t" claro tamanho="text-[clamp(2.5rem,5.8vw,5.8rem)]" linhas={[`Desde ${EMPRESA.desde},`, "movendo histórias."]} />
           </div>
           <Reveal delay={0.1} className="lg:col-span-4 lg:col-start-9 lg:self-end">
             <Image src="/images/site-taxi/logo.png" alt={EMPRESA.nome} width={1577} height={283} className="h-auto w-full max-w-[300px]" />
@@ -383,22 +393,10 @@ function Empresa() {
             <Image src={FOTOS.patio.src} alt={FOTOS.patio.alt} fill sizes="(min-width: 1320px) 1320px, 100vw" className="object-cover" />
           </motion.div>
         </div>
-        <p className="tx-rotulo mt-3 text-[var(--tinta-suave)]">Frota atual, Porto Alegre</p>
         <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-10">
           <Reveal className="lg:col-span-6">
             <p className="max-w-[44ch] text-[20px] leading-relaxed lg:text-[23px]">A Exclusivo Táxi Cadeirante nasceu para tornar o transporte mais acessível em Porto Alegre.</p>
-            <p className="mt-5 max-w-[46ch] text-[18px] leading-relaxed text-[var(--tinta-suave)]">Uma trajetória construída com experiência, compromisso e atenção às necessidades de cada passageiro.</p>
             <p className="tx-display mt-8 text-[clamp(1.5rem,2.6vw,2.2rem)]">Porque, para nós, cada viagem importa.</p>
-          </Reveal>
-          <Reveal delay={0.08} className="lg:col-span-5 lg:col-start-8">
-            <p className="tx-rotulo text-[var(--tinta-suave)]">Nossos valores</p>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {VALORES.map((v) => (
-                <li key={v} className="border border-[var(--preto)]/30 px-3.5 py-2 text-[15px] font-semibold">
-                  {v}
-                </li>
-              ))}
-            </ul>
           </Reveal>
         </div>
       </div>
@@ -406,7 +404,7 @@ function Empresa() {
   );
 }
 
-// ───────────────────────────── 07 · Onde atendemos ─────────────────────────────
+// ───────────────────────────── Onde atendemos ─────────────────────────────
 
 function Area() {
   const aneis = [
@@ -420,7 +418,7 @@ function Area() {
     <section aria-labelledby="area-t" className={`${ESCURO} overflow-hidden`}>
       <div className={`${WRAP} grid gap-14 lg:grid-cols-12 lg:items-center`}>
         <div className="lg:col-span-6">
-          <Abertura n="07" rotulo="Onde atendemos" id="area-t" tamanho="text-[clamp(2.4rem,5.4vw,5.2rem)]" linhas={["De Porto Alegre", "para onde você", "precisa ir."]} />
+          <Abertura id="area-t" tamanho="text-[clamp(2.4rem,5.4vw,5.2rem)]" linhas={["De Porto Alegre", "para onde você", "precisa ir."]} />
           <dl className="mt-12 grid gap-8">
             <Reveal>
               <dt className="tx-rotulo text-[var(--sol)]">Base e atendimento principal</dt>
@@ -431,9 +429,6 @@ function Area() {
               <dd className="mt-3 text-[19px] leading-relaxed">{AREA.programadas.join(" · ")}</dd>
             </Reveal>
           </dl>
-          <Reveal className="mt-8">
-            <p className="max-w-[48ch] text-[15px] leading-relaxed text-[var(--papel)]/75">Viagens mais longas dependem de programação prévia e de disponibilidade.</p>
-          </Reveal>
         </div>
         <div className="lg:col-span-6" aria-hidden="true">
           <div className="tx-radar relative mx-auto aspect-square w-full max-w-[560px]">
@@ -457,7 +452,7 @@ function Area() {
   );
 }
 
-// ───────────────────────────── 08 · Perguntas ─────────────────────────────
+// ───────────────────────────── Perguntas ─────────────────────────────
 
 const PERGUNTAS: { p: string; r: ReactNode }[] = [
   { p: "Como funciona o transporte?", r: "O passageiro entra no veículo pela rampa traseira e viaja sentado na própria cadeira de rodas. O embarque e o desembarque com a cadeira são feitos pelos motoristas." },
@@ -488,7 +483,7 @@ function Perguntas() {
     <section id="perguntas" aria-labelledby="faq-t" className={CLARO}>
       <div className={`${WRAP} grid gap-12 lg:grid-cols-12`}>
         <div className="lg:col-span-4">
-          <Abertura n="08" rotulo="Perguntas frequentes" id="faq-t" claro tamanho="text-[clamp(2.3rem,3.8vw,3.8rem)]" linhas={["Antes de partir,", "tire suas dúvidas."]} />
+          <Abertura id="faq-t" claro tamanho="text-[clamp(2.3rem,3.8vw,3.8rem)]" linhas={["Antes de partir,", "tire suas dúvidas."]} />
         </div>
         <div className="lg:col-span-8 lg:pt-4">
           {PERGUNTAS.map((q, i) => (
@@ -511,17 +506,14 @@ function Perguntas() {
   );
 }
 
-// ───────────────────────────── 09 · Vamos? ─────────────────────────────
+// ───────────────────────────── Vamos? ─────────────────────────────
 
 function Agendar() {
   return (
     <section id="agendar" aria-labelledby="agendar-t" className={`${ESCURO} relative overflow-hidden`}>
       <div className={`${WRAP} grid gap-14 lg:grid-cols-12 lg:gap-10`}>
         <div className="lg:col-span-5">
-          <Abertura n="09" rotulo="Vamos?" id="agendar-t" tamanho="text-[clamp(2.5rem,5.6vw,5.6rem)]" linhas={["Seu próximo", "destino", "começa aqui."]} />
-          <Reveal className="mt-8">
-            <p className="max-w-[36ch] text-[19px] leading-relaxed text-[var(--papel)]/85">Conte para onde você precisa ir. Nossa equipe ajuda a organizar sua viagem.</p>
-          </Reveal>
+          <Abertura id="agendar-t" tamanho="text-[clamp(2.5rem,5.6vw,5.6rem)]" linhas={["Seu próximo", "destino", "começa aqui."]} />
           <Reveal className="mt-10">
             <dl className="grid gap-5 border-t border-[var(--papel)]/20 pt-6 text-[16px]">
               <div>
@@ -676,8 +668,8 @@ export function SiteTaxi() {
         <main id="conteudo" tabIndex={-1} className="outline-none">
           <Hero />
           <Veiculo />
-          <Destinos />
           <ComoFunciona />
+          <Destinos />
           <Depoimentos />
           <Galeria />
           <Empresa />

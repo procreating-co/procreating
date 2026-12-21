@@ -7,22 +7,21 @@ import { A_BORDO, ARQUIVO, FOTOS, type Foto } from "./config";
 import { Abertura, EASE, ESCURO, WRAP } from "./primitivos";
 
 /**
- * 05 · Nossa história em imagens. Curadoria: frota atual, viagens a bordo (pasta "fotos" do cliente)
- * e o arquivo de viagens do site oficial, sempre identificado como veículo anterior.
+ * Nossa história em imagens: frota atual, viagens a bordo e viagens publicadas no site oficial.
  * Grid assimétrico, parallax discreto e ampliação em lightbox com teclado.
  */
 
-type Item = { foto: Foto; legenda: string; grade: string };
+type Item = { foto: Foto; grade: string };
 
 const ITENS: Item[] = [
-  { foto: FOTOS.frota, legenda: "Frota atual, Porto Alegre", grade: "col-span-2 row-span-2 lg:col-span-8 lg:row-span-4" },
-  { foto: ARQUIVO.serra, legenda: "Arquivo · Serra Gaúcha, veículo anterior", grade: "col-span-1 row-span-3 lg:col-span-4 lg:row-span-4" },
-  { foto: A_BORDO.tres, legenda: "A bordo", grade: "col-span-1 row-span-3 lg:col-span-5 lg:row-span-4" },
-  { foto: ARQUIVO.igreja, legenda: "Arquivo · viagem programada, veículo anterior", grade: "col-span-1 row-span-3 lg:col-span-3 lg:row-span-4" },
-  { foto: A_BORDO.grupo, legenda: "A bordo", grade: "col-span-1 row-span-3 lg:col-span-4 lg:row-span-4" },
-  { foto: ARQUIVO.novaPetropolis, legenda: "Arquivo · Nova Petrópolis, veículo anterior", grade: "col-span-1 row-span-3 lg:col-span-3 lg:row-span-4" },
-  { foto: A_BORDO.senhora, legenda: "A bordo", grade: "col-span-2 row-span-2 lg:col-span-5 lg:row-span-4" },
-  { foto: ARQUIVO.rioPardo, legenda: "Arquivo · Rio Pardo, veículo anterior", grade: "col-span-2 row-span-2 lg:col-span-4 lg:row-span-4" },
+  { foto: FOTOS.frota, grade: "col-span-2 row-span-2 lg:col-span-8 lg:row-span-4" },
+  { foto: ARQUIVO.serra, grade: "col-span-1 row-span-3 lg:col-span-4 lg:row-span-4" },
+  { foto: A_BORDO.tres, grade: "col-span-1 row-span-3 lg:col-span-5 lg:row-span-4" },
+  { foto: ARQUIVO.igreja, grade: "col-span-1 row-span-3 lg:col-span-3 lg:row-span-4" },
+  { foto: A_BORDO.grupo, grade: "col-span-1 row-span-3 lg:col-span-4 lg:row-span-4" },
+  { foto: ARQUIVO.novaPetropolis, grade: "col-span-1 row-span-3 lg:col-span-3 lg:row-span-4" },
+  { foto: A_BORDO.senhora, grade: "col-span-2 row-span-2 lg:col-span-5 lg:row-span-4" },
+  { foto: ARQUIVO.rioPardo, grade: "col-span-2 row-span-2 lg:col-span-4 lg:row-span-4" },
 ];
 
 function Quadro({ item, i, abrir }: { item: Item; i: number; abrir: (i: number, el: HTMLButtonElement) => void }) {
@@ -42,7 +41,6 @@ function Quadro({ item, i, abrir }: { item: Item; i: number; abrir: (i: number, 
           <Image src={item.foto.src} alt="" fill sizes="(min-width: 1024px) 45vw, 50vw" className="object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]" />
         </motion.div>
         <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[var(--preto)]/75 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
-        <span className="tx-rotulo absolute bottom-3 left-3 right-3 !text-[10px] text-[var(--papel)] sm:bottom-4 sm:left-4 sm:!text-[11px]">{item.legenda}</span>
         <span aria-hidden="true" className="absolute right-3 top-3 grid size-9 place-items-center bg-[var(--preto)]/60 text-[var(--papel)] opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
           +
         </span>
@@ -51,7 +49,7 @@ function Quadro({ item, i, abrir }: { item: Item; i: number; abrir: (i: number, 
   );
 }
 
-export type ItemLightbox = { foto: Foto; legenda: string };
+export type ItemLightbox = { foto: Foto };
 
 /** Lightbox acessível (Esc, setas, foco preso, rolagem travada); reaproveitado no bloco 01. */
 export function Lightbox({ itens, i, fechar, ir }: { itens: ItemLightbox[]; i: number; fechar: () => void; ir: (d: number) => void }) {
@@ -107,10 +105,7 @@ export function Lightbox({ itens, i, fechar, ir }: { itens: ItemLightbox[]; i: n
           </motion.div>
         </AnimatePresence>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="max-w-[60ch] text-[15px] leading-snug">
-          {item.foto.alt}. <span className="text-[var(--cinza)]">{item.legenda}.</span>
-        </p>
+      <div className="flex items-center justify-end gap-4">
         <div className="flex gap-2">
           <button type="button" onClick={() => ir(-1)} aria-label="Foto anterior" className="tx-foco grid size-12 place-items-center border border-[var(--papel)]/40 text-[20px] hover:bg-[var(--papel)] hover:text-[var(--preto)]">
             ←
@@ -139,13 +134,12 @@ export function Galeria() {
   return (
     <section id="galeria" aria-labelledby="galeria-t" className={ESCURO}>
       <div className={WRAP}>
-        <Abertura n="05" rotulo="Nossa história em imagens" id="galeria-t" linhas={["Mais do que destinos.", "Histórias."]} />
+        <Abertura id="galeria-t" linhas={["Mais do que destinos.", "Histórias."]} />
         <ul className="mt-14 grid auto-rows-[7.5rem] grid-cols-2 gap-2 sm:auto-rows-[9rem] lg:mt-20 lg:auto-rows-[7rem] lg:grid-cols-12 lg:gap-3" aria-label="Galeria de fotos">
           {ITENS.map((item, i) => (
             <Quadro key={item.foto.src} item={item} i={i} abrir={abrir} />
           ))}
         </ul>
-        <p className="mt-5 text-[14px] leading-relaxed text-[var(--cinza)]">Fotos “arquivo” mostram o veículo anterior da empresa, em viagens publicadas no site oficial.</p>
       </div>
       <AnimatePresence>{aberta !== null && <Lightbox itens={ITENS} i={aberta} fechar={fechar} ir={ir} />}</AnimatePresence>
     </section>

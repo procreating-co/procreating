@@ -44,7 +44,7 @@ describe("site da Exclusivo Táxi Cadeirante", () => {
     expect(fontes).toContain('["Sua mobilidade", "em boas mãos."]');
     expect(fontes).toContain("Transporte adaptado, atendimento especializado e respeito às necessidades de cada passageiro.");
     const main = fontes.slice(fontes.indexOf('<main id="conteudo"'));
-    const ordem = ["<Hero />", "<Veiculo />", "<Destinos />", "<ComoFunciona />", "<Depoimentos />", "<Galeria />", "<Empresa />", "<Area />", "<Perguntas />", "<Agendar />"].map((c) => main.indexOf(c));
+    const ordem = ["<Hero />", "<Veiculo />", "<ComoFunciona />", "<Destinos />", "<Depoimentos />", "<Galeria />", "<Empresa />", "<Area />", "<Perguntas />", "<Agendar />"].map((c) => main.indexOf(c));
     expect(ordem.every((v, i) => v >= 0 && (i === 0 || v > ordem[i - 1]))).toBe(true);
   });
 
@@ -52,25 +52,8 @@ describe("site da Exclusivo Táxi Cadeirante", () => {
     for (const f of Object.values(A_BORDO)) expect(fs.existsSync(path.join(publico, f.src)), f.src).toBe(true);
   });
 
-  it("bloco 01 em 3D: modelos GLB, textos exatos, aviso de aproximação e sem foto de passageira", () => {
-    for (const f of ["taxi-fechado.glb", "taxi-rampa-aberta.glb"]) {
-      const b = fs.readFileSync(path.join(publico, "taxi-3d", f));
-      expect(b.subarray(0, 4).toString("ascii"), f).toBe("glTF");
-    }
-    expect(fontes).toContain('linhas={["Conheça o cuidado", "por dentro."]}');
-    expect(fontes).toContain("Veículos adaptados para oferecer conforto, acessibilidade e segurança em cada trajeto.");
-    for (const t of [
-      "Rampa traseira que permite o acesso ao espaço destinado à cadeira de rodas.",
-      "Área interna adaptada para o transporte de passageiros em cadeira de rodas.",
-      "Atendimento com auxílio durante os procedimentos de embarque e desembarque, conforme as condições de segurança.",
-      "Conheça o interior",
-      "Ver adaptação",
-      "Fechar visualização",
-      "Ver fotos reais",
-    ])
-      expect(visivel).toContain(t);
-    expect(visivel).toMatch(/Modelo 3D ilustrativo[^"]*não é uma reconstrução exata/);
-    // foto com passageira identificável: só com autorização confirmada
+  it("sem rótulos de capítulo, sem legendas do carro antigo e sem foto de passageira", () => {
+    expect(visivel).not.toMatch(/Nossos valores|veículo anterior|Fotos “arquivo”|Conheça a frota|<Abertura n=/);
     expect(visivel).not.toContain("FOTOS.embarque");
   });
 

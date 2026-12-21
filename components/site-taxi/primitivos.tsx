@@ -25,19 +25,6 @@ export function Reveal({ children, delay = 0, className, y = 28 }: { children: R
   );
 }
 
-/** Rótulo do capítulo: "01 / Nossa frota". */
-export function Capitulo({ n, children, claro = false }: { n: string; children: ReactNode; claro?: boolean }) {
-  return (
-    <p className={`tx-rotulo flex items-center gap-3 ${claro ? "text-[var(--tinta-suave)]" : "text-[var(--sol)]"}`}>
-      <span>{n}</span>
-      <span aria-hidden="true" className="opacity-60">
-        /
-      </span>
-      <span>{children}</span>
-    </p>
-  );
-}
-
 /** Título em linhas que sobem por trás de uma máscara. Quem observa a entrada é o título inteiro
  *  (as linhas começam fora da máscara e nunca "entrariam" na tela sozinhas). */
 const LINHA = { fora: { y: "110%" }, dentro: (i: number) => ({ y: "0%", transition: { duration: 1, delay: i * 0.09, ease: EASE } }) };
@@ -55,18 +42,9 @@ export function Linhas({ linhas, className = "", id }: { linhas: string[]; class
   );
 }
 
-/** Abertura de capítulo: rótulo, título em linhas e, ao lado, um texto curto (e o que mais vier). */
-export function Abertura({ n, rotulo, id, linhas, texto, claro = false, tamanho = "text-[clamp(2.5rem,7vw,6.4rem)]", children }: { n: string; rotulo: string; id: string; linhas: string[]; texto?: ReactNode; claro?: boolean; tamanho?: string; children?: ReactNode }) {
-  const titulo = (
-    <>
-      <Reveal>
-        <Capitulo n={n} claro={claro}>
-          {rotulo}
-        </Capitulo>
-      </Reveal>
-      <Linhas id={id} className={`tx-display mt-8 ${tamanho}`} linhas={linhas} />
-    </>
-  );
+/** Abertura de bloco: título em linhas e, ao lado, um texto curto (e o que mais vier). */
+export function Abertura({ id, linhas, texto, claro = false, tamanho = "text-[clamp(2.5rem,7vw,6.4rem)]", children }: { id: string; linhas: string[]; texto?: ReactNode; claro?: boolean; tamanho?: string; children?: ReactNode }) {
+  const titulo = <Linhas id={id} className={`tx-display ${tamanho}`} linhas={linhas} />;
   if (!texto && !children) return <div>{titulo}</div>;
   return (
     <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">

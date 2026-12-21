@@ -450,3 +450,26 @@
     transition: none !important;
   }
 }
+
+/* Exemplo de conversa no estilo do WhatsApp */
+.tx .tx-zap-fundo {
+  background-color: #efeae2;
+  background-image: radial-gradient(rgba(84, 101, 111, 0.09) 1.2px, transparent 1.3px);
+  background-size: 14px 14px;
+}
+.tx .tx-balao::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 10px;
+  background: inherit;
+}
+.tx .tx-balao-eu::before {
+  right: -7px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.tx .tx-balao-ele::before {
+  left: -7px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
