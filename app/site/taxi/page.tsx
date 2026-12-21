@@ -1,48 +1,60 @@
 import type { Metadata } from "next";
 import { SiteTaxi } from "@/components/site-taxi/taxi";
-import { ROTA, SITE_URL, TAXI, pronto } from "@/components/site-taxi/config";
+import { AREA, EMPRESA, ROTA, SITE_URL } from "@/components/site-taxi/config";
 
 /**
- * `/site/taxi`: site do táxi especializado em pessoas com deficiência e mobilidade reduzida.
- * Mesma tipografia da `/proposta/leiteriaverao` (Instrument Sans e JetBrains Mono, carregadas no
- * layout raiz). Fica fora do Google até nome, contato e cidade serem
- * confirmados em `components/site-taxi/config.ts`; os dados estruturados seguem a mesma regra.
+ * `/site/taxi`: site da Exclusivo Táxi Cadeirante (Porto Alegre). Dados em
+ * `components/site-taxi/config.ts`, extraídos do site oficial da empresa e das fotos do cliente.
+ * Favicon (`icon.png`, `apple-icon.png`) a partir do avatar oficial da marca.
  */
 
-const nome = TAXI.nome ? `${TAXI.nome} | Táxi para pessoas com deficiência` : "Táxi para pessoas com deficiência e mobilidade reduzida";
-const titulo = TAXI.cidadeBase ? `${nome} em ${TAXI.cidadeBase}` : nome;
-const descricao = `Transporte especializado para pessoas com deficiência e mobilidade reduzida${TAXI.cidadeBase ? ` em ${TAXI.cidadeBase}` : ""}. Corridas agendadas, atendimento personalizado e comunicação direta pelo WhatsApp.`;
-const indexar = pronto();
+const titulo = "Táxi Cadeirante em Porto Alegre | Exclusivo Táxi Cadeirante";
+const descricao = "Transporte adaptado para cadeirantes em Porto Alegre e região. Agende viagens, consultas e deslocamentos com conforto e segurança.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: titulo,
+  title: { absolute: titulo },
   description: descricao,
   alternates: { canonical: ROTA },
-  robots: indexar ? { index: true, follow: true } : { index: false, follow: false, googleBot: { index: false, follow: false } },
-  openGraph: { type: "website", locale: "pt_BR", url: ROTA, siteName: TAXI.nome ?? "Táxi PCD", title: titulo, description: descricao },
+  robots: { index: true, follow: true },
+  openGraph: { type: "website", locale: "pt_BR", url: ROTA, siteName: EMPRESA.nome, title: titulo, description: descricao },
   twitter: { card: "summary_large_image", title: titulo, description: descricao },
 };
 
-/** Dados estruturados só com informação confirmada. */
-function dadosEstruturados() {
-  if (!indexar) return null;
-  return {
-    "@context": "https://schema.org",
-    "@type": "TaxiService",
-    name: titulo,
-    description: descricao,
-    url: `${SITE_URL}${ROTA}`,
-    provider: { "@type": "Person", name: TAXI.nome, ...(TAXI.telefone || TAXI.whatsapp ? { telephone: `+${TAXI.telefone ?? TAXI.whatsapp}` } : {}) },
-    areaServed: [TAXI.cidadeBase, ...TAXI.regioes].filter(Boolean).map((n) => ({ "@type": "City", name: n })),
-  };
-}
+/** Dados estruturados só com informação publicada pela própria empresa. */
+const ld = {
+  "@context": "https://schema.org",
+  "@type": "TaxiService",
+  name: "Táxi adaptado para cadeirantes",
+  description: descricao,
+  url: `${SITE_URL}${ROTA}`,
+  areaServed: [...AREA.principal, "Serra Gaúcha", "Litoral Norte", "Rio Grande do Sul"].map((name) => ({ "@type": "Place", name })),
+  provider: {
+    "@type": "LocalBusiness",
+    name: EMPRESA.nome,
+    image: `${SITE_URL}/images/site-taxi/frota.jpg`,
+    logo: `${SITE_URL}/images/site-taxi/logo.png`,
+    telephone: `+${EMPRESA.whatsapp}`,
+    email: EMPRESA.email,
+    foundingDate: String(EMPRESA.desde),
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: EMPRESA.endereco.rua,
+      addressLocality: EMPRESA.endereco.cidade,
+      addressRegion: EMPRESA.endereco.uf,
+      postalCode: EMPRESA.endereco.cep,
+      addressCountry: "BR",
+    },
+    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "00:00", closes: "23:59" }],
+    paymentAccepted: EMPRESA.pagamento.join(", "),
+    sameAs: [EMPRESA.siteOficial, EMPRESA.instagram, EMPRESA.facebook],
+  },
+};
 
 export default function TaxiPage() {
-  const ld = dadosEstruturados();
   return (
     <div>
-      {ld && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <SiteTaxi />
     </div>
   );

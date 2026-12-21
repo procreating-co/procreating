@@ -39,12 +39,12 @@
 }
 
 /* ───────── foco: sempre visível, com contorno duplo para funcionar no claro e no escuro ───────── */
-.tx :is(a, button, summary, input, textarea, [tabindex]):focus-visible {
+.tx :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
   outline: 3px solid var(--sol);
   outline-offset: 3px;
   box-shadow: 0 0 0 6px var(--preto);
 }
-.tx .bg-\[var\(--papel\)\] :is(a, button, summary, input, textarea, [tabindex]):focus-visible,
+.tx .bg-\[var\(--papel\)\] :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible,
 .tx section.bg-\[var\(--papel\)\] :is(a, button, summary, [tabindex]):focus-visible {
   outline-color: var(--preto);
   box-shadow: 0 0 0 6px var(--sol);
@@ -348,6 +348,85 @@
   transition:
     transform 0.45s var(--ease),
     opacity 0.3s;
+}
+
+
+/* ───────── H1 descritivo acima da frase de abertura ───────── */
+.tx-rotulo-h1 {
+  font-family: var(--tx-sans);
+  font-size: clamp(0.95rem, 1.5vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+/* ───────── 06 · veículo: palco 2.5D, pontos e acordeão ───────── */
+.tx-palco-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease);
+  will-change: transform;
+}
+.tx-ponto {
+  box-shadow: 0 0 0 4px rgba(17, 20, 19, 0.45);
+  transition:
+    transform 0.3s var(--ease),
+    background-color 0.25s;
+}
+.tx-ponto::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  border: 2px solid var(--sol);
+  animation: tx-ponto 2.2s var(--ease) infinite;
+}
+.tx-ponto:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+@keyframes tx-ponto {
+  from {
+    transform: scale(0.8);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.tx-acordeao > li {
+  flex: 1 1 0;
+  transition: flex-grow 0.7s var(--ease);
+}
+.tx-acordeao > li[data-ativo="true"] {
+  flex-grow: 6;
+}
+.tx-acordeao-foto {
+  transition:
+    transform 1.2s var(--ease),
+    filter 0.6s;
+  filter: grayscale(0.6) brightness(0.7);
+}
+.tx-acordeao > li[data-ativo="true"] .tx-acordeao-foto {
+  filter: none;
+  transform: scale(1.02);
+}
+.tx-acordeao-legenda {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.4s,
+    transform 0.5s var(--ease);
+}
+.tx-acordeao > li[data-ativo="true"] .tx-acordeao-legenda {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.25s;
+}
+@media (min-width: 1024px) {
+  .tx-acordeao-num {
+    writing-mode: vertical-rl;
+  }
 }
 
 /* ───────── movimento reduzido: tudo visível, nada se move sozinho ───────── */

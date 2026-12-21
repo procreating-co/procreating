@@ -1,9 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
-import { A_CONFIRMAR, type Foto } from "./config";
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 export const PX = "px-5 sm:px-8 lg:px-12";
@@ -52,40 +50,6 @@ export function Linhas({ linhas, className = "", id }: { linhas: string[]; class
         </span>
       ))}
     </motion.h2>
-  );
-}
-
-/** Valor confirmado, ou o aviso de que ainda falta. */
-export function Valor({ v, claro = false }: { v: string | null | undefined; claro?: boolean }) {
-  if (v) return <>{v}</>;
-  return <Pendente claro={claro} />;
-}
-
-export function Pendente({ claro = false, children = A_CONFIRMAR }: { claro?: boolean; children?: ReactNode }) {
-  return (
-    <span className={`tx-pendente ${claro ? "border-[var(--preto)]/35 text-[var(--tinta-suave)]" : "border-[var(--papel)]/35 text-[var(--papel)]/75"}`}>{children}</span>
-  );
-}
-
-/**
- * Espaço de fotografia. Com foto real, `next/image`; sem ela, um quadro com marcas de corte dizendo
- * qual foto entra ali. Nunca uma imagem de banco no lugar do veículo ou do motorista.
- */
-export function Quadro({ foto, legenda, proporcao, claro = false, sizes, prioridade = false }: { foto: Foto | null; legenda: string; proporcao: string; claro?: boolean; sizes: string; prioridade?: boolean }) {
-  return (
-    <figure className="m-0">
-      <div className={`tx-quadro relative overflow-hidden ${proporcao} ${claro ? "bg-[#e7e3d8]" : "bg-[var(--grafite)]"}`}>
-        {foto ? (
-          <Image src={foto.src} alt={foto.alt} fill sizes={sizes} priority={prioridade} className="tx-foto object-cover" />
-        ) : (
-          <div className={`absolute inset-0 grid place-items-center p-6 text-center ${claro ? "text-[var(--tinta-suave)]" : "text-[var(--papel)]/70"}`}>
-            <span aria-hidden="true" className="tx-cantos" />
-            <span className="tx-rotulo max-w-[22ch] leading-relaxed">Fotografia a enviar</span>
-          </div>
-        )}
-      </div>
-      <figcaption className={`tx-rotulo mt-3 ${claro ? "text-[var(--tinta-suave)]" : "text-[var(--cinza)]"}`}>{legenda}</figcaption>
-    </figure>
   );
 }
 

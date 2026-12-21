@@ -1,35 +1,48 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { TAXI, linkTelefone, linkWhatsapp, montarMensagem, pronto, telefoneLegivel, type Profissional } from "./config";
+import { ARQUIVO, DEPOIMENTOS, EMPRESA, FOTOS, PEDIDO_VAZIO, linkTelefone, linkWhatsapp, montarMensagem, telefoneLegivel } from "./config";
 
 const fontes = fs.readdirSync(__dirname).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts")).map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
 /** Só o que chega à página: sem comentários (onde ficam as regras de conteúdo). */
 const visivel = fontes.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+const publico = path.join(__dirname, "../../public");
 
-describe("site do táxi", () => {
-  it("monta a mensagem do WhatsApp sem campos médicos", () => {
-    const m = montarMensagem({ origem: " Rua A, 10 ", destino: "Hospital", data: "2027-01-05", horario: "14:30", observacoes: "" }, null);
-    expect(m).toBe("Olá! Gostaria de agendar uma corrida.\n\nOrigem: Rua A, 10\nDestino: Hospital\nData: 05/01/2027\nHorário: 14:30");
-    expect(montarMensagem({ origem: "a", destino: "b", data: "2027-01-05", horario: "08:00", observacoes: "cadeira dobrável" }, "João")).toMatch(/^Olá, João![\s\S]*\n\nObservações: cadeira dobrável$/);
+describe("site da Exclusivo Táxi Cadeirante", () => {
+  it("monta a mensagem do WhatsApp com o trajeto e sem campos médicos", () => {
+    const m = montarMensagem({ ...PEDIDO_VAZIO, origem: " Rua A, 10 ", destino: "Hospital", data: "2027-01-05", horario: "14:30" });
+    expect(m).toBe("Olá! Gostaria de solicitar um orçamento de transporte.\n\nOrigem: Rua A, 10\nDestino: Hospital\nData: 05/01/2027\nHorário: 14:30");
+    const completa = montarMensagem({ origem: "a", destino: "b", data: "2027-01-05", horario: "08:00", acompanhantes: "2", embarque: "escada", observacoes: "volta às 11h" });
+    expect(completa).toMatch(/Acompanhantes: 2\nEmbarque: escada\n\nObservações: volta às 11h$/);
     expect(visivel).not.toMatch(/name="(diagnostico|cid|laudo|doenca|deficiencia)"/i);
   });
 
-  it("links só existem com número confirmado", () => {
-    expect(linkWhatsapp("oi", null)).toBeNull();
-    expect(linkWhatsapp("Olá & até", "5551999999999")).toBe("https://wa.me/5551999999999?text=Ol%C3%A1%20%26%20at%C3%A9");
-    expect(linkTelefone(null)).toBeNull();
-    expect(telefoneLegivel("5551999999999")).toBe("(51) 99999-9999");
+  it("abre o WhatsApp principal com a mensagem codificada", () => {
+    expect(EMPRESA.whatsapp).toBe("5551997025543");
+    expect(EMPRESA.whatsapp2).toBe("5551992211301");
+    expect(linkWhatsapp("Olá & até")).toBe("https://wa.me/5551997025543?text=Ol%C3%A1%20%26%20at%C3%A9");
+    expect(linkTelefone(EMPRESA.whatsapp2)).toBe("tel:+5551992211301");
+    expect(telefoneLegivel(EMPRESA.whatsapp)).toBe("(51) 99702-5543");
+    // o site antigo tem um link sem o 9 (555197025543): não repetir
+    expect(visivel).not.toMatch(/555197025543\b/);
   });
 
-  it("fica fora do Google até nome, contato e cidade serem confirmados", () => {
-    const base: Profissional = { ...TAXI };
-    expect(pronto({ ...base, nome: null })).toBe(false);
-    expect(pronto({ ...base, nome: "João", whatsapp: "5551999999999", cidadeBase: "Porto Alegre" })).toBe(true);
+  it("não publica estatística sem confirmação nem placeholder", () => {
+    expect(visivel).not.toMatch(/20\.?000|30\.?000|\+\s?20 mil|\+\s?30 mil/i);
+    expect(visivel).not.toMatch(/A confirmar|Fotografia a enviar|Atendimento PCD/);
   });
 
-  it("não afirma adaptação nem inventa dados", () => {
-    expect(visivel).not.toMatch(/t[áa]xi adaptado|ve[íi]culo adaptado|rampa|elevador|plataforma elevat/i);
-    if (!TAXI.whatsapp) expect(visivel).not.toMatch(/wa\.me\/55\d{10,11}/);
+  it("todas as fotos existem em public/", () => {
+    for (const f of [...Object.values(FOTOS), ...Object.values(ARQUIVO)]) {
+      expect(fs.existsSync(path.join(publico, f.src)), f.src).toBe(true);
+      expect(f.alt.length).toBeGreaterThan(20);
+    }
+    for (const f of ["logo.png", "logo-claro.png", "simbolo.png"]) expect(fs.existsSync(path.join(publico, "images/site-taxi", f))).toBe(true);
+  });
+
+  it("depoimentos têm autor e texto reais do site oficial", () => {
+    expect(DEPOIMENTOS.length).toBeGreaterThanOrEqual(5);
+    for (const d of DEPOIMENTOS) expect(d.autor && d.texto).toBeTruthy();
+    expect(DEPOIMENTOS.map((d) => d.autor)).toContain("Kenia Cajal");
   });
 });
