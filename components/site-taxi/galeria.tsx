@@ -51,9 +51,12 @@ function Quadro({ item, i, abrir }: { item: Item; i: number; abrir: (i: number, 
   );
 }
 
-function Lightbox({ i, fechar, ir }: { i: number; fechar: () => void; ir: (d: number) => void }) {
+export type ItemLightbox = { foto: Foto; legenda: string };
+
+/** Lightbox acessível (Esc, setas, foco preso, rolagem travada); reaproveitado no bloco 01. */
+export function Lightbox({ itens, i, fechar, ir }: { itens: ItemLightbox[]; i: number; fechar: () => void; ir: (d: number) => void }) {
   const fecharRef = useRef<HTMLButtonElement>(null);
-  const item = ITENS[i];
+  const item = itens[i];
   useEffect(() => {
     fecharRef.current?.focus();
     const antes = document.body.style.overflow;
@@ -91,7 +94,7 @@ function Lightbox({ i, fechar, ir }: { i: number; fechar: () => void; ir: (d: nu
     >
       <div className="flex items-center justify-between gap-4">
         <span className="tx-rotulo text-[var(--cinza)]">
-          {String(i + 1).padStart(2, "0")} / {String(ITENS.length).padStart(2, "0")}
+          {String(i + 1).padStart(2, "0")} / {String(itens.length).padStart(2, "0")}
         </span>
         <button ref={fecharRef} type="button" onClick={fechar} className="tx-foco min-h-11 border border-[var(--papel)]/40 px-4 text-[14px] font-semibold hover:bg-[var(--papel)] hover:text-[var(--preto)]">
           Fechar ✕
@@ -144,7 +147,7 @@ export function Galeria() {
         </ul>
         <p className="mt-5 text-[14px] leading-relaxed text-[var(--cinza)]">Fotos “arquivo” mostram o veículo anterior da empresa, em viagens publicadas no site oficial.</p>
       </div>
-      <AnimatePresence>{aberta !== null && <Lightbox i={aberta} fechar={fechar} ir={ir} />}</AnimatePresence>
+      <AnimatePresence>{aberta !== null && <Lightbox itens={ITENS} i={aberta} fechar={fechar} ir={ir} />}</AnimatePresence>
     </section>
   );
 }

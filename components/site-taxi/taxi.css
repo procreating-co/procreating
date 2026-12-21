@@ -384,6 +384,10 @@
 .tx-ponto:hover {
   transform: translate(-50%, -50%) scale(1.1);
 }
+/* pontos do 3D: o invólucro segue o modelo; o botão só cresce no hover */
+.tx-ponto-3d .tx-ponto:hover {
+  transform: scale(1.1);
+}
 @keyframes tx-ponto {
   from {
     transform: scale(0.8);

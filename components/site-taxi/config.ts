@@ -50,6 +50,7 @@ export const FOTOS = {
   rampa: F("veiculo-rampa", "Táxi visto por trás, com a tampa traseira aberta e a rampa de acesso apoiada na calçada", 1080, 1080),
   acesso: F("veiculo-acesso", "Porta traseira aberta e rampa estendida até o chão, vista de frente", 1080, 1080),
   assoalho: F("veiculo-assoalho", "Detalhe da rampa e do assoalho por onde a cadeira de rodas entra no veículo", 1080, 1080),
+  traseira: F("veiculo-traseira", "Traseira do táxi adaptado fechada, com o símbolo de acessibilidade, estacionado em uma garagem", 899, 1599),
   recolhida: F("veiculo-rampa-recolhida", "Rampa recolhida junto ao para-choque traseiro do veículo", 1080, 1080),
   embarque: F("veiculo-embarque", "Passageira em cadeira de rodas, de costas, diante da rampa aberta do táxi para embarcar", 900, 1600),
   frota: F("frota", "Três táxis brancos da frota estacionados lado a lado em um pátio arborizado", 1559, 942),
