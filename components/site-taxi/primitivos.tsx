@@ -25,12 +25,14 @@ export function Reveal({ children, delay = 0, className, y = 28 }: { children: R
   );
 }
 
-/** Rótulo do capítulo: número, traço e nome. */
+/** Rótulo do capítulo: "01 / Nossa frota". */
 export function Capitulo({ n, children, claro = false }: { n: string; children: ReactNode; claro?: boolean }) {
   return (
     <p className={`tx-rotulo flex items-center gap-3 ${claro ? "text-[var(--tinta-suave)]" : "text-[var(--sol)]"}`}>
       <span>{n}</span>
-      <span aria-hidden="true" className={`h-px w-10 ${claro ? "bg-[var(--preto)]/40" : "bg-[var(--sol)]/60"}`} />
+      <span aria-hidden="true" className="opacity-60">
+        /
+      </span>
       <span>{children}</span>
     </p>
   );
@@ -50,6 +52,30 @@ export function Linhas({ linhas, className = "", id }: { linhas: string[]; class
         </span>
       ))}
     </motion.h2>
+  );
+}
+
+/** Abertura de capítulo: rótulo, título em linhas e, ao lado, um texto curto (e o que mais vier). */
+export function Abertura({ n, rotulo, id, linhas, texto, claro = false, tamanho = "text-[clamp(2.5rem,7vw,6.4rem)]", children }: { n: string; rotulo: string; id: string; linhas: string[]; texto?: ReactNode; claro?: boolean; tamanho?: string; children?: ReactNode }) {
+  const titulo = (
+    <>
+      <Reveal>
+        <Capitulo n={n} claro={claro}>
+          {rotulo}
+        </Capitulo>
+      </Reveal>
+      <Linhas id={id} className={`tx-display mt-8 ${tamanho}`} linhas={linhas} />
+    </>
+  );
+  if (!texto && !children) return <div>{titulo}</div>;
+  return (
+    <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <div className="lg:col-span-8">{titulo}</div>
+      <Reveal delay={0.1} className="lg:col-span-4 lg:pb-3">
+        {texto && <p className={`max-w-[38ch] text-[18px] leading-relaxed ${claro ? "text-[var(--tinta-suave)]" : "text-[var(--papel)]/85"}`}>{texto}</p>}
+        {children}
+      </Reveal>
+    </div>
   );
 }
 

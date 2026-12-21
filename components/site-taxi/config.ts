@@ -56,6 +56,21 @@ export const FOTOS = {
   patio: F("frota-patio", "Veículos da frota estacionados em um pátio de Porto Alegre", 1600, 760),
 };
 
+/**
+ * A bordo do veículo atual (pasta "fotos" do cliente, dez/2026): selfies do motorista com passageiros.
+ * Sem nomes: não identificamos ninguém. Publicação depende da autorização de imagem dos passageiros,
+ * a cargo do cliente que enviou as fotos para o site.
+ */
+const AB = (n: string, alt: string) => F(`a-bordo-${n}`, alt, 1600, 900);
+export const A_BORDO = {
+  tres: AB("01", "Motorista ao volante e três passageiras sorrindo no veículo adaptado"),
+  casal: AB("02", "Motorista ao volante e dois passageiros sentados no banco traseiro"),
+  grupo: AB("03", "Motorista e passageiras a bordo, uma delas fazendo sinal de paz"),
+  senhora: AB("04", "Motorista ao volante e, ao fundo, uma passageira idosa com acompanhante"),
+  dupla: AB("05", "Motorista ao volante e dois passageiros no banco de trás"),
+  cabine: AB("06", "Interior do veículo: motorista à frente e dois passageiros nos bancos traseiros"),
+};
+
 /** Arquivo de viagens publicado no site oficial: mostram o veículo anterior da empresa. */
 export const ARQUIVO = {
   serra: F("viagem-serra", "Táxi laranja da empresa em uma estrada de serra, com montanhas ao fundo", 1350, 1800),
@@ -63,6 +78,7 @@ export const ARQUIVO = {
   natal: F("viagem-natal", "Táxi da empresa à noite, em frente a uma cúpula iluminada de evento de Natal", 1350, 1800),
   novaPetropolis: F("viagem-nova-petropolis", "Táxi da empresa à noite ao lado do letreiro de Nova Petrópolis", 1350, 1800),
   rioPardo: F("viagem-rio-pardo", "Táxi da empresa estacionado no gramado ao lado do letreiro de Rio Pardo", 1600, 1200),
+  igreja: F("viagem-igreja", "Táxi da empresa estacionado diante de uma igreja, sob céu azul", 1350, 1800),
 };
 
 /**

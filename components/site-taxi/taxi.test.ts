@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { ARQUIVO, DEPOIMENTOS, EMPRESA, FOTOS, PEDIDO_VAZIO, linkTelefone, linkWhatsapp, montarMensagem, telefoneLegivel } from "./config";
+import { A_BORDO, ARQUIVO, DEPOIMENTOS, EMPRESA, FOTOS, PEDIDO_VAZIO, linkTelefone, linkWhatsapp, montarMensagem, telefoneLegivel } from "./config";
 
 const fontes = fs.readdirSync(__dirname).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts")).map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
 /** Só o que chega à página: sem comentários (onde ficam as regras de conteúdo). */
@@ -38,6 +38,18 @@ describe("site da Exclusivo Táxi Cadeirante", () => {
       expect(f.alt.length).toBeGreaterThan(20);
     }
     for (const f of ["logo.png", "logo-claro.png", "simbolo.png"]) expect(fs.existsSync(path.join(publico, "images/site-taxi", f))).toBe(true);
+  });
+
+  it("hero com H1 e H2 exatos e blocos na ordem pedida", () => {
+    expect(fontes).toContain('["Sua mobilidade", "em boas mãos."]');
+    expect(fontes).toContain("Transporte adaptado, atendimento especializado e respeito às necessidades de cada passageiro.");
+    const main = fontes.slice(fontes.indexOf('<main id="conteudo"'));
+    const ordem = ["<Hero />", "<Veiculo />", "<Destinos />", "<ComoFunciona />", "<Depoimentos />", "<Galeria />", "<Empresa />", "<Area />", "<Perguntas />", "<Agendar />"].map((c) => main.indexOf(c));
+    expect(ordem.every((v, i) => v >= 0 && (i === 0 || v > ordem[i - 1]))).toBe(true);
+  });
+
+  it("todas as fotos novas existem", () => {
+    for (const f of Object.values(A_BORDO)) expect(fs.existsSync(path.join(publico, f.src)), f.src).toBe(true);
   });
 
   it("depoimentos têm autor e texto reais do site oficial", () => {

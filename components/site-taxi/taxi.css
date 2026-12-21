@@ -140,7 +140,7 @@
 }
 /* abertura no estilo da /proposta/leiteriaverao: caixa normal, peso leve, entrelinha justa */
 .tx-h1 {
-  font-size: clamp(3rem, 14vw, 5.8rem);
+  font-size: clamp(2.5rem, 11.4vw, 5.8rem);
   font-weight: 300;
   text-transform: none;
   line-height: 0.92;
@@ -148,7 +148,7 @@
 }
 @media (min-width: 900px) {
   .tx-h1 {
-    font-size: min(9.4vw, 15.6svh);
+    font-size: min(8.6vw, 17svh);
   }
 }
 @media (orientation: landscape) and (max-height: 520px) {
