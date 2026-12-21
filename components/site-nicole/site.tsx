@@ -1,11 +1,9 @@
 import Image from "next/image";
 import { Fragment } from "react";
 import { AgendaInline, AgendaPopup, BotaoAgendar } from "./agenda";
-import { Ampliar } from "./ampliar";
 import {
   AGENDA,
   ARTISTA,
-  ASSINATURA,
   AVISO_EDITORIAL,
   CALENDLY_URL,
   CREDITO,
@@ -13,18 +11,13 @@ import {
   CTA,
   EXPOSICAO,
   FAQ,
-  GALERIA,
   HERO,
-  HISTORIAS,
   MARCA,
   NAV,
   RETRATO,
-  TRABALHOS,
-  indiceGaleria,
-  numeracao,
 } from "./conteudo";
 import { Detalhes } from "./detalhes";
-import { Filme, PausarFilme } from "./filme";
+import { Filme } from "./filme";
 import { Jornada } from "./jornada";
 import { Cena, Progresso, Pronto } from "./movimento";
 
@@ -52,10 +45,30 @@ function Linhas({ linhas }: { linhas: string[] }) {
   );
 }
 
-export function SiteNicole() {
-  const temHistorias = HISTORIAS.itens.length > 0;
-  const num = numeracao(temHistorias);
+/**
+ * Texto do botão em duas cópias, letra a letra: entra subindo em escada e, no hover/foco (ou em
+ * um laço lento nas telas de toque), a primeira cópia sai por cima enquanto a segunda sobe.
+ */
+function Roda({ texto }: { texto: string }) {
+  const letras = [...texto];
+  const copia = (k: string) => (
+    <span className={`sn-roda__l sn-roda__l--${k}`}>
+      {letras.map((c, i) => (
+        <span key={i} style={{ ["--i" as string]: i }}>
+          {c === " " ? "\u00a0" : c}
+        </span>
+      ))}
+    </span>
+  );
+  return (
+    <span className="sn-roda" aria-hidden="true">
+      {copia("a")}
+      {copia("b")}
+    </span>
+  );
+}
 
+export function SiteNicole() {
   return (
     <div className="sn" id="topo">
       <a className="sn-pular" href="#agendamento">
@@ -70,7 +83,6 @@ export function SiteNicole() {
           <div className="sn-hero__veu" aria-hidden="true" />
           <div className="sn-hero__marca">
             <p className="sn-hero__nome">{MARCA.nome}</p>
-            <p className="sn-hero__oficio">{MARCA.oficio}</p>
           </div>
           <div className="sn-hero__base">
             <h1 id="sn-h1" className="sn-hero__h1">
@@ -83,32 +95,15 @@ export function SiteNicole() {
                 </span>
               </span>
             </h1>
-            <div className="sn-hero__texto">
-              <p className="sn-hero__sub">{HERO.sub}</p>
-              <div className="sn-hero__ctas">
-                <BotaoAgendar origem="hero" className="sn-btn">
-                  {CTA.curto}
-                </BotaoAgendar>
-                <a className="sn-link" href="#exposicao">
-                  {CTA.trabalhos}
-                </a>
-              </div>
-            </div>
-            <div className="sn-hero__rodape">
-              <span className="sn-hero__rolar" aria-hidden="true">
-                Role
-              </span>
-              <PausarFilme />
-            </div>
+            <a className="sn-btn sn-btn--roda" href="#exposicao" aria-label={CTA.trabalhos}>
+              <Roda texto={CTA.trabalhos} />
+            </a>
           </div>
         </section>
 
         {/* 02 · A arte da noiva — exposição: tela inteira → janela → galeria assimétrica */}
         <Cena modo="fixo" as="section" id="exposicao" className="sn-ex" tema="claro" rotulo="sn-ex-t">
           <div className="sn-ex__pin">
-            <p className="sn-rot sn-ex__rot">
-              <span>{num("exposicao")}</span> {EXPOSICAO.rotulo}
-            </p>
             <h2 id="sn-ex-t" className="sn-ex__titulo">
               {EXPOSICAO.titulo.map((l, i) => (
                 <Fragment key={l}>
@@ -140,61 +135,11 @@ export function SiteNicole() {
           </div>
         </Cena>
 
-        {/* 02b · O espaço próprio dos trabalhos reais da Nicole */}
-        <section className="sn-tr" aria-labelledby="sn-tr-t">
-          <header className="sn-tr__topo" data-revela="">
-            <p className="sn-rot">
-              <span>{num("exposicao")}</span> {TRABALHOS.rotulo}
-            </p>
-            <h2 id="sn-tr-t" className="sn-tr__h">
-              {TRABALHOS.h3}
-            </h2>
-            <p className="sn-tr__nota">Fotografias reais de clientes. Toque para ampliar.</p>
-          </header>
-          <ul className="sn-tr__lista">
-            {TRABALHOS.itens.map((t, i) => (
-              <li key={t.foto.id} className="sn-tr__item">
-                <figure className="sn-q" data-revela="">
-                  <button type="button" className="sn-q__img" data-ampliar={indiceGaleria(t.foto)} aria-label={`Ampliar fotografia: ${t.foto.alt}`}>
-                    <Image src={t.foto.src} alt="" width={t.foto.largura} height={t.foto.altura} sizes="(min-width: 900px) 34vw, 80vw" style={{ objectPosition: t.foto.foco }} />
-                  </button>
-                  <figcaption className="sn-q__leg">
-                    <span>{t.legenda}</span>
-                    <span>{String(i + 1).padStart(2, "0")}</span>
-                  </figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-          <div className="sn-tr__trilho" aria-hidden="true">
-            <span />
-          </div>
-        </section>
-
-        {/* 03 · A assinatura — a imagem entra grande e fecha o enquadramento no olhar */}
-        <Cena modo="fixo" as="section" className="sn-as" tema="claro" rotulo="sn-as-t">
-          <div className="sn-as__pin">
-            <figure className="sn-as__foto">
-              <Image src={ASSINATURA.foto.src} alt={ASSINATURA.foto.alt} width={ASSINATURA.foto.largura} height={ASSINATURA.foto.altura} sizes="(min-width: 900px) 50vw, 100vw" style={{ objectPosition: ASSINATURA.foto.foco }} />
-              <figcaption>Imagem editorial</figcaption>
-            </figure>
-            <div className="sn-as__texto">
-              <p className="sn-rot">
-                <span>{num("assinatura")}</span> A assinatura
-              </p>
-              <h2 id="sn-as-t" className="sn-as__h2" data-revela="">
-                <Linhas linhas={ASSINATURA.h2} />
-              </h2>
-              <p className="sn-as__destaque">{ASSINATURA.destaque}</p>
-            </div>
-          </div>
-        </Cena>
-
         {/* 04 · Os detalhes */}
-        <Detalhes numero={num("detalhes")} />
+        <Detalhes />
 
         {/* 05 · A experiência */}
-        <Jornada numero={num("experiencia")} />
+        <Jornada />
 
         {/* 06 · A artista — página de revista */}
         <section id="artista" className="sn-art" data-tema="claro" aria-labelledby="sn-art-t">
@@ -208,13 +153,9 @@ export function SiteNicole() {
               </div>
               <figcaption className="sn-art__folio">
                 <span>{ARTISTA.nome}</span>
-                <span>{num("artista")}</span>
               </figcaption>
             </figure>
             <div className="sn-art__texto" data-revela="">
-              <p className="sn-rot">
-                <span>{num("artista")}</span> A artista
-              </p>
               <h2 id="sn-art-t" className="sn-art__h2">
                 {ARTISTA.h2}
               </h2>
@@ -232,9 +173,6 @@ export function SiteNicole() {
         <section id="agendamento" className="sn-ag" data-tema="escuro" aria-labelledby="sn-ag-t">
           <div className="sn-ag__grade">
             <div className="sn-ag__cab">
-              <p className="sn-rot" data-revela="">
-                <span>{num("agenda")}</span> {AGENDA.eyebrow}
-              </p>
               <h2 id="sn-ag-t" className="sn-ag__titulo" data-revela="">
                 <Linhas linhas={AGENDA.linhas} />
               </h2>
@@ -264,9 +202,6 @@ export function SiteNicole() {
         {/* FAQ — camadas que assentam (Leiteria) e uma pergunta por vez */}
         <section id="faq" className="sn-faq" data-tema="claro" aria-labelledby="sn-faq-t">
           <div className="sn-faq__topo">
-            <p className="sn-rot">
-              <span>{num("faq")}</span> Informações
-            </p>
             <h2 id="sn-faq-t" className="sn-h2">
               {FAQ.h2}
             </h2>
@@ -334,7 +269,6 @@ export function SiteNicole() {
         <p className="sn-rod__cred">{CREDITO}</p>
       </footer>
 
-      <Ampliar fotos={GALERIA} />
       <AgendaPopup />
       <Pronto />
     </div>

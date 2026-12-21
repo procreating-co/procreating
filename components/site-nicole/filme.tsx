@@ -77,29 +77,3 @@ export function Filme() {
     </div>
   );
 }
-
-/** Pausar / reproduzir o filme (WCAG 2.2.2). */
-export function PausarFilme() {
-  const [pausado, setPausado] = useState(false);
-  useEffect(() => {
-    if (raiz()?.getAttribute("data-filme") === "pausado") setPausado(true);
-  }, []);
-  const alternar = () => {
-    const v = document.querySelector<HTMLVideoElement>(".sn-hero__midia video");
-    const novo = !pausado;
-    setPausado(novo);
-    if (novo) {
-      raiz()?.setAttribute("data-filme", "pausado");
-      v?.pause();
-    } else {
-      raiz()?.removeAttribute("data-filme");
-      v?.play().catch(() => {});
-    }
-  };
-  return (
-    <button type="button" className="sn-pausa" aria-pressed={pausado} onClick={alternar}>
-      <span className="sn-pausa__ico" aria-hidden="true" data-estado={pausado ? "play" : "pause"} />
-      <span className="sn-sr">{pausado ? "Reproduzir o filme" : "Pausar o filme"}</span>
-    </button>
-  );
-}

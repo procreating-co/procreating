@@ -60,7 +60,6 @@ export const E = {
   coroa: { id: "coroa", src: `${ED}/coroa.jpg`, alt: "Retrato em preto e branco de mulher com coroa de flores.", largura: 1440, altura: 1800, foco: "50% 24%", autor: "Dmytro Tolokonov", pagina: u("W-6PUFGYtLc") },
   tule: { id: "tule", src: `${ED}/perfil-tule.jpg`, alt: "Perfil de mulher parcialmente coberto por um tule claro.", largura: 1302, altura: 1800, foco: "40% 40%", autor: "ola szkolda", pagina: u("_PBO2PdGH54") },
   veuRosto: { id: "veu-rosto", src: `${ED}/veu-rosto.jpg`, alt: "Rosto sereno visto através de um véu fino.", largura: 1600, altura: 1066, foco: "50% 45%", autor: "Taylor Heery", pagina: u("aRuN6OMsbZY") },
-  retratoVeu: { id: "retrato-veu", src: `${ED}/retrato-veu.jpg`, alt: "Mulher asiática emoldurada por um véu, olhando para a câmera.", largura: 1200, altura: 1800, foco: "50% 30%", autor: "Leandra Rieger", pagina: u("5yo65pSHp50") },
   pele: { id: "pele", src: `${ED}/pele-perfil.jpg`, alt: "Perfil de mulher negra de olhos fechados, com a pele iluminada pelo sol.", largura: 1199, altura: 1800, foco: "60% 45%", autor: "JR Clavant", pagina: u("gK26zeBuW48") },
   delineado: { id: "delineado", src: `${ED}/delineado.jpg`, alt: "Close de um olho fechado com delineado preto e sombra quente.", largura: 1200, altura: 1800, foco: "50% 40%", autor: "Taylor Heery", pagina: u("7tz7I7naQ8c") },
   labios: { id: "labios-nude", src: `${ED}/labios-nude.jpg`, alt: "Close de lábios com batom nude.", largura: 1440, altura: 1800, foco: "45% 55%", autor: "Tony Litvyak", pagina: u("V1HlnmgS1fM") },
@@ -77,12 +76,11 @@ export const indiceGaleria = (f: Foto) => GALERIA.findIndex((g) => g.id === f.id
 
 /* ───────────── Copy ───────────── */
 
-export const CTA = { principal: "Agendar minha reunião", curto: "Agendar reunião", trabalhos: "Ver o trabalho" };
+export const CTA = { principal: "Agendar minha reunião", curto: "Agendar reunião", trabalhos: "Conhecer Trabalho" };
 
 export const HERO = {
   /** Exatamente: "Beleza pensada para seu grande dia." — em linhas para a composição. */
   h1: ["Beleza pensada", "para seu grande dia."],
-  sub: "Maquiagem para noivas que valoriza seus traços e respeita seu estilo.",
 };
 export const H1_TEXTO = "Beleza pensada para seu grande dia.";
 
@@ -99,24 +97,6 @@ export const EXPOSICAO = {
     { foto: E.penumbra, de: "direita", legenda: "Penumbra" },
     { foto: E.coroa, de: "baixo", legenda: "Retrato" },
   ] as { foto: FotoEditorial; de: "baixo" | "cima" | "esquerda" | "direita"; legenda: string }[],
-};
-
-/** O espaço próprio dos trabalhos autênticos da Nicole. */
-export const TRABALHOS = {
-  rotulo: "Trabalhos de Nicole",
-  h3: "Noivas reais, maquiadas por Nicole.",
-  itens: [
-    { foto: F.noiva, legenda: "O retrato" },
-    { foto: F.preparo, legenda: "Preparação" },
-    { foto: F.veu, legenda: "O véu" },
-    { foto: F.batom, legenda: "O batom" },
-  ],
-};
-
-export const ASSINATURA = {
-  h2: ["No seu grande dia,", "o mais importante", "é ser você."],
-  destaque: "Sua beleza não precisa seguir um padrão. Precisa fazer sentido para você.",
-  foto: E.retratoVeu,
 };
 
 export const DETALHES = {
@@ -197,9 +177,3 @@ export const CREDITO = "Developed by Procreating Co.";
 
 /** Todas as fotografias editoriais usadas, para os créditos. */
 export const CREDITOS_FOTOS: FotoEditorial[] = Object.values(E);
-
-/** Numeração visível dos blocos — se "Histórias" for omitido, os seguintes sobem um número. */
-export function numeracao(temHistorias: boolean) {
-  const ordem = ["hero", "exposicao", "assinatura", "detalhes", "experiencia", "artista", ...(temHistorias ? ["historias"] : []), "agenda", "faq"];
-  return (id: string) => String(ordem.indexOf(id) + 1).padStart(2, "0");
-}

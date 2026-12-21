@@ -20,7 +20,7 @@ function textos(o: unknown, acc: string[] = []): string[] {
   return acc;
 }
 const semFotos = (o: object) => JSON.parse(JSON.stringify(o, (k, v) => (k === "foto" || k === "principal" ? undefined : v)));
-const COPY = textos([C.HERO, C.CTA, C.EXPOSICAO, C.TRABALHOS, C.JORNADA, C.ASSINATURA, C.DETALHES, C.ARTISTA, C.HISTORIAS, C.AGENDA, C.FAQ, C.NAV, C.SEO].map(semFotos)).filter((t) => !t.startsWith("/"));
+const COPY = textos([C.HERO, C.CTA, C.EXPOSICAO, C.JORNADA, C.DETALHES, C.ARTISTA, C.HISTORIAS, C.AGENDA, C.FAQ, C.NAV, C.SEO].map(semFotos)).filter((t) => !t.startsWith("/"));
 
 describe("site /site/nicole — reconstrução visual", () => {
   it("rota, title e description do briefing", () => {
@@ -51,7 +51,7 @@ describe("site /site/nicole — reconstrução visual", () => {
   });
 
   it("trabalhos da Nicole: somente fotografias reais", () => {
-    const fotos = [...Object.values(C.F), C.RETRATO, ...C.GALERIA, ...C.TRABALHOS.itens.map((t) => t.foto)];
+    const fotos = [...Object.values(C.F), C.RETRATO, ...C.GALERIA];
     for (const f of fotos) {
       expect(f.src, f.src).toMatch(/^\/images\/(nicolekaspary\/site|site-nicole\/real)\//);
       expect(fs.existsSync(path.join(DIR, "../../public", f.src)), f.src).toBe(true);
@@ -84,15 +84,14 @@ describe("site /site/nicole — reconstrução visual", () => {
 
   it("títulos compostos em linhas preservam o texto aprovado", () => {
     expect(C.AGENDA.linhas.join(" ")).toBe(C.AGENDA.h2);
-    expect(C.ASSINATURA.h2.join(" ")).toBe("No seu grande dia, o mais importante é ser você.");
   });
 
   it("detalhes: pele, olhar, lábios e acabamento", () => {
     expect(C.DETALHES.itens.map((d) => d.rotulo)).toEqual(["Pele", "Olhar", "Lábios", "Acabamento"]);
   });
 
-  it("todo trabalho real clicável está na visualização ampliada", () => {
-    for (const t of C.TRABALHOS.itens) expect(C.indiceGaleria(t.foto), t.foto.id).toBeGreaterThanOrEqual(0);
+  it("CTA do hero: Conhecer Trabalho", () => {
+    expect(C.CTA.trabalhos).toBe("Conhecer Trabalho");
   });
 
   it("títulos na Jost da LP (nunca a serif Bodoni Moda)", () => {
@@ -109,12 +108,8 @@ describe("site /site/nicole — reconstrução visual", () => {
     expect(C.FAQ.itens).toHaveLength(5);
   });
 
-  it("histórias reais vazias → bloco oculto e numeração ajustada", () => {
+  it("histórias reais vazias → bloco oculto", () => {
     expect(C.HISTORIAS.itens).toHaveLength(0);
-    const n = C.numeracao(false);
-    expect(["hero", "exposicao", "assinatura", "detalhes", "experiencia", "artista", "agenda", "faq"].map(n)).toEqual(["01", "02", "03", "04", "05", "06", "07", "08"]);
-    const m = C.numeracao(true);
-    expect([m("historias"), m("agenda"), m("faq")]).toEqual(["07", "08", "09"]);
   });
 
   it("nenhuma URL do Calendly escrita no código", () => {

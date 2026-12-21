@@ -15,7 +15,7 @@ const ZOOM = 2.4;
  * da mesma fotografia — nenhuma textura é alterada). Touch: botões grandes e gesto lateral.
  * Fotografias editoriais (Unsplash), identificadas como tal.
  */
-export function Detalhes({ numero }: { numero: string }) {
+export function Detalhes() {
   const [ativa, setAtiva] = useState(0);
   const [anterior, setAnterior] = useState<number | null>(null);
   const [origem, setOrigem] = useState({ x: "50%", y: "50%" });
@@ -85,9 +85,6 @@ export function Detalhes({ numero }: { numero: string }) {
       <div className="sn-dt__grade">
         <div className="sn-dt__lado">
           <header className="sn-dt__topo" data-revela="">
-            <p className="sn-rot">
-              <span>{numero}</span> Os detalhes
-            </p>
             <h2 id="sn-dt-t" className="sn-h2">
               {DETALHES.h2}
             </h2>
