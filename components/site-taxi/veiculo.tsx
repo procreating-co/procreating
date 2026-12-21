@@ -270,7 +270,7 @@ export function Veiculo() {
     <section id="veiculo" aria-labelledby="veiculo-t" className={`${ESCURO} overflow-hidden`}>
       <div className={WRAP}>
         <Reveal>
-          <Capitulo n="06">O veículo</Capitulo>
+          <Capitulo n="05">O veículo</Capitulo>
         </Reveal>
         <Linhas id="veiculo-t" className={`${H2} mt-8`} linhas={["Conheça o espaço", "da sua próxima viagem."]} />
         <Palco />
