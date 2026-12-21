@@ -473,3 +473,18 @@
   left: -7px;
   clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
+
+/* Celular: títulos com um pouco mais de ar entre as letras e as linhas */
+@media (max-width: 639px) {
+  .tx .tx-display {
+    letter-spacing: -0.015em;
+    line-height: 0.96;
+  }
+  .tx .tx-h1 {
+    letter-spacing: -0.025em;
+    line-height: 0.98;
+  }
+  .tx .tx-rotulo {
+    letter-spacing: 0.1em;
+  }
+}

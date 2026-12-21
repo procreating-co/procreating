@@ -44,7 +44,7 @@ describe("site da Exclusivo Táxi Cadeirante", () => {
     expect(fontes).toContain('["Sua mobilidade", "em boas mãos."]');
     expect(fontes).toContain("Transporte adaptado, atendimento especializado e respeito às necessidades de cada passageiro.");
     const main = fontes.slice(fontes.indexOf('<main id="conteudo"'));
-    const ordem = ["<Hero />", "<Veiculo />", "<ComoFunciona />", "<Destinos />", "<Area />", "<Depoimentos />", "<Empresa />", "<Galeria />", "<Perguntas />", "<Agendar />"].map((c) => main.indexOf(c));
+    const ordem = ["<Hero />", "<Veiculo />", "<ComoFunciona />", "<Destinos />", "<Area />", "<Agendar />", "<Depoimentos />", "<Empresa />", "<Galeria />", "<Perguntas />"].map((c) => main.indexOf(c));
     expect(ordem.every((v, i) => v >= 0 && (i === 0 || v > ordem[i - 1]))).toBe(true);
   });
 
@@ -55,6 +55,12 @@ describe("site da Exclusivo Táxi Cadeirante", () => {
   it("sem rótulos de capítulo, sem legendas do carro antigo e sem foto de passageira", () => {
     expect(visivel).not.toMatch(/Nossos valores|veículo anterior|Fotos “arquivo”|Conheça a frota|<Abertura n=/);
     expect(visivel).not.toContain("FOTOS.embarque");
+  });
+
+  it("todo botão de ação abre o painel com o formulário", () => {
+    expect(fontes).toContain("<PainelAgendamento />");
+    expect(visivel).not.toMatch(/<Acao /);
+    expect(visivel).not.toContain("Mais do que destinos");
   });
 
   it("depoimentos têm autor e texto reais do site oficial", () => {

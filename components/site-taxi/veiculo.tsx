@@ -118,9 +118,9 @@ export function Veiculo() {
   return (
     <section id="veiculo" aria-labelledby="veiculo-t" className={`${ESCURO} relative z-[1] overflow-hidden`}>
       <div className={WRAP}>
-        <Abertura id="veiculo-t" linhas={["Conheça o cuidado", "por dentro."]} texto="Veículos adaptados para oferecer conforto, acessibilidade e segurança em cada trajeto." />
+        <Abertura id="veiculo-t" linhas={["Conheça o cuidado", "por *dentro.*"]} texto="Veículos adaptados para oferecer conforto, acessibilidade e segurança em cada trajeto." />
 
-        <div className="mt-14 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12">
+        <div className="mt-12 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-8">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div role="tablist" aria-label="Modo de visualização" className="flex border border-[var(--papel)]/30">
@@ -190,7 +190,7 @@ export function Veiculo() {
                       </button>
                     ))}
 
-                  <div className="absolute bottom-3 right-3 flex gap-1.5">
+                  <div className="absolute bottom-3 left-3 flex gap-1.5">
                     <button type="button" onClick={() => setZoom((z) => Math.max(0, z - 1))} disabled={zoom === 0} aria-label="Diminuir zoom" className="tx-foco grid size-11 place-items-center bg-[var(--preto)]/80 text-[20px] text-[var(--papel)] backdrop-blur disabled:opacity-40">
                       −
                     </button>

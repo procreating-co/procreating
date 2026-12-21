@@ -25,6 +25,19 @@ export function Reveal({ children, delay = 0, className, y = 28 }: { children: R
   );
 }
 
+/** Palavras entre *asteriscos* ganham o amarelo da marca (usar só em títulos sobre fundo escuro). */
+export function destaque(texto: string) {
+  return texto.split(/(\*[^*]+\*)/).map((t, i) =>
+    t.startsWith("*") ? (
+      <span key={i} className="text-[var(--sol)]">
+        {t.slice(1, -1)}
+      </span>
+    ) : (
+      t
+    ),
+  );
+}
+
 /** Título em linhas que sobem por trás de uma máscara. Quem observa a entrada é o título inteiro
  *  (as linhas começam fora da máscara e nunca "entrariam" na tela sozinhas). */
 const LINHA = { fora: { y: "110%" }, dentro: (i: number) => ({ y: "0%", transition: { duration: 1, delay: i * 0.09, ease: EASE } }) };
@@ -34,7 +47,7 @@ export function Linhas({ linhas, className = "", id }: { linhas: string[]; class
       {linhas.map((l, i) => (
         <span key={l} className="tx-linha">
           <motion.span className="block" variants={LINHA} custom={i}>
-            {l}{" "}
+            {destaque(l)}{" "}
           </motion.span>
         </span>
       ))}
@@ -72,5 +85,22 @@ export function Acao({ href, children, tipo = "principal", className = "", exter
         →
       </span>
     </a>
+  );
+}
+
+/** Evento que abre o painel de agendamento (ver painel.tsx). */
+export const EVENTO_AGENDAR = "tx:agendar";
+export const abrirAgendamento = () => window.dispatchEvent(new Event(EVENTO_AGENDAR));
+
+/** Mesmo visual da Acao, mas abre o painel com o formulário. */
+export function AcaoAgendar({ children, tipo = "principal", className = "" }: { children: ReactNode; tipo?: "principal" | "escuro"; className?: string }) {
+  const estilo = tipo === "principal" ? "bg-[var(--sol)] text-[var(--preto)]" : "bg-[var(--preto)] text-[var(--papel)]";
+  return (
+    <button type="button" aria-haspopup="dialog" onClick={abrirAgendamento} className={`tx-acao ${estilo} ${className}`}>
+      <span>{children}</span>
+      <span aria-hidden="true" className="tx-seta">
+        →
+      </span>
+    </button>
   );
 }

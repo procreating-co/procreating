@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import { A_BORDO, ARQUIVO, FOTOS, type Foto } from "./config";
-import { Abertura, EASE, ESCURO, WRAP } from "./primitivos";
+import { EASE, ESCURO, WRAP } from "./primitivos";
 
 /**
  * Nossa história em imagens: frota atual, viagens a bordo e viagens publicadas no site oficial.
@@ -19,9 +19,6 @@ const ITENS: Item[] = [
   { foto: A_BORDO.tres, grade: "col-span-1 row-span-3 lg:col-span-5 lg:row-span-4" },
   { foto: ARQUIVO.igreja, grade: "col-span-1 row-span-3 lg:col-span-3 lg:row-span-4" },
   { foto: A_BORDO.grupo, grade: "col-span-1 row-span-3 lg:col-span-4 lg:row-span-4" },
-  { foto: ARQUIVO.novaPetropolis, grade: "col-span-1 row-span-3 lg:col-span-3 lg:row-span-4" },
-  { foto: A_BORDO.senhora, grade: "col-span-2 row-span-2 lg:col-span-5 lg:row-span-4" },
-  { foto: ARQUIVO.rioPardo, grade: "col-span-2 row-span-2 lg:col-span-4 lg:row-span-4" },
 ];
 
 function Quadro({ item, i, abrir }: { item: Item; i: number; abrir: (i: number, el: HTMLButtonElement) => void }) {
@@ -132,10 +129,9 @@ export function Galeria() {
   }, []);
   const ir = useCallback((d: number) => setAberta((a) => (a === null ? a : (a + d + ITENS.length) % ITENS.length)), []);
   return (
-    <section id="galeria" aria-labelledby="galeria-t" className={ESCURO}>
+    <section id="galeria" aria-label="Galeria de fotos" className={ESCURO}>
       <div className={WRAP}>
-        <Abertura id="galeria-t" linhas={["Mais do que destinos.", "Histórias."]} />
-        <ul className="mt-14 grid auto-rows-[7.5rem] grid-cols-2 gap-2 sm:auto-rows-[9rem] lg:mt-20 lg:auto-rows-[7rem] lg:grid-cols-12 lg:gap-3" aria-label="Galeria de fotos">
+        <ul className="grid auto-rows-[7.5rem] grid-cols-2 gap-2 sm:auto-rows-[9rem] lg:auto-rows-[7rem] lg:grid-cols-12 lg:gap-3" aria-label="Galeria de fotos">
           {ITENS.map((item, i) => (
             <Quadro key={item.foto.src} item={item} i={i} abrir={abrir} />
           ))}

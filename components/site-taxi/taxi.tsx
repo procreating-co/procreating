@@ -7,7 +7,8 @@ import { AREA, A_BORDO, ARQUIVO, DEPOIMENTOS, EMPRESA, FOTOS, linkWhatsapp, tele
 import { Estrada } from "./estrada";
 import { Formulario } from "./formulario";
 import { Galeria } from "./galeria";
-import { Abertura, Acao, CLARO, EASE, ESCURO, PX, Reveal, WRAP } from "./primitivos";
+import { Abertura, AcaoAgendar, CLARO, EASE, ESCURO, PX, Reveal, WRAP } from "./primitivos";
+import { PainelAgendamento } from "./painel";
 import { Veiculo } from "./veiculo";
 import "./taxi.css";
 
@@ -58,9 +59,7 @@ function Hero() {
                   Transporte adaptado, atendimento especializado e respeito às necessidades de cada passageiro.
                 </h2>
                 <div className="tx-entra flex flex-col gap-3 sm:flex-row lg:col-span-6 lg:justify-end" style={{ ["--d" as string]: "1.05s" }}>
-                  <Acao href={linkWhatsapp()} externo>
-                    Agendar meu transporte
-                  </Acao>
+                  <AcaoAgendar>Agendar meu transporte</AcaoAgendar>
                 </div>
               </div>
             </div>
@@ -127,7 +126,7 @@ function Destinos() {
       <div className={WRAP}>
         <Abertura id="destinos-t" claro linhas={["Para onde", "vamos?"]} />
       </div>
-      <ul ref={trilho} aria-label="Destinos e serviços" tabIndex={0} className="tx-trilho tx-foco mt-14 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-5 sm:px-8 lg:mt-20 lg:px-[max(3rem,calc((100vw-1320px)/2))] lg:scroll-px-[max(3rem,calc((100vw-1320px)/2))]">
+      <ul ref={trilho} aria-label="Destinos e serviços" tabIndex={0} className="tx-trilho tx-foco mt-12 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-5 sm:px-8 lg:mt-20 lg:px-[max(3rem,calc((100vw-1320px)/2))] lg:scroll-px-[max(3rem,calc((100vw-1320px)/2))]">
         {DESTINOS.map((d, i) => (
           <CartaoDestino key={d.n} d={d} i={i} />
         ))}
@@ -146,9 +145,7 @@ function Destinos() {
             <motion.div className="h-full origin-left bg-[var(--preto)]" style={{ scaleX: scrollXProgress }} />
           </div>
         </div>
-        <Acao href={linkWhatsapp("Olá! Gostaria de consultar um destino.")} externo tipo="escuro">
-          Consultar meu destino
-        </Acao>
+        <AcaoAgendar tipo="escuro">Consultar meu destino</AcaoAgendar>
       </div>
     </section>
   );
@@ -214,8 +211,8 @@ function ComoFunciona() {
   return (
     <section id="como-funciona" aria-labelledby="como-t" className={`${ESCURO} !pt-6 lg:!pt-36`}>
       <div className={WRAP}>
-        <Abertura id="como-t" linhas={["Sua próxima viagem", "começa aqui."]} />
-        <div className="mt-10 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-10">
+        <Abertura id="como-t" linhas={["Sua próxima *viagem*", "começa aqui."]} />
+        <div className="mt-12 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <ol className="relative">
               <span aria-hidden="true" className="absolute bottom-6 left-[1.35rem] top-6 w-px bg-[var(--papel)]/20" />
@@ -237,9 +234,7 @@ function ComoFunciona() {
               ))}
             </ol>
             <div className="mt-12 flex flex-col gap-4 pl-0 sm:flex-row sm:items-center lg:pl-20">
-              <Acao href={linkWhatsapp()} externo>
-                Agendar pelo WhatsApp
-              </Acao>
+              <AcaoAgendar>Agendar pelo WhatsApp</AcaoAgendar>
               <p className="max-w-[34ch] text-[14px] leading-snug text-[var(--cinza)]">O agendamento só é confirmado pela equipe.</p>
             </div>
           </div>
@@ -320,8 +315,8 @@ function Depoimentos() {
   return (
     <section id="depoimentos" aria-labelledby="dep-t" className={`${ESCURO} !bg-[var(--grafite)]`}>
       <div className={WRAP}>
-        <Abertura id="dep-t" linhas={["Quem viaja com a gente", "tem o que contar."]} />
-        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12">
+        <Abertura id="dep-t" linhas={["Quem viaja com a gente", "tem o que *contar.*"]} />
+        <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12">
           <div
             className="relative min-h-[22rem] lg:col-span-8 lg:min-h-[26rem]"
             onTouchStart={(e) => { toque.current = e.touches[0].clientX; }}
@@ -416,12 +411,12 @@ function Empresa() {
             <Image src="/images/site-taxi/logo.png" alt={EMPRESA.nome} width={1577} height={283} className="h-auto w-full max-w-[300px]" />
           </Reveal>
         </div>
-        <div ref={ref} className="relative mt-14 aspect-[16/10] overflow-hidden bg-[#e7e3d8] lg:mt-20 lg:aspect-[21/9]">
+        <div ref={ref} className="relative mt-12 aspect-[16/10] overflow-hidden bg-[#e7e3d8] lg:mt-20 lg:aspect-[21/9]">
           <motion.div style={{ y }} className="absolute -inset-y-[10%] inset-x-0">
             <Image src={FOTOS.patio.src} alt={FOTOS.patio.alt} fill sizes="(min-width: 1320px) 1320px, 100vw" className="object-cover" />
           </motion.div>
         </div>
-        <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-12 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-10">
           <Reveal className="lg:col-span-6">
             <p className="max-w-[44ch] text-[20px] leading-relaxed lg:text-[23px]">A Exclusivo Táxi Cadeirante nasceu para tornar o transporte mais acessível em Porto Alegre.</p>
             <p className="tx-display mt-8 text-[clamp(1.5rem,2.6vw,2.2rem)]">Porque, para nós, cada viagem importa.</p>
@@ -446,7 +441,7 @@ function Area() {
     <section aria-labelledby="area-t" className={`${ESCURO} overflow-hidden`}>
       <div className={`${WRAP} grid gap-14 lg:grid-cols-12 lg:items-center`}>
         <div className="lg:col-span-6">
-          <Abertura id="area-t" tamanho="text-[clamp(2.4rem,5.4vw,5.2rem)]" linhas={["De Porto Alegre", "para onde você", "precisa ir."]} />
+          <Abertura id="area-t" tamanho="text-[clamp(2.4rem,5.4vw,5.2rem)]" linhas={["De *Porto Alegre*", "para onde você", "precisa ir."]} />
           <dl className="mt-12 grid gap-8">
             <Reveal>
               <dt className="tx-rotulo text-[var(--sol)]">Base e atendimento principal</dt>
@@ -538,11 +533,11 @@ function Perguntas() {
 
 function Agendar() {
   return (
-    <section id="agendar" aria-labelledby="agendar-t" className={`${ESCURO} relative overflow-hidden`}>
+    <section id="agendar" aria-labelledby="agendar-t" className={`${ESCURO} relative overflow-hidden !pt-0`}>
       <div className={`${WRAP} grid gap-14 lg:grid-cols-12 lg:gap-10`}>
         <div className="lg:col-span-5">
-          <Abertura id="agendar-t" tamanho="text-[clamp(2.5rem,5.6vw,5.6rem)]" linhas={["Seu próximo", "destino", "começa aqui."]} />
-          <Reveal className="mt-10">
+          <Abertura id="agendar-t" tamanho="text-[clamp(2.5rem,5.6vw,5.6rem)]" linhas={["Seu próximo", "*destino*", "começa aqui."]} />
+          <Reveal className="mt-12">
             <dl className="grid gap-5 border-t border-[var(--papel)]/20 pt-6 text-[16px]">
               <div>
                 <dt className="tx-rotulo text-[var(--sol)]">WhatsApp</dt>
@@ -677,12 +672,7 @@ function CtaFixo() {
   }, []);
   return (
     <div className={`tx-cta-fixo fixed bottom-3 right-3 z-40 lg:hidden ${ver ? "" : "pointer-events-none translate-y-[130%] opacity-0"}`} aria-hidden={!ver}>
-      <a href={linkWhatsapp()} target="_blank" rel="noopener noreferrer" tabIndex={ver ? 0 : -1} className="tx-acao tx-acao-p bg-[var(--sol)] text-[var(--preto)] shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]">
-        <span>Agendar pelo WhatsApp</span>
-        <span aria-hidden="true" className="tx-seta">
-          →
-        </span>
-      </a>
+      <AcaoAgendar className="tx-acao-p shadow-[0_10px_30px_-10px_rgba(0,0,0,0.6)]">Agendar transporte</AcaoAgendar>
     </div>
   );
 }
@@ -703,14 +693,15 @@ export function SiteTaxi() {
           <ComoFunciona />
           <Destinos />
           <Area />
+          <Agendar />
           <Depoimentos />
           <Empresa />
           <Galeria />
           <Perguntas />
-          <Agendar />
         </main>
         <Rodape />
         <CtaFixo />
+        <PainelAgendamento />
       </div>
     </MotionConfig>
   );
