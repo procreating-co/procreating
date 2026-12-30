@@ -57,6 +57,8 @@ export type Curso = {
    * suposição: conteúdo programático, carga horária, requisitos e professores vêm do material oficial.
    */
   detalhes?: DetalhesCurso;
+  /** Prioridade comercial (diagnóstico 4.2): APH + SBV e Punção e Coleta Venosa. */
+  destaque?: boolean;
 };
 
 export type DetalhesCurso = {
@@ -69,10 +71,16 @@ export type DetalhesCurso = {
   requisitos: string | null;
   /** O que o aluno recebe ao concluir (ex.: "2 certificados e carteirinha de socorrista"). */
   certificacao: string | null;
+  /** Ex.: "Presencial, com aulas teóricas e práticas." */
+  formato: string | null;
+  /** Só com aprovação da GETESP. `null`: o site diz que o valor é informado no atendimento. */
+  investimento: { valor: string; parcelamento: string | null } | null;
   /** Ids de `EQUIPE` (só integrantes publicados aparecem). */
   professores: string[];
   midias: Midia[];
   perguntas: { pergunta: string; resposta: string }[];
+  /** Depoimentos autorizados de alunos DESTE curso. */
+  depoimentos: { nome: string; texto: string }[];
 };
 
 /**
@@ -168,12 +176,14 @@ export const INSTITUICAO = {
  *  · Números do planejamento: ~15 instrutores, 16 simuladores de RCP, turma de 42 alunos em Erechim.
  * Confirmados, entram em `INDICADORES` e o bloco "A GETESP" ganha a composição de números.
  */
-/** Página individual pronta para publicação: todos os campos essenciais documentados. */
+/**
+ * Página individual publicável: apresentação, público, metodologia e certificação documentados.
+ * Conteúdo programático, carga horária, requisitos, professores e investimento são opcionais: sem eles,
+ * o bloco correspondente não aparece (nunca um texto de preenchimento).
+ */
 export const paginaPronta = (c: Pick<Curso, "publicado" | "detalhes">) => {
   const d = c.detalhes;
-  return Boolean(
-    c.publicado && d && d.apresentacao && d.publico && d.cargaHoraria && d.certificacao && d.metodologia && d.conteudo.length > 0 && d.competencias.length > 0,
-  );
+  return Boolean(c.publicado && d && d.apresentacao && d.publico && d.metodologia && d.certificacao);
 };
 
 export const INDICADORES: { valor: string; rotulo: string }[] = [];
@@ -186,53 +196,102 @@ export const CATEGORIAS: Categoria[] = [
   { id: "primeiros-socorros", nome: "Primeiros Socorros e Saúde Infantil", resumo: "Atendimento inicial a bebês e crianças." },
 ];
 
+/**
+ * Fontes das páginas de curso: diagnóstico estratégico (2026-12-30).
+ *  · Público (3.1): estudantes de enfermagem, técnicos de enfermagem, enfermeiros e demais profissionais.
+ *  · Metodologia (2.3): teoria associada à prática intensiva, simulações realísticas, materiais e equipamentos;
+ *    professores qualificados com experiência assistencial.
+ *  · Certificação (4.3): APH + SBV → 2 certificados e carteirinha de socorrista; Punção e Coleta → 1 certificado.
+ * Conteúdo programático, carga horária, requisitos, professores e valores NÃO foram informados.
+ */
+const PUBLICO_SAUDE = "Estudantes de enfermagem, técnicos de enfermagem, enfermeiros e demais profissionais da saúde.";
+const METODO_GETESP =
+  "O conteúdo teórico é associado à prática, com simulações realísticas, materiais e equipamentos que aproximam o aluno do cotidiano profissional. As aulas são orientadas por professores com experiência assistencial.";
+const detalhes = (d: Partial<DetalhesCurso>): DetalhesCurso => ({
+  apresentacao: null,
+  publico: PUBLICO_SAUDE,
+  competencias: [],
+  conteudo: [],
+  metodologia: METODO_GETESP,
+  cargaHoraria: null,
+  requisitos: null,
+  certificacao: null,
+  formato: "Presencial, com aulas teóricas e práticas.",
+  investimento: null,
+  professores: [],
+  midias: [],
+  perguntas: [],
+  depoimentos: [],
+  ...d,
+});
+
 export const CURSOS: Curso[] = [
   {
     id: "aph-sbv",
     titulo: "APH e Suporte Básico de Vida",
     curto: "APH + SBV",
     categoria: "urgencia-emergencia",
-    resumo: "Treinamento em atendimento pré-hospitalar e suporte básico de vida.",
+    resumo:
+      "Desenvolva a conduta no atendimento pré-hospitalar e no suporte básico de vida, com atividades práticas orientadas por profissionais com experiência assistencial.",
     imagem: null,
     paginaUrl: null,
     publicado: true,
+    destaque: true,
+    detalhes: detalhes({
+      apresentacao:
+        "Formação em atendimento pré-hospitalar e suporte básico de vida, com prática orientada e simulações realísticas. Um dos treinamentos mais procurados da GETESP.",
+      certificacao: "2 certificados e a carteirinha de socorrista.",
+    }),
   },
   {
     id: "emergencias-clinicas",
     titulo: "Emergências Clínicas",
     curto: "Emergências Clínicas",
     categoria: "urgencia-emergencia",
-    resumo: "Capacitação em atendimento a emergências clínicas.",
+    resumo: "Prepare-se para o atendimento inicial em emergências clínicas, com conteúdo técnico e atividades práticas orientadas.",
     imagem: null,
     paginaUrl: null,
     publicado: true,
+    // Página estruturada; só é publicada quando a certificação deste curso for informada pela GETESP.
+    detalhes: detalhes({
+      apresentacao:
+        "Capacitação para o atendimento inicial em emergências clínicas, com conteúdo técnico e atividades práticas orientadas.",
+    }),
   },
   {
     id: "urgencia-neonatal-pediatrica",
     titulo: "Urgência e Emergência Neonatal e Pediátrica",
     curto: "Neonatal e Pediátrica",
     categoria: "urgencia-emergencia",
-    resumo: "Capacitação em urgências neonatais e pediátricas.",
+    resumo: "Atendimento a urgências e emergências em recém-nascidos e crianças, com conteúdo técnico e atividades práticas orientadas.",
     imagem: null,
     paginaUrl: null,
     publicado: true,
   },
   {
     id: "puncao-coleta",
-    titulo: "Punção e Coleta de Sangue",
+    // Nome oficial conforme o diagnóstico (4.1 e 4.2). Forma curta: "Punção e Coleta".
+    titulo: "Punção e Coleta Venosa",
     curto: "Punção e Coleta",
     categoria: "procedimentos-pratica-clinica",
-    resumo: "Capacitação em técnicas de punção venosa e coleta de sangue.",
+    resumo:
+      "Desenvolva suas habilidades em punção venosa e coleta de sangue por meio de atividades práticas orientadas por profissionais experientes.",
     imagem: null,
     paginaUrl: null,
     publicado: true,
+    destaque: true,
+    detalhes: detalhes({
+      apresentacao:
+        "Treinamento prático em punção venosa e coleta de sangue, orientado por profissionais experientes. Um dos treinamentos mais procurados da GETESP.",
+      certificacao: "1 certificado.",
+    }),
   },
   {
     id: "sala-de-vacinas",
     titulo: "Sala de Vacinas",
     curto: "Sala de Vacinas",
     categoria: "procedimentos-pratica-clinica",
-    resumo: "Capacitação em rotinas e procedimentos da sala de vacinas.",
+    resumo: "Rotinas e procedimentos da sala de vacinas, com abordagem técnica e orientação de profissionais experientes.",
     imagem: null,
     paginaUrl: null,
     publicado: true,
@@ -242,7 +301,7 @@ export const CURSOS: Curso[] = [
     titulo: "Primeiros Socorros Pediátricos",
     curto: "Socorros Pediátricos",
     categoria: "primeiros-socorros",
-    resumo: "Capacitação voltada ao atendimento inicial de emergências envolvendo bebês e crianças.",
+    resumo: "Atendimento inicial a emergências com bebês e crianças, com treinamento prático orientado.",
     imagem: null,
     paginaUrl: null,
     publicado: true,
@@ -322,10 +381,10 @@ export const TURMAS: Turma[] = [
   // PENDENTE: "05 e 06 – APH e SBV e Punção e Coleta – Santa Maria". Publicado como duas turmas na mesma
   // data; confirmar se são capacitações independentes ou um combo (se combo, unir em uma turma só).
   turma("aph-sbv-santa-maria-2027-06", "aph-sbv", UE, "Santa Maria", "2027-06-05", "2027-06-06", {
-    pendencia: "Confirmar se APH e SBV e Punção e Coleta em Santa Maria são turmas independentes ou um combo.",
+    pendencia: "Confirmar se APH e SBV e Punção e Coleta Venosa em Santa Maria são turmas independentes ou um combo.",
   }),
   turma("puncao-coleta-santa-maria-2027-06", "puncao-coleta", PC, "Santa Maria", "2027-06-05", "2027-06-06", {
-    pendencia: "Confirmar se APH e SBV e Punção e Coleta em Santa Maria são turmas independentes ou um combo.",
+    pendencia: "Confirmar se APH e SBV e Punção e Coleta Venosa em Santa Maria são turmas independentes ou um combo.",
   }),
 ];
 

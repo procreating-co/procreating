@@ -61,9 +61,9 @@ export function Experiencias() {
             <Marcador />
             <p className="ge-rotulo mb-5 text-[var(--tinta-suave)]">Registros de turmas</p>
             <h2 id="exp-t" className="ge-t ge-h2 max-w-[14ch] text-[var(--tinta)]">
-              Conhecimento vivido na prática.
+              Veja como acontecem nossos treinamentos.
             </h2>
-            <p className="ge-corpo mt-6 max-w-[40ch] text-[var(--tinta-suave)]">A GETESP em funcionamento: turmas, atividades práticas e certificados entregues, registrados nas capacitações.</p>
+            <p className="ge-corpo mt-6 max-w-[40ch] text-[var(--tinta-suave)]">Registros reais das turmas da GETESP: alunos, atividades práticas e certificados entregues.</p>
           </Revela>
           {primeira && (
             <div className="lg:col-span-8">

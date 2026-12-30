@@ -1,7 +1,7 @@
 "use client";
 
 import { INSTITUICAO, MIDIAS } from "./dados";
-import { linkWhatsapp } from "./cronograma";
+import { MENSAGEM_CORPORATIVA, linkWhatsapp } from "./cronograma";
 import { Acao, Linhas, Marca, Marcador, Midia, PX, Revela, WRAP, irPara, rastrear } from "./primitivos";
 
 const C = INSTITUICAO.contatos;
@@ -28,14 +28,14 @@ const telefoneLegivel = (n: string) => {
 
 /** Processo dos treinamentos sob medida, conforme o diagnóstico (4.4). */
 const ETAPAS_B2B = [
-  { nome: "Diagnóstico", texto: "Identificação das necessidades e objetivos da instituição, junto com os gestores." },
-  { nome: "Planejamento", texto: "Definição do conteúdo, do formato e dos recursos conforme o perfil da equipe." },
-  { nome: "Capacitação", texto: "Treinamentos teóricos e práticos orientados à realidade das equipes." },
+  { nome: "Diagnóstico", texto: "Entendimento das necessidades institucionais." },
+  { nome: "Planejamento", texto: "Definição do formato, conteúdo e recursos do treinamento." },
+  { nome: "Capacitação", texto: "Realização de atividades teóricas e práticas adaptadas à realidade da instituição." },
 ];
 
 /** 09 · Treinamentos para empresas e instituições: cortina vermelha (CSS, scroll-driven) e o processo em três etapas. */
 export function Instituicoes() {
-  const destino = canal("Olá! Gostaria de solicitar uma proposta de treinamento em saúde para a equipe da minha instituição.");
+  const destino = canal(MENSAGEM_CORPORATIVA);
   const foto = MIDIAS.instituicoes;
   return (
     <section id="instituicoes" aria-labelledby="inst-t" className="ge-inst relative overflow-hidden text-white">
@@ -45,10 +45,10 @@ export function Instituicoes() {
             <Marcador branco />
             <p className="ge-rotulo mb-5 text-white/80">Para hospitais, clínicas, empresas e instituições</p>
             <h2 id="inst-t" className="ge-t text-[clamp(2.3rem,1.3rem+3.3vw,4.6rem)] !leading-[0.95]">
-              Treinamentos em saúde para sua instituição.
+              Prepare sua equipe para os desafios reais da assistência.
             </h2>
             <p className="ge-corpo mt-7 max-w-[46ch] text-white/90">
-              Capacitações personalizadas para hospitais, clínicas, empresas e instituições, desenvolvidas de acordo com as necessidades e os desafios de cada equipe.
+              A GETESP desenvolve capacitações personalizadas para hospitais, clínicas, empresas e instituições, considerando as necessidades e a rotina de cada equipe.
             </p>
             <dl className="mt-9 grid max-w-[520px] gap-4 border-t border-white/25 pt-6 text-[15px]">
               <div className="grid gap-1 sm:grid-cols-[120px_1fr] sm:gap-4">
@@ -61,7 +61,7 @@ export function Instituicoes() {
               </div>
             </dl>
             {destino && (
-              <Acao href={destino} tipo="branco" className="mt-10" evento={["getesp_corporativo", { local: "instituicoes" }]}>
+              <Acao href={destino} tipo="branco" className="mt-10" evento={["getesp_corporate_inquiry_click", { local: "instituicoes" }]}>
                 Solicitar uma proposta para minha equipe
               </Acao>
             )}
@@ -108,7 +108,7 @@ export function Contato() {
           <Revela atraso={0.15}>
             <p className="ge-corpo mt-8 max-w-[46ch] text-white/75">Tire suas dúvidas sobre cursos, próximas turmas e treinamentos.</p>
             <div className="mt-10 flex flex-wrap gap-3">
-              <Acao href={principal} evento={["getesp_whatsapp", { local: "contato" }]}>
+              <Acao href={principal} evento={["getesp_whatsapp_click", { local: "contato" }]}>
                 Entrar em contato
               </Acao>
               <Acao href="#agenda" tipo="contorno">
@@ -140,7 +140,7 @@ function Linha({ rotulo, valor, href }: { rotulo: string; valor: string; href?: 
       <dt className="ge-rotulo shrink-0 text-white/55">{rotulo}</dt>
       <dd className="text-right text-[17px]">
         {href ? (
-          <a href={href} className="ge-link" onClick={() => rastrear(rotulo === "WhatsApp" ? "getesp_whatsapp" : "getesp_contato", { local: "contato-lista", canal: rotulo })} {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+          <a href={href} className="ge-link" onClick={() => rastrear(rotulo === "WhatsApp" ? "getesp_whatsapp_click" : "getesp_contato", { local: "contato-lista", canal: rotulo })} {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
             {valor}
           </a>
         ) : (
@@ -184,7 +184,7 @@ export function Rodape({ nav, ano }: { nav: ItemNav[]; ano: string }) {
             <ul className="space-y-3 text-[15px] text-white/75 lg:col-span-3 lg:col-start-10">
               {C.whatsapp && (
                 <li>
-                  <a href={linkWhatsapp("Olá! Gostaria de informações sobre os cursos da GETESP.") ?? undefined} target="_blank" rel="noopener noreferrer" className="ge-link hover:text-white" onClick={() => rastrear("getesp_whatsapp", { local: "rodape" })}>
+                  <a href={linkWhatsapp("Olá! Gostaria de informações sobre os cursos da GETESP.") ?? undefined} target="_blank" rel="noopener noreferrer" className="ge-link hover:text-white" onClick={() => rastrear("getesp_whatsapp_click", { local: "rodape" })}>
                     WhatsApp {telefoneLegivel(C.whatsapp)}
                   </a>
                 </li>

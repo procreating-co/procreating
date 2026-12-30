@@ -20,11 +20,11 @@ export function Escola() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-x-8">
           <div className="lg:col-span-7">
             <Marcador />
-            <p className="ge-rotulo mb-5 text-[var(--tinta-suave)]">Quem somos</p>
+            <p className="ge-rotulo mb-5 text-[var(--tinta-suave)]">A GETESP</p>
             <Linhas
               id="sobre-t"
               className="ge-t text-[clamp(2.3rem,1.2rem+3.9vw,4.9rem)] !leading-[0.96] text-[var(--tinta)]"
-              linhas={["Uma trajetória dedicada", "à educação em saúde."]}
+              linhas={["Experiência na saúde.", "Compromisso com quem aprende."]}
             />
           </div>
           <Revela atraso={0.15} className="lg:col-span-4 lg:col-start-9 lg:self-end">

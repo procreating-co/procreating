@@ -83,15 +83,16 @@ export function Hero() {
               </span>
             ))}
           </h1>
-          <p className="ge-entra ge-corpo mt-7 max-w-[52ch] text-white/85" style={i(4)}>
-            Formação presencial com professores experientes, prática supervisionada e simulações que aproximam o conhecimento da realidade profissional.
-          </p>
+          {/* H2 discreto: apoio ao H1, nunca competindo com ele. */}
+          <h2 className="ge-entra ge-corpo mt-7 max-w-[54ch] !font-normal text-white/85" style={i(4)}>
+            <span className="font-semibold text-white">Aprenda com quem atua na saúde.</span> Desenvolva habilidades com treinamento prático e orientação especializada.
+          </h2>
           <div className="ge-entra mt-9 flex flex-wrap gap-3" style={i(5)}>
-            <Acao href="#cursos" evento={["getesp_cta", { local: "hero", destino: "cursos" }]}>
-              Explorar os cursos
+            <Acao href="#agenda" evento={["getesp_cta", { local: "hero", destino: "agenda" }]}>
+              Ver próximas turmas
             </Acao>
-            <Acao href="#sobre" tipo="contorno">
-              Conheça a GETESP
+            <Acao href="#sobre" tipo="contorno" evento={["getesp_cta", { local: "hero", destino: "sobre" }]}>
+              Conhecer a GETESP
             </Acao>
           </div>
         </div>

@@ -73,6 +73,8 @@ export function Linhas({ linhas, className = "", id, as: Tag = "h2" }: { linhas:
           <span className="block" style={{ ["--i" as string]: i } as CSSProperties}>
             {l}
           </span>
+          {/* Espaço entre linhas: o texto do título (leitores de tela, busca, cópia) não junta as palavras. */}
+          {i < linhas.length - 1 && " "}
         </span>
       ))}
     </Tag>

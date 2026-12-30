@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { CATEGORIAS, CURSOS, CURSOS_PUBLICADOS, paginaPronta, type CategoriaId, type Curso } from "./dados";
-import { ROTULO_STATUS, acaoDaTurma, cursosNaAgenda, dataCurta, local, periodo, type Classificacao, type CursoNaAgenda } from "./cronograma";
+import { CATEGORIAS, CURSOS, CURSOS_PUBLICADOS, ROTA, paginaPronta, type CategoriaId, type Curso } from "./dados";
+import { linkWhatsapp, mensagemCurso, type Classificacao, type CursoNaAgenda } from "./cronograma";
 import { Acao, Marcador, Midia, Placa, PX, Revela, Seta, WRAP, irPara, rastrear } from "./primitivos";
 
 /** Áreas do filtro: só as que têm curso publicado. */
@@ -13,28 +13,52 @@ const CATALOGO = CURSOS.map((c) => c.id);
 const categoria = (c: Curso) => CATEGORIAS.find((x) => x.id === c.categoria)?.nome ?? "";
 const nn = (i: number) => String(i + 1).padStart(2, "0");
 
-/** Situação do curso: a próxima turma confirmada, ou uma única linha "sob consulta". */
-function Situacao({ item, escuro }: { item: CursoNaAgenda; escuro: boolean }) {
-  const t = item.turmas[0];
-  const rotulo = escuro ? "text-white/55" : "text-[var(--tinta-suave)]";
-  if (!t) return <p className={`text-[15px] ${escuro ? "text-white/85" : "text-[var(--tinta)]"}`}>Próximas datas sob consulta.</p>;
-  const linhas: [string, string][] = [
-    ["Próxima turma", periodo(t) ?? ""],
-    ...(local(t) ? ([["Local", local(t)!]] as [string, string][]) : []),
-    ["Situação", ROTULO_STATUS[t.status]],
-    ...(item.turmas.length > 1
-      ? ([["Outras turmas", item.turmas.slice(1, 3).map((x) => [dataCurta(x.startDate), x.city].filter(Boolean).join(", ")).join(" · ")]] as [string, string][])
-      : []),
-  ];
+/**
+ * Ações do curso no catálogo. O catálogo serve para descobrir o curso certo; datas ficam na agenda.
+ *  · com página publicada → "Conhecer o curso" (principal) + WhatsApp (secundário);
+ *  · sem página → "Quero informações sobre o curso" (WhatsApp com o nome do curso).
+ */
+function acoesDoCurso(curso: Curso) {
+  const pagina = paginaPronta(curso) ? `${ROTA}/cursos/${curso.id}` : null;
+  const whatsapp = linkWhatsapp(mensagemCurso(curso.titulo));
+  return { pagina, whatsapp };
+}
+
+function Destaque({ escuro }: { escuro: boolean }) {
   return (
-    <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-      {linhas.map(([dt, dd]) => (
-        <div key={dt}>
-          <dt className={`ge-rotulo !text-[11px] ${rotulo}`}>{dt}</dt>
-          <dd className={`mt-1 text-[15px] font-medium ${escuro ? "text-white" : "text-[var(--tinta)]"}`}>{dd}</dd>
-        </div>
-      ))}
-    </dl>
+    <span className={`ge-rotulo inline-flex items-center gap-2 !text-[11px] ${escuro ? "text-[var(--ouro)]" : "text-[var(--vermelho)]"}`}>
+      <span aria-hidden="true" className={`size-1.5 rounded-full ${escuro ? "bg-[var(--ouro)]" : "bg-[var(--vermelho)]"}`} />
+      Mais procurado
+    </span>
+  );
+}
+
+function Acoes({ curso, escuro, largura = "" }: { curso: Curso; escuro: boolean; largura?: string }) {
+  const { pagina, whatsapp } = acoesDoCurso(curso);
+  return (
+    <div className={`flex flex-wrap gap-3 ${largura}`}>
+      {pagina && (
+        <Acao
+          href={pagina}
+          className={largura ? "w-full justify-between" : ""}
+          rotuloAcessivel={`Conhecer o curso: ${curso.titulo}`}
+          evento={["getesp_course_cta_click", { curso: curso.id, local: "catalogo", destino: "pagina" }]}
+        >
+          Conhecer o curso
+        </Acao>
+      )}
+      {whatsapp && (
+        <Acao
+          href={whatsapp}
+          tipo={pagina ? (escuro ? "branco" : "contorno") : "principal"}
+          className={largura ? "w-full justify-between" : ""}
+          rotuloAcessivel={`Quero informações sobre o curso: ${curso.titulo}`}
+          evento={["getesp_whatsapp_click", { curso: curso.id, local: "catalogo" }]}
+        >
+          Quero informações sobre o curso
+        </Acao>
+      )}
+    </div>
   );
 }
 
@@ -93,8 +117,6 @@ function Horizontal({ itens, ativo, ativar }: { itens: CursoNaAgenda[]; ativo: n
       {itens.map((item, i) => {
         const on = i === ativo;
         const { curso } = item;
-        const acao = acaoDaTurma(item.turmas[0] ?? null, curso);
-        const t = item.turmas[0];
         return (
           <li key={curso.id} className="ge-painel" data-ativo={on} onPointerMove={on ? mover : undefined}>
             <div className="ge-painel-fundo">
@@ -116,17 +138,12 @@ function Horizontal({ itens, ativo, ativar }: { itens: CursoNaAgenda[]; ativo: n
             >
               <span className="sr-only">
                 {curso.titulo}
-                {t ? `, próxima turma ${periodo(t)}` : ""}
+                {curso.destaque ? ", mais procurado" : ""}
               </span>
               <span aria-hidden="true" className="ge-painel-rotulo">
                 <span className="flex flex-col items-center gap-4">
                   <span className="ge-num text-[13px] font-semibold text-white/75">{nn(i)}</span>
-                  {t && (
-                    <span className="ge-vertical ge-num flex items-center gap-2 text-[12px] font-medium text-white/80">
-                      <span className="size-1.5 rounded-full bg-[var(--vermelho)]" />
-                      {dataCurta(t.startDate)}
-                    </span>
-                  )}
+                  {curso.destaque && <span className="size-1.5 rounded-full bg-[var(--ouro)]" />}
                 </span>
                 <span className="ge-vertical ge-t text-[22px] leading-none text-white" style={{ fontStretch: "88%" }}>
                   {curso.curto}
@@ -139,22 +156,15 @@ function Horizontal({ itens, ativo, ativar }: { itens: CursoNaAgenda[]; ativo: n
                 <span aria-hidden="true" className="mx-2.5 text-white/35">/</span>
                 {categoria(curso)}
               </p>
+              {curso.destaque && (
+                <p className="mt-4">
+                  <Destaque escuro />
+                </p>
+              )}
               <h3 className="ge-t ge-h3 mt-4 max-w-[17ch]">{curso.titulo}</h3>
-              <p className="ge-corpo mt-4 max-w-[44ch] text-white/80">{curso.resumo}</p>
-              <div className="mt-7 max-w-[520px] border-t border-white/15 pt-5">
-                <Situacao item={item} escuro />
-              </div>
-              <div className="mt-8 flex flex-wrap gap-3">
-                {acao && (
-                  <Acao href={acao.href} rotuloAcessivel={`${acao.rotulo}: ${curso.titulo}`} evento={["getesp_whatsapp", { curso: curso.id, local: "cursos" }]}>
-                    {acao.rotulo}
-                  </Acao>
-                )}
-                {paginaPronta(curso) && (
-                  <Acao href={`/site/getesp/cursos/${curso.id}`} tipo="contorno" rotuloAcessivel={`Ver detalhes: ${curso.titulo}`}>
-                    Ver detalhes
-                  </Acao>
-                )}
+              <p className="ge-corpo mt-4 max-w-[46ch] text-white/80">{curso.resumo}</p>
+              <div className="mt-8">
+                <Acoes curso={curso} escuro />
               </div>
             </div>
           </li>
@@ -184,8 +194,6 @@ function Vertical({ itens, aberto, abrir }: { itens: CursoNaAgenda[]; aberto: nu
       {itens.map((item, i) => {
         const on = i === aberto;
         const { curso } = item;
-        const t = item.turmas[0];
-        const acao = acaoDaTurma(t ?? null, curso);
         return (
           <li key={curso.id} className="border-b border-[var(--linha)]">
             <h3>
@@ -200,7 +208,11 @@ function Vertical({ itens, aberto, abrir }: { itens: CursoNaAgenda[]; aberto: nu
                 <span className="ge-num w-7 shrink-0 text-[13px] font-semibold text-[var(--vermelho)]">{nn(i)}</span>
                 <span className="flex-1">
                   <span className="ge-t block text-[clamp(1.3rem,5.4vw,1.7rem)] leading-[1.05] text-[var(--tinta)]">{curso.titulo}</span>
-                  {t && <span className="ge-num mt-1.5 block text-[13px] text-[var(--tinta-suave)]">{dataCurta(t.startDate)}</span>}
+                  {curso.destaque && (
+                    <span className="mt-2 block">
+                      <Destaque escuro={false} />
+                    </span>
+                  )}
                 </span>
                 <span aria-hidden="true" className="ge-mac-icone grid size-10 shrink-0 place-items-center rounded-[2px] bg-[var(--azul)] text-white">
                   <svg width="14" height="14" viewBox="0 0 14 14">
@@ -222,19 +234,7 @@ function Vertical({ itens, aberto, abrir }: { itens: CursoNaAgenda[]; aberto: nu
                     <p className="ge-rotulo absolute bottom-4 left-4 bg-[var(--azul)] px-2.5 py-1.5 !text-[11px] text-white">{categoria(curso)}</p>
                   </div>
                   <p className="ge-corpo mt-6 text-[var(--tinta-suave)]">{curso.resumo}</p>
-                  <div className="mt-6 border-t border-[var(--linha)] pt-5">
-                    <Situacao item={item} escuro={false} />
-                  </div>
-                  {acao && (
-                    <Acao href={acao.href} className="mt-7 w-full justify-between" rotuloAcessivel={`${acao.rotulo}: ${curso.titulo}`} evento={["getesp_whatsapp", { curso: curso.id, local: "cursos" }]}>
-                      {acao.rotulo}
-                    </Acao>
-                  )}
-                  {paginaPronta(curso) && (
-                    <a href={`/site/getesp/cursos/${curso.id}`} className="mt-4 flex min-h-11 items-center gap-2 text-[15px] font-semibold text-[var(--azul)] underline-offset-4 hover:underline">
-                      Ver detalhes do curso <Seta />
-                    </a>
-                  )}
+                  <Acoes curso={curso} escuro={false} largura="mt-7 flex-col" />
                   <div className="mt-6 flex items-center justify-between text-[14px] font-medium text-[var(--azul)]">
                     <button type="button" disabled={i === 0} onClick={() => abrir(i - 1)} className="flex min-h-11 items-center gap-2 disabled:opacity-30">
                       <Seta direcao="esquerda" />
@@ -262,7 +262,14 @@ function Vertical({ itens, aberto, abrir }: { itens: CursoNaAgenda[]; aberto: nu
 
 /** 02 · Cursos e próximas turmas: catálogo e agenda num só lugar, sem lista repetida. */
 export function Cursos({ classificacao }: { classificacao: Classificacao }) {
-  const todos = useMemo(() => cursosNaAgenda(classificacao.proximas), [classificacao]);
+  // Ordem do catálogo: os mais procurados (diagnóstico 4.2) primeiro, depois a ordem do catálogo.
+  const todos = useMemo<CursoNaAgenda[]>(
+    () =>
+      [...CURSOS_PUBLICADOS]
+        .sort((a, b) => Number(Boolean(b.destaque)) - Number(Boolean(a.destaque)))
+        .map((curso) => ({ curso, turmas: classificacao.proximas.filter((t) => t.courseId === curso.id) })),
+    [classificacao],
+  );
   const [area, setArea] = useState<CategoriaId | "todas">("todas");
   const itens = useMemo(() => (area === "todas" ? todos : todos.filter((i) => i.curso.categoria === area)), [todos, area]);
   const [ativo, setAtivo] = useState(0);
@@ -276,7 +283,7 @@ export function Cursos({ classificacao }: { classificacao: Classificacao }) {
 
   const ativar = (i: number, focar = false) => {
     setAtivo(i);
-    rastrear("getesp_curso", { curso: itens[i].curso.id });
+    rastrear("getesp_course_open", { curso: itens[i].curso.id, local: "catalogo" });
     if (focar) document.getElementById(`ge-cd-b-${itens[i].curso.id}`)?.focus();
   };
 
@@ -301,11 +308,11 @@ export function Cursos({ classificacao }: { classificacao: Classificacao }) {
           <div className="lg:col-span-7">
             <Marcador />
             <h2 id="cursos-t" className="ge-t ge-h2 text-[var(--tinta)]">
-              Escolha sua próxima capacitação.
+              O próximo passo da sua carreira começa aqui.
             </h2>
           </div>
           <div className="lg:col-span-4 lg:col-start-9">
-            <p className="ge-corpo text-[var(--tinta-suave)]">Conheça os cursos da GETESP e consulte as próximas turmas.</p>
+            <p className="ge-corpo text-[var(--tinta-suave)]">Descubra qual capacitação combina com o seu momento profissional e conheça cada curso em detalhe.</p>
             {comTurmas > 0 && (
               <a
                 href="#agenda"
@@ -315,7 +322,7 @@ export function Cursos({ classificacao }: { classificacao: Classificacao }) {
                 }}
                 className="mt-3 inline-flex min-h-11 items-center gap-2 text-[14.5px] font-semibold text-[var(--vermelho)] underline-offset-4 hover:underline"
               >
-                {comTurmas === 1 ? "1 turma com data definida" : `${comTurmas} turmas com data definida`}: ver agenda <Seta />
+                Ver próximas turmas <Seta />
               </a>
             )}
           </div>

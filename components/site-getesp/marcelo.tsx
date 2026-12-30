@@ -24,7 +24,7 @@ export function Marcelo() {
         <div className="max-w-[880px]">
           <Marcador />
           <p className="ge-rotulo mb-5 text-white/60">Quem ensina na GETESP</p>
-          <Linhas id="marcelo-t" className="ge-t ge-h2" linhas={["Experiência compartilhada.", "Conhecimento aplicado."]} />
+          <Linhas id="marcelo-t" className="ge-t ge-h2" linhas={["Quem ensina também", "conhece a prática."]} />
         </div>
 
         <div className="mt-16 grid gap-12 lg:mt-24 lg:grid-cols-12 lg:gap-x-8">

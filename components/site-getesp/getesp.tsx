@@ -3,9 +3,9 @@
 import { MotionConfig } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MIDIAS, TURMAS, equipePublicada } from "./dados";
-import { classificar, diaSP } from "./cronograma";
+import { MENSAGEM_CORPORATIVA, classificar, diaSP, linkWhatsapp } from "./cronograma";
+import { CtaMovel, type AcaoMovel } from "./cta-movel";
 import { Agenda } from "./agenda";
-import { Certificacao } from "./certificacao";
 import { Cursos } from "./cursos";
 import { Escola } from "./escola";
 import { Contato, Instituicoes, Rodape, temCanal, type ItemNav } from "./fechamento";
@@ -19,10 +19,9 @@ import { useRevelar } from "./primitivos";
 import "./getesp.css";
 
 /**
- * Site da GETESP (V8): catálogo de cursos com agenda. Sem menu: a navegação é o scroll, os CTAs e o rodapé.
- * Ordem: hero → próximas turmas (agenda) → catálogo → metodologia → história → Marcelo e equipe (equipe só
- * com perfis validados e fotos reais) → experiências (só registros reais) → certificação → empresas e
- * instituições → perguntas frequentes → contato → rodapé.
+ * Site da GETESP (V9): home curta, com as páginas de curso concentrando os detalhes (certificação inclusa).
+ * Ordem: hero → 3 próximas turmas (agenda completa sob demanda) → catálogo → metodologia → história →
+ * Marcelo → equipe (só perfis validados) → galeria (só registros reais) → instituições → perguntas → contato.
  */
 export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string; classeFonte: string }) {
   // A página é regenerada de hora em hora; no navegador, o dia (São Paulo) é conferido de novo
@@ -35,6 +34,18 @@ export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string
 
   const classificacao = useMemo(() => classificar(TURMAS, hoje), [hoje]);
 
+  // CTA persistente do celular: muda com a seção. Some no hero, na agenda (cada turma tem botão), no
+  // contato e no rodapé; nas instituições vira o pedido de proposta.
+  const ctaPadrao = useMemo<AcaoMovel>(() => ({ rotulo: "Ver próximas turmas", href: "#agenda", evento: ["getesp_cta", { destino: "agenda" }] }), []);
+  const ctaRegras = useMemo<Record<string, AcaoMovel | null>>(() => {
+    const proposta = linkWhatsapp(MENSAGEM_CORPORATIVA);
+    return {
+      agenda: null,
+      instituicoes: proposta ? { rotulo: "Solicitar proposta para minha equipe", href: proposta, evento: ["getesp_corporate_inquiry_click", {}] } : null,
+      contato: null,
+    };
+  }, []);
+
   const raiz = useRef<HTMLDivElement>(null);
   useRevelar(raiz);
 
@@ -46,7 +57,6 @@ export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string
     { href: "#marcelo", rotulo: "Marcelo Gomes" },
     ...(equipePublicada().length > 0 ? [{ href: "#equipe", rotulo: "Professores" }] : []),
     ...(MIDIAS.galeria.length + MIDIAS.depoimentos.length > 0 ? [{ href: "#experiencias", rotulo: "Experiências" }] : []),
-    { href: "#certificacao", rotulo: "Certificação" },
     { href: "#instituicoes", rotulo: "Para empresas" },
     { href: "#perguntas", rotulo: "Perguntas frequentes" },
     ...(temCanal() ? [{ href: "#contato", rotulo: "Contato" }] : []),
@@ -67,12 +77,12 @@ export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string
         <Marcelo />
         <Equipe />
         <Experiencias />
-        <Certificacao />
         <Instituicoes />
         <Faq classificacao={classificacao} />
         <Contato />
       </main>
       <Rodape nav={nav} ano={hoje.slice(0, 4)} />
+      <CtaMovel inicio="inicio" padrao={ctaPadrao} regras={ctaRegras} />
     </div>
     </MotionConfig>
   );

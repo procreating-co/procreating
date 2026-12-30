@@ -120,7 +120,7 @@ export function dataCurta(iso: string | null) {
 }
 
 export const ROTULO_STATUS: Record<StatusTurma, string> = {
-  confirmed: "Data confirmada",
+  confirmed: "Programada",
   open: "Inscrições abertas",
   planned: "Em planejamento",
   closed: "Encerrado",
@@ -148,7 +148,7 @@ export function quandoFrase(t: Turma): string | null {
 
 /**
  * Mensagem pronta para uma turma: o aluno não precisa explicar curso, cidade nem data.
- * "Olá! Gostaria de informações sobre a turma de Punção e Coleta de Sangue em Porto Alegre, nos dias 9 e 10 de janeiro de 2027."
+ * "Olá! Gostaria de informações sobre a turma de Punção e Coleta Venosa em Porto Alegre, nos dias 9 e 10 de janeiro de 2027."
  */
 export function mensagemTurma(t: Turma, cursos: Curso[] = CURSOS): string {
   const titulo = tituloDe(t, cursos);
@@ -169,7 +169,7 @@ export type Acao = { rotulo: string; href: string };
 export function acaoDaTurma(t: Turma | null, curso: Curso, whatsapp: string | null = INSTITUICAO.contatos.whatsapp): Acao | null {
   if (t?.registrationUrl) return { rotulo: "Inscrever-se", href: t.registrationUrl };
   const confirmada = t && (t.status === "confirmed" || t.status === "open") && diaDaTurma(t.startDate);
-  const rotulo = confirmada ? "Consultar turma" : "Consultar próximas turmas";
+  const rotulo = confirmada ? "Consultar essa turma" : "Ver próximas datas";
   if (t?.contactUrl) return { rotulo, href: t.contactUrl };
   const mensagem = confirmada && t ? mensagemTurma(t, [curso]) : mensagemConsulta(t?.title ?? curso.titulo);
   const wa = linkWhatsapp(mensagem, whatsapp);
@@ -178,10 +178,26 @@ export function acaoDaTurma(t: Turma | null, curso: Curso, whatsapp: string | nu
 
 // ───────────────────────────── Agenda (filtros) ─────────────────────────────
 
-export type FiltroAgenda = { cidade: string | null; curso: string | null };
+export type FiltroAgenda = { cidade: string | null; curso: string | null; mes?: string | null };
+
+/** Chave "AAAA-MM" da turma (a mesma de `porMes`). */
+export const mesDaTurma = (t: Pick<Turma, "startDate">) => diaDaTurma(t.startDate)?.slice(0, 7) ?? null;
 
 export const filtrarAgenda = (proximas: Turma[], f: FiltroAgenda) =>
-  proximas.filter((t) => (!f.cidade || t.city === f.cidade) && (!f.curso || t.courseId === f.curso));
+  proximas.filter(
+    (t) => (!f.cidade || t.city === f.cidade) && (!f.curso || t.courseId === f.curso) && (!f.mes || mesDaTurma(t) === f.mes),
+  );
+
+/** Meses com turma: [{ id: "2027-01", nome: "Janeiro de 2027" }], em ordem cronológica. */
+export const mesesDaAgenda = (proximas: Turma[]) =>
+  porMes(proximas).map((m) => ({ id: mesDaTurma(m.turmas[0])!, nome: `${m.mes[0].toUpperCase()}${m.mes.slice(1)} de ${m.ano}` }));
+
+/** Mensagem de interesse num curso, sem turma específica. */
+export const mensagemCurso = (titulo: string) => `Olá! Gostaria de informações sobre o curso de ${titulo}.`;
+
+/** Mensagem do atendimento corporativo. */
+export const MENSAGEM_CORPORATIVA =
+  "Olá! Gostaria de solicitar uma proposta de treinamento da GETESP para a equipe da minha instituição.";
 
 /** Opções únicas na ordem em que aparecem na agenda (a turma mais próxima primeiro). */
 export const cidadesDaAgenda = (proximas: Turma[]) => [...new Set(proximas.map((t) => t.city).filter((c): c is string => Boolean(c)))];

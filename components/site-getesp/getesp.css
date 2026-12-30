@@ -377,6 +377,35 @@
     color: var(--azul); box-shadow: inset 0 0 0 1px var(--linha); transition: box-shadow 0.3s var(--ease);
   }
   .ge-ag-limpar:hover { box-shadow: inset 0 0 0 1px var(--azul); }
+  /* ───────── V9 · CTA persistente no celular ───────── */
+  .ge-cta-movel {
+    position: fixed; inset: auto 0 0 0; z-index: 40; pointer-events: none;
+    padding: 0 16px calc(12px + env(safe-area-inset-bottom));
+    transform: translateY(120%); transition: transform 0.45s var(--ease);
+  }
+  .ge-cta-movel[data-visivel="true"] { transform: none; }
+  .ge-cta-movel-botao {
+    pointer-events: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 48px; padding: 0 18px; border-radius: 2px; font-size: 15px; font-weight: 600;
+    color: #fff; background: var(--azul); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 10px 30px -12px rgba(7, 27, 64, 0.6);
+  }
+  .ge-cta-movel-botao:focus-visible { outline: 2px solid var(--ouro); outline-offset: 3px; }
+  /* Perguntas da página de curso (details nativo). */
+  .ge-det summary::-webkit-details-marker { display: none; }
+  .ge-det[open] .ge-faq-icone { background: var(--azul); color: #fff; box-shadow: none; }
+  .ge-det[open] .ge-faq-icone svg { transform: rotate(45deg); }
+  .ge-det summary:focus-visible { outline: 2px solid var(--vermelho); outline-offset: 3px; }
+
+  /* Filtros compactos da agenda completa: select nativo com seta desenhada. */
+  .ge-select {
+    appearance: none; width: 100%; min-height: 48px; padding: 0 44px 0 16px; border-radius: 2px;
+    font-size: 15px; font-weight: 600; color: var(--tinta); background-color: #fff;
+    box-shadow: inset 0 0 0 1px var(--linha); transition: box-shadow 0.3s var(--ease);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23071b40' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center;
+  }
+  .ge-select:hover { box-shadow: inset 0 0 0 1px var(--azul); }
+  .ge-select:focus-visible { outline: 2px solid var(--vermelho); outline-offset: 2px; }
   .ge-filtro:focus-visible, .ge-ag-limpar:focus-visible, .ge-faq-gatilho:focus-visible { outline: 2px solid var(--vermelho); outline-offset: 3px; }
 
   /* ───────── V8 · Perguntas frequentes ───────── */
@@ -389,5 +418,6 @@
   @media (prefers-reduced-motion: reduce) {
     .ge-js .ge-ag-linha { animation: none; }
     .ge-ag-linha::before { transition: none; }
+    .ge-cta-movel { transition: none; }
   }
 }

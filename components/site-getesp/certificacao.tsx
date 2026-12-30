@@ -48,7 +48,7 @@ export function Certificacao() {
               A GETESP oferece certificação de acordo com os critérios de cada treinamento. Antes da inscrição, confirme com a equipe as condições do curso escolhido.
             </p>
             {consulta && (
-              <Acao href={consulta} tipo="contorno" className="mt-10" evento={["getesp_whatsapp", { local: "certificacao" }]}>
+              <Acao href={consulta} tipo="contorno" className="mt-10" evento={["getesp_whatsapp_click", { local: "certificacao" }]}>
                 Consultar condições por curso
               </Acao>
             )}

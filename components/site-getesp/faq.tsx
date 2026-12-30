@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CERTIFICACAO, CURSOS } from "./dados";
-import { cidadesDaAgenda, linkWhatsapp, type Classificacao } from "./cronograma";
+import { CURSOS, ROTA, paginaPronta } from "./dados";
+import { MENSAGEM_CORPORATIVA, cidadesDaAgenda, linkWhatsapp, type Classificacao } from "./cronograma";
 import { Marcador, PX, Revela, Seta, WRAP, irPara, rastrear } from "./primitivos";
 
 type Pergunta = { id: string; pergunta: string; resposta: ReactNode; whatsapp?: string };
@@ -16,72 +16,90 @@ const juntar = (itens: string[]) => (itens.length < 2 ? itens.join("") : `${iten
  */
 function perguntas(classificacao: Classificacao): Pergunta[] {
   const cidades = cidadesDaAgenda(classificacao.proximas);
-  const entregas = CERTIFICACAO.entregas
-    .map((e) => {
-      const c = CURSOS.find((x) => x.id === e.cursoId && x.publicado);
-      return c ? `${c.curto}: ${e.texto}` : null;
-    })
-    .filter((x): x is string => Boolean(x));
+  const comPagina = CURSOS.filter((c) => paginaPronta(c));
+  const ancora = (id: string, texto: string) => (
+    <a
+      href={`#${id}`}
+      onClick={(e) => {
+        e.preventDefault();
+        irPara(id);
+      }}
+      className="font-semibold text-[var(--azul)] underline underline-offset-4"
+    >
+      {texto}
+    </a>
+  );
+  const paginas = comPagina.map((c, i) => (
+    <span key={c.id}>
+      {i > 0 && (i === comPagina.length - 1 ? " e " : ", ")}
+      <a href={`${ROTA}/cursos/${c.id}`} className="font-semibold text-[var(--azul)] underline underline-offset-4">
+        {c.curto}
+      </a>
+    </span>
+  ));
   return [
     {
+      id: "publico",
+      pergunta: "Quem pode participar dos treinamentos?",
+      resposta:
+        "Estudantes de enfermagem, técnicos de enfermagem, enfermeiros e demais profissionais da saúde. Se um curso tiver requisito específico, a equipe informa no atendimento.",
+    },
+    {
+      id: "pratica",
+      pergunta: "Como funcionam as aulas práticas?",
+      resposta:
+        "A metodologia associa o conteúdo teórico à prática, com materiais, equipamentos e simulações realísticas, sempre com orientação de professores com experiência assistencial. As atividades seguem o que está previsto em cada curso.",
+    },
+    {
+      id: "certificado",
+      pergunta: "Os cursos oferecem certificado?",
+      resposta: (
+        <>
+          Sim. Cada curso segue seus próprios critérios de certificação.
+          {comPagina.length > 0 && <> O que o aluno recebe está na página de cada curso: {paginas}.</>} Para os demais cursos, confirme as condições no atendimento.
+        </>
+      ),
+    },
+    {
       id: "valores",
-      pergunta: "Como consultar os valores dos cursos?",
+      pergunta: "Como consultar os valores?",
       resposta: "Os valores são informados pela equipe da GETESP no WhatsApp, junto com as informações da turma escolhida: datas, local e certificação.",
       whatsapp: "Olá! Gostaria de saber o valor de um curso da GETESP.",
     },
     {
       id: "parcelamento",
-      pergunta: "Posso parcelar minha inscrição?",
+      pergunta: "Existem condições de parcelamento?",
       resposta: "As condições de pagamento são apresentadas no atendimento, de acordo com o curso e a turma. Consulte a equipe antes de fazer a inscrição.",
       whatsapp: "Olá! Gostaria de saber as condições de pagamento de um curso da GETESP.",
     },
     {
-      id: "estudantes",
-      pergunta: "Estudantes podem participar?",
-      resposta: "Sim. Estudantes de enfermagem e da área da saúde fazem parte do público das capacitações, ao lado de técnicos, enfermeiros e outros profissionais. Se um curso tiver requisito específico, a equipe informa no atendimento.",
-    },
-    {
-      id: "pratica",
-      pergunta: "Os cursos possuem atividades práticas?",
-      resposta: "Sim. A metodologia associa o conteúdo teórico à prática, com materiais, equipamentos e simulações realísticas, conforme o que está previsto em cada curso.",
-    },
-    {
-      id: "certificacao",
-      pergunta: "Como funciona a certificação?",
-      resposta: `Cada curso segue seus próprios critérios e carga horária.${entregas.length ? ` O aluno recebe, ao concluir, ${entregas.join("; ")}.` : ""} Para os demais cursos, confirme as condições no atendimento.`,
-    },
-    {
       id: "local",
-      pergunta: "Onde acontecem as capacitações?",
-      resposta: cidades.length
-        ? `As turmas com data definida acontecem em ${juntar(cidades)}, no Rio Grande do Sul. O endereço de cada turma é informado pela equipe no atendimento.`
-        : "O local de cada turma é informado pela equipe da GETESP no atendimento.",
+      pergunta: "Onde acontecem os treinamentos?",
+      resposta: cidades.length ? (
+        <>
+          As turmas programadas acontecem em {juntar(cidades)}, no Rio Grande do Sul (veja a {ancora("agenda", "agenda")}). O endereço de cada turma é informado pela equipe no
+          atendimento.
+        </>
+      ) : (
+        "O local de cada turma é informado pela equipe da GETESP no atendimento."
+      ),
     },
     {
-      id: "turmas",
-      pergunta: "Como consultar as próximas turmas?",
+      id: "inscricao",
+      pergunta: "Como faço minha inscrição?",
       resposta: (
         <>
-          Na{" "}
-          <a
-            href="#agenda"
-            onClick={(e) => {
-              e.preventDefault();
-              irPara("agenda");
-            }}
-            className="font-semibold text-[var(--azul)] underline underline-offset-4"
-          >
-            agenda desta página
-          </a>
-          , organizada por data, cidade e curso. Cada turma tem um botão que abre o WhatsApp com o curso, a cidade e a data já escritos.
+          Pelo WhatsApp. Escolha a turma na {ancora("agenda", "agenda")} e toque em “Consultar essa turma”: a mensagem já vai com o curso, a cidade e a data. A equipe
+          apresenta conteúdo, local, certificação, valores e condições de pagamento, orienta o pagamento e confirma a sua inscrição.
         </>
       ),
     },
     {
       id: "empresas",
-      pergunta: "A GETESP realiza treinamentos para empresas?",
-      resposta: "Sim. Hospitais, clínicas, empresas e instituições públicas e privadas podem contratar treinamentos personalizados, planejados a partir de um diagnóstico das necessidades da equipe e realizados na própria instituição ou em local definido.",
-      whatsapp: "Olá! Gostaria de informações sobre treinamentos da GETESP para a minha instituição.",
+      pergunta: "A GETESP realiza capacitações para empresas?",
+      resposta:
+        "Sim. Hospitais, clínicas, empresas e instituições podem contratar treinamentos personalizados, planejados a partir das necessidades da equipe e realizados na própria instituição ou em local definido.",
+      whatsapp: MENSAGEM_CORPORATIVA,
     },
   ];
 }
@@ -138,7 +156,7 @@ export function Faq({ classificacao }: { classificacao: Classificacao }) {
                             href={wa}
                             target="_blank"
                             rel="noopener noreferrer"
-                            onClick={() => rastrear("getesp_whatsapp", { local: "faq", pergunta: p.id })}
+                            onClick={() => rastrear(p.id === "empresas" ? "getesp_corporate_inquiry_click" : "getesp_whatsapp_click", { local: "faq", pergunta: p.id })}
                             className="mt-4 inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-[var(--vermelho)] underline-offset-4 hover:underline"
                           >
                             Perguntar no WhatsApp <Seta />

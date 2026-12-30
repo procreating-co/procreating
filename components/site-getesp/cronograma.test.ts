@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { CERTIFICACAO, CURSOS, CURSOS_PUBLICADOS, EQUIPE, ETAPAS, INSTITUICAO, MIDIAS, paginaPronta, TURMAS, equipePublicada, pronto, type Turma } from "./dados";
-import { acaoDaTurma, cidadesDaAgenda, classificar, cursosNaAgenda, dataCurta, diaDaTurma, diaSP, filtrarAgenda, mensagemTurma, periodo, porMes, validarTurma } from "./cronograma";
+import { MENSAGEM_CORPORATIVA, acaoDaTurma, cidadesDaAgenda, mensagemCurso, mesesDaAgenda, classificar, cursosNaAgenda, dataCurta, diaDaTurma, diaSP, filtrarAgenda, mensagemTurma, periodo, porMes, validarTurma } from "./cronograma";
 
 const t = (over: Partial<Turma> & Pick<Turma, "id">): Turma => ({
   courseId: "puncao-coleta",
@@ -96,13 +96,13 @@ describe("cronograma · textos e ações", () => {
     const conf = t({ id: "b", status: "confirmed", startDate: "2027-01-10T08:00:00-03:00" });
     expect(acaoDaTurma(conf, puncao, null)).toBeNull();
     const wa = acaoDaTurma(conf, puncao, "5551999999999")!;
-    expect(wa.rotulo).toBe("Consultar turma");
+    expect(wa.rotulo).toBe("Consultar essa turma");
     expect(wa.href).toMatch(/^https:\/\/wa\.me\/5551999999999\?text=/);
-    expect(decodeURIComponent(wa.href)).toContain("Punção e Coleta de Sangue, no dia 10 de janeiro de 2027");
+    expect(decodeURIComponent(wa.href)).toContain("Punção e Coleta Venosa, no dia 10 de janeiro de 2027");
 
     expect(acaoDaTurma(null, puncao, null)).toBeNull();
-    expect(acaoDaTurma(null, puncao, "5551999999999")!.rotulo).toBe("Consultar próximas turmas");
-    expect(acaoDaTurma(t({ id: "c", contactUrl: "https://exemplo.org/c" }), puncao, null)).toEqual({ rotulo: "Consultar próximas turmas", href: "https://exemplo.org/c" });
+    expect(acaoDaTurma(null, puncao, "5551999999999")!.rotulo).toBe("Ver próximas datas");
+    expect(acaoDaTurma(t({ id: "c", contactUrl: "https://exemplo.org/c" }), puncao, null)).toEqual({ rotulo: "Ver próximas datas", href: "https://exemplo.org/c" });
   });
 
   it("data curta sempre com ano", () => {
@@ -216,7 +216,7 @@ describe("direção V5 (guardas do briefing)", () => {
     expect(INSTITUICAO.contatos.whatsapp).toBe("5551993365261");
     for (const c of CURSOS_PUBLICADOS) {
       const a = acaoDaTurma(null, c)!;
-      expect(a.rotulo).toBe("Consultar próximas turmas");
+      expect(a.rotulo).toBe("Ver próximas datas");
       expect(decodeURIComponent(a.href)).toContain(c.titulo);
       expect(a.href.startsWith("https://wa.me/5551993365261?text=")).toBe(true);
     }
@@ -234,7 +234,7 @@ describe("V6 · catálogo ampliado e equipe", () => {
       "APH e Suporte Básico de Vida",
       "Emergências Clínicas",
       "Urgência e Emergência Neonatal e Pediátrica",
-      "Punção e Coleta de Sangue",
+      "Punção e Coleta Venosa",
       "Sala de Vacinas",
       "Primeiros Socorros Pediátricos",
       "Cálculo e Administração de Medicamentos",
@@ -318,10 +318,10 @@ describe("V8 · agenda 2027 (diagnóstico 6.2)", () => {
 
   it("WhatsApp de cada turma já leva curso, cidade e data", () => {
     const poa = TURMAS.find((x) => x.id === "puncao-coleta-poa-2027-01")!;
-    expect(mensagemTurma(poa)).toBe("Olá! Gostaria de informações sobre a turma de Punção e Coleta de Sangue em Porto Alegre, nos dias 9 e 10 de janeiro de 2027.");
+    expect(mensagemTurma(poa)).toBe("Olá! Gostaria de informações sobre a turma de Punção e Coleta Venosa em Porto Alegre, nos dias 9 e 10 de janeiro de 2027.");
     const curso = CURSOS.find((c) => c.id === "puncao-coleta")!;
     const a = acaoDaTurma(poa, curso)!;
-    expect(a.rotulo).toBe("Consultar turma");
+    expect(a.rotulo).toBe("Consultar essa turma");
     expect(decodeURIComponent(a.href)).toContain("em Porto Alegre, nos dias 9 e 10 de janeiro de 2027");
     for (const x of proximas) expect(decodeURIComponent(acaoDaTurma(x, CURSOS.find((c) => c.id === x.courseId)!)!.href)).toContain(x.city!);
   });
@@ -337,8 +337,16 @@ describe("V8 · agenda 2027 (diagnóstico 6.2)", () => {
     expect(porMes(proximas).map((m) => m.mes)).toEqual(["janeiro", "abril", "maio", "junho"]);
   });
 
-  it("nenhuma página de curso é publicada sem conteúdo documentado", () => {
-    expect(CURSOS.filter((c) => paginaPronta(c))).toEqual([]);
+  it("só APH + SBV e Punção têm página: dados documentados, nada inventado", () => {
+    expect(CURSOS.filter((c) => paginaPronta(c)).map((c) => c.id)).toEqual(["aph-sbv", "puncao-coleta"]);
+    // Emergências Clínicas está estruturada, mas sem certificação documentada: não publica.
+    expect(paginaPronta(CURSOS.find((c) => c.id === "emergencias-clinicas")!)).toBe(false);
+    for (const c of CURSOS.filter((c) => paginaPronta(c))) {
+      expect(c.detalhes!.investimento).toBeNull();
+      expect(c.detalhes!.cargaHoraria).toBeNull();
+      expect(c.detalhes!.conteudo).toEqual([]);
+      expect(c.detalhes!.professores).toEqual([]);
+    }
   });
 
   it("certificação por curso só com o que o diagnóstico informou", () => {
@@ -346,5 +354,40 @@ describe("V8 · agenda 2027 (diagnóstico 6.2)", () => {
       { cursoId: "aph-sbv", texto: "2 certificados e a carteirinha de socorrista" },
       { cursoId: "puncao-coleta", texto: "1 certificado" },
     ]);
+  });
+});
+
+describe("V9 · refinamento de conversão", () => {
+  const proximas = classificar(TURMAS, "2026-12-30").proximas;
+
+  it("filtro por mês e lista de meses em ordem cronológica", () => {
+    expect(mesesDaAgenda(proximas).map((m) => m.nome)).toEqual(["Janeiro de 2027", "Abril de 2027", "Maio de 2027", "Junho de 2027"]);
+    // O valor de cada opção do select é exatamente o que o filtro compara.
+    for (const m of mesesDaAgenda(proximas)) expect(filtrarAgenda(proximas, { cidade: null, curso: null, mes: m.id }).length).toBeGreaterThan(0);
+    expect(mesesDaAgenda(proximas)[1].id).toBe("2027-04");
+    expect(filtrarAgenda(proximas, { cidade: null, curso: null, mes: "2027-04" }).map((t) => t.city)).toEqual(["Porto Alegre", "Erechim", "Passo Fundo"]);
+    expect(filtrarAgenda(proximas, { cidade: "Santa Maria", curso: "aph-sbv", mes: "2027-06" })).toHaveLength(1);
+  });
+
+  it("o resumo da agenda mostra as 3 próximas turmas válidas", () => {
+    expect(proximas.slice(0, 3).map((t) => t.id)).toEqual(["puncao-coleta-poa-2027-01", "aph-sbv-tapejara-2027-01", "puncao-coleta-passo-fundo-2027-01"]);
+  });
+
+  it("mensagens de WhatsApp com contexto (curso, cidade, data, tipo de interesse)", () => {
+    expect(mensagemCurso("Punção e Coleta Venosa")).toBe("Olá! Gostaria de informações sobre o curso de Punção e Coleta Venosa.");
+    expect(MENSAGEM_CORPORATIVA).toContain("proposta");
+    const tapejara = proximas.find((t) => t.id === "aph-sbv-tapejara-2027-01")!;
+    expect(mensagemTurma(tapejara)).toBe("Olá! Gostaria de informações sobre a turma de APH e Suporte Básico de Vida em Tapejara, nos dias 22 e 24 de janeiro de 2027.");
+  });
+
+  it("nome padronizado: Punção e Coleta Venosa em todo o site", () => {
+    const dir = path.join(__dirname);
+    const fontes = fs.readdirSync(dir).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts"));
+    for (const f of fontes) expect(fs.readFileSync(path.join(dir, f), "utf8"), f).not.toMatch(/Coleta de Sangue/);
+  });
+
+  it("páginas de curso sem preço, vagas ou urgência artificial", () => {
+    const fonte = fs.readFileSync(path.join(__dirname, "pagina-curso.tsx"), "utf8") + fs.readFileSync(path.join(__dirname, "agenda.tsx"), "utf8");
+    expect(fonte).not.toMatch(/R\$|vagas (limitadas|disponíveis)|últimas vagas|inscrições abertas/i);
   });
 });
