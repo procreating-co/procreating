@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { CATEGORIAS, CURSOS, CURSOS_PUBLICADOS, type CategoriaId, type Curso } from "./dados";
+import { CATEGORIAS, CURSOS, CURSOS_PUBLICADOS, paginaPronta, type CategoriaId, type Curso } from "./dados";
 import { ROTULO_STATUS, acaoDaTurma, cursosNaAgenda, dataCurta, local, periodo, type Classificacao, type CursoNaAgenda } from "./cronograma";
-import { Acao, Marcador, Midia, Placa, PX, Revela, Seta, WRAP, rastrear } from "./primitivos";
+import { Acao, Marcador, Midia, Placa, PX, Revela, Seta, WRAP, irPara, rastrear } from "./primitivos";
 
 /** Áreas do filtro: só as que têm curso publicado. */
 const AREAS = CATEGORIAS.filter((a) => CURSOS_PUBLICADOS.some((c) => c.categoria === a.id));
@@ -22,7 +22,9 @@ function Situacao({ item, escuro }: { item: CursoNaAgenda; escuro: boolean }) {
     ["Próxima turma", periodo(t) ?? ""],
     ...(local(t) ? ([["Local", local(t)!]] as [string, string][]) : []),
     ["Situação", ROTULO_STATUS[t.status]],
-    ...(item.turmas.length > 1 ? ([["Outras datas", item.turmas.slice(1, 4).map((x) => dataCurta(x.startDate)).join(" · ")]] as [string, string][]) : []),
+    ...(item.turmas.length > 1
+      ? ([["Outras turmas", item.turmas.slice(1, 3).map((x) => [dataCurta(x.startDate), x.city].filter(Boolean).join(", ")).join(" · ")]] as [string, string][])
+      : []),
   ];
   return (
     <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
@@ -142,11 +144,18 @@ function Horizontal({ itens, ativo, ativar }: { itens: CursoNaAgenda[]; ativo: n
               <div className="mt-7 max-w-[520px] border-t border-white/15 pt-5">
                 <Situacao item={item} escuro />
               </div>
-              {acao && (
-                <Acao href={acao.href} className="mt-8" rotuloAcessivel={`${acao.rotulo}: ${curso.titulo}`} evento={["getesp_whatsapp", { curso: curso.id, local: "cursos" }]}>
-                  {acao.rotulo}
-                </Acao>
-              )}
+              <div className="mt-8 flex flex-wrap gap-3">
+                {acao && (
+                  <Acao href={acao.href} rotuloAcessivel={`${acao.rotulo}: ${curso.titulo}`} evento={["getesp_whatsapp", { curso: curso.id, local: "cursos" }]}>
+                    {acao.rotulo}
+                  </Acao>
+                )}
+                {paginaPronta(curso) && (
+                  <Acao href={`/site/getesp/cursos/${curso.id}`} tipo="contorno" rotuloAcessivel={`Ver detalhes: ${curso.titulo}`}>
+                    Ver detalhes
+                  </Acao>
+                )}
+              </div>
             </div>
           </li>
         );
@@ -221,6 +230,11 @@ function Vertical({ itens, aberto, abrir }: { itens: CursoNaAgenda[]; aberto: nu
                       {acao.rotulo}
                     </Acao>
                   )}
+                  {paginaPronta(curso) && (
+                    <a href={`/site/getesp/cursos/${curso.id}`} className="mt-4 flex min-h-11 items-center gap-2 text-[15px] font-semibold text-[var(--azul)] underline-offset-4 hover:underline">
+                      Ver detalhes do curso <Seta />
+                    </a>
+                  )}
                   <div className="mt-6 flex items-center justify-between text-[14px] font-medium text-[var(--azul)]">
                     <button type="button" disabled={i === 0} onClick={() => abrir(i - 1)} className="flex min-h-11 items-center gap-2 disabled:opacity-30">
                       <Seta direcao="esquerda" />
@@ -293,9 +307,16 @@ export function Cursos({ classificacao }: { classificacao: Classificacao }) {
           <div className="lg:col-span-4 lg:col-start-9">
             <p className="ge-corpo text-[var(--tinta-suave)]">Conheça os cursos da GETESP e consulte as próximas turmas.</p>
             {comTurmas > 0 && (
-              <p className="mt-2 text-[14px] font-medium text-[var(--vermelho)]">
-                {comTurmas === 1 ? "1 turma confirmada" : `${comTurmas} turmas confirmadas`}
-              </p>
+              <a
+                href="#agenda"
+                onClick={(e) => {
+                  e.preventDefault();
+                  irPara("agenda");
+                }}
+                className="mt-3 inline-flex min-h-11 items-center gap-2 text-[14.5px] font-semibold text-[var(--vermelho)] underline-offset-4 hover:underline"
+              >
+                {comTurmas === 1 ? "1 turma com data definida" : `${comTurmas} turmas com data definida`}: ver agenda <Seta />
+              </a>
             )}
           </div>
         </Revela>

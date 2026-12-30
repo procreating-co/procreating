@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { CERTIFICACAO, CURSOS, MIDIAS, type Midia as TMidia } from "./dados";
+import { CERTIFICACAO, CURSOS } from "./dados";
 import { linkWhatsapp } from "./cronograma";
-import { Acao, Linhas, Marcador, Midia, PX, Revela, WRAP } from "./primitivos";
+import { Acao, Linhas, Marcador, PX, Revela, WRAP } from "./primitivos";
 
 /** O que o aluno deve consultar sobre a certificação de cada curso (sem afirmar valores não documentados). */
-const ITENS = ["Tipo de certificado", "Instituição emissora", "Carga horária", "Critérios de emissão e avaliações, quando previstas"];
+const ITENS = ["Tipo de certificado", "Instituição emissora", "Carga horária", "Critérios de emissão", "Requisitos e avaliações, quando aplicáveis"];
 
 /** Documento REAL em perspectiva: inclina-se no espaço e assenta conforme a rolagem. */
 function Documento() {
@@ -29,55 +29,23 @@ function Documento() {
 }
 
 /**
- * Fotografia real de turma certificada: revelada por máscara, assenta em perspectiva leve e
- * desliza em parallax dentro da moldura. Um bloco vermelho deslocado dá profundidade.
- */
-function Fotografia({ foto }: { foto: TMidia }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["-7%", "7%"]);
-  const rotX = useTransform(scrollYProgress, [0, 0.45], [9, 0]);
-  const fundo = useTransform(scrollYProgress, [0, 1], ["6%", "-6%"]);
-  return (
-    <div ref={ref} className="[perspective:1800px]">
-      <motion.figure style={{ rotateX: rotX }} className="relative origin-bottom">
-        <div className="relative">
-          <motion.div aria-hidden="true" style={{ y: fundo }} className="absolute -bottom-5 -right-3 h-[70%] w-[62%] bg-[var(--vermelho)] sm:-bottom-8 sm:-right-8" />
-          <div className="ge-foto relative aspect-[10/7] overflow-hidden rounded-[2px] bg-[var(--azul-2)] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)]">
-            <div className="ge-foto-interno absolute inset-0">
-              <motion.div style={{ y }} className="absolute inset-x-0 -inset-y-[8%]">
-                <Midia midia={foto} sizes="(min-width: 1024px) 58vw, 100vw" />
-              </motion.div>
-            </div>
-          </div>
-        </div>
-        <figcaption className="mt-10 flex items-center gap-3 text-[13px] text-white/60">
-          <span aria-hidden="true" className="h-px w-8 bg-[var(--ouro)]" />
-          Registro real de uma turma GETESP com seus certificados.
-        </figcaption>
-      </motion.figure>
-    </div>
-  );
-}
-
-/**
  * 05 · Certificação. Com a reprodução real e autorizada de um certificado, o documento aparece em perspectiva.
  * Sem ela, nenhum certificado é desenhado: a composição mostra o que é informado por curso.
  * Condições por curso só aparecem quando documentadas em `CERTIFICACAO.porCurso` (nunca generalizadas).
  */
 export function Certificacao() {
   const porCurso = CURSOS.filter((c) => CERTIFICACAO.porCurso[c.id]);
-  const foto = MIDIAS.certificados;
+  const entregas = CERTIFICACAO.entregas.map((e) => ({ ...e, curso: CURSOS.find((c) => c.id === e.cursoId && c.publicado) })).filter((e) => e.curso);
   const consulta = linkWhatsapp("Olá! Gostaria de informações sobre a certificação dos cursos da GETESP.");
   return (
     <section id="certificacao" aria-labelledby="cert-t" className={`relative overflow-hidden bg-[var(--azul-3)] text-white ${PX} py-24 sm:py-32 lg:py-40`}>
       <div className={`${WRAP} grid gap-14 lg:grid-cols-12 lg:items-center lg:gap-x-8`}>
-        <div className={foto ? "lg:col-span-4 lg:self-center" : "lg:col-span-5"}>
+        <div className="lg:col-span-5">
           <Marcador />
           <Linhas id="cert-t" className="ge-t ge-h2" linhas={["Capacitação", "com certificado."]} />
           <Revela atraso={0.15}>
             <p className="ge-corpo mt-7 max-w-[44ch] text-white/75">
-              A GETESP oferece certificados nas capacitações que preveem emissão, conforme os critérios e a carga horária de cada curso.
+              A GETESP oferece certificação de acordo com os critérios de cada treinamento. Antes da inscrição, confirme com a equipe as condições do curso escolhido.
             </p>
             {consulta && (
               <Acao href={consulta} tipo="contorno" className="mt-10" evento={["getesp_whatsapp", { local: "certificacao" }]}>
@@ -87,28 +55,32 @@ export function Certificacao() {
           </Revela>
         </div>
 
-        {foto && (
-          <div className="lg:col-span-7 lg:col-start-6">
-            <Fotografia foto={foto} />
-          </div>
-        )}
-
-        <div className={foto ? "lg:col-span-12 lg:mt-10" : "lg:col-span-6 lg:col-start-7"}>
-          {CERTIFICACAO.documento ? (
-            <Documento />
-          ) : (
-            <Revela atraso={0.1}>
-              <p className="ge-rotulo text-white/55">O que consultar em cada curso</p>
-              <ol className={`mt-6 border-t border-white/12 ${foto ? "sm:grid sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4" : ""}`}>
-                {ITENS.map((item, i) => (
-                  <li key={item} className={`flex items-baseline gap-6 border-b border-white/12 py-6 ${foto ? "lg:flex-col lg:gap-4 lg:border-b-0 lg:py-8" : ""}`}>
-                    <span className="ge-num w-8 shrink-0 text-[14px] font-semibold text-[var(--ouro)]">{String(i + 1).padStart(2, "0")}</span>
-                    <span className={`ge-t !font-semibold !tracking-[-0.015em] ${foto ? "text-[clamp(1.15rem,1rem+0.5vw,1.4rem)] !leading-[1.2]" : "text-[clamp(1.25rem,1rem+0.8vw,1.75rem)]"}`}>{item}</span>
+        <div className="lg:col-span-6 lg:col-start-7">
+          {CERTIFICACAO.documento && <Documento />}
+          {entregas.length > 0 && (
+            <Revela atraso={0.1} className={CERTIFICACAO.documento ? "mt-14" : ""}>
+              <p className="ge-rotulo text-white/55">O que o aluno recebe</p>
+              <ul className="mt-6 border-t border-white/15">
+                {entregas.map((e) => (
+                  <li key={e.cursoId} className="grid gap-2 border-b border-white/15 py-7 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-8">
+                    <span className="ge-t text-[clamp(1.3rem,1.1rem+0.7vw,1.75rem)] !font-semibold !tracking-[-0.015em]">{e.curso!.titulo}</span>
+                    <span className="text-[16px] font-medium text-[var(--ouro)] sm:text-right">{e.texto}</span>
                   </li>
                 ))}
-              </ol>
+              </ul>
             </Revela>
           )}
+          <Revela atraso={0.15} className="mt-14">
+            <p className="ge-rotulo text-white/55">Para confirmar em cada curso</p>
+            <ol className="mt-5 grid gap-x-8 sm:grid-cols-2">
+              {ITENS.map((item, i) => (
+                <li key={item} className="flex items-baseline gap-4 border-b border-white/10 py-4 text-[15.5px] text-white/85">
+                  <span className="ge-num w-6 shrink-0 text-[13px] font-semibold text-white/45">{String(i + 1).padStart(2, "0")}</span>
+                  {item}
+                </li>
+              ))}
+            </ol>
+          </Revela>
         </div>
 
         {porCurso.length > 0 && (

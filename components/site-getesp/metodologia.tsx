@@ -129,10 +129,10 @@ export function Metodologia() {
       <div className={`${WRAP} grid gap-8 lg:grid-cols-12 lg:items-end`}>
         <div className="lg:col-span-8">
           <Marcador />
-          <Linhas id="metodo-t" className="ge-t ge-h2" linhas={["Teoria, prática", "e simulações."]} />
+          <Linhas id="metodo-t" className="ge-t ge-h2" linhas={["O aprendizado vai", "além da teoria."]} />
         </div>
         <Revela atraso={0.15} className="lg:col-span-4">
-          <p className="ge-corpo max-w-[40ch] text-white/75">Treinamentos com conteúdos técnicos, equipamentos e atividades práticas que aproximam o aprendizado das situações de atendimento.</p>
+          <p className="ge-corpo max-w-[40ch] text-white/75">Equipamentos, simulações e atividades práticas que aproximam os alunos dos desafios da atuação em saúde.</p>
         </Revela>
       </div>
 

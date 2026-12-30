@@ -1,6 +1,7 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef, type CSSProperties } from "react";
 import { MIDIAS, type Midia as TMidia } from "./dados";
 import { Marcador, Midia, PX, Revela, WRAP } from "./primitivos";
 
@@ -16,22 +17,61 @@ const POSICOES = [
 const formato = (m: TMidia, i: number) =>
   m.formato === "retrato" ? POSICOES[i % 5].replace(/aspect-\[[^\]]+\]/, "aspect-[3/4]") : m.formato === "paisagem" ? POSICOES[i % 5].replace(/aspect-\[[^\]]+\]/, "aspect-[4/3]") : POSICOES[i % 5];
 
-/** 06 · Experiências reais. Só fotos, vídeos e depoimentos reais e autorizados; sem nenhum, o bloco não existe. */
+/**
+ * Registro de abertura: grande, sangrando até a borda direita, com parallax dentro da moldura e um bloco
+ * vermelho deslocado que dá profundidade.
+ */
+function Destaque({ m }: { m: TMidia }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
+  const bloco = useTransform(scrollYProgress, [0, 1], ["10%", "-10%"]);
+  return (
+    <figure ref={ref} className="relative lg:-mr-[max(3rem,calc((100vw-1360px)/2))]">
+      <div className="relative">
+        <motion.div aria-hidden="true" style={{ y: bloco }} className="absolute -left-3 -top-5 h-[52%] w-[38%] bg-[var(--vermelho)] sm:-left-5 sm:-top-7 lg:-left-7 lg:-top-9" />
+        <div className="ge-foto relative aspect-[10/7] overflow-hidden bg-[var(--azul-2)] lg:aspect-[16/10]">
+          <div className="ge-foto-interno absolute inset-0">
+            <motion.div style={{ y }} className="absolute inset-x-0 -inset-y-[7%]">
+              <Midia midia={m} sizes="(min-width: 1024px) 66vw, 100vw" />
+            </motion.div>
+          </div>
+        </div>
+      </div>
+      {m.legenda && (
+        <figcaption className="mt-5 flex items-center gap-3 text-[13.5px] text-[var(--tinta-suave)]">
+          <span aria-hidden="true" className="h-px w-8 bg-[var(--ouro)]" />
+          {m.legenda}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+/** 07 · Experiências dos alunos. Só fotos, vídeos e depoimentos reais e autorizados; sem nenhum, o bloco não existe. */
 export function Experiencias() {
-  const fotos = MIDIAS.galeria;
+  const [primeira, ...fotos] = MIDIAS.galeria;
   const depoimentos = MIDIAS.depoimentos;
-  if (fotos.length === 0 && depoimentos.length === 0) return null;
+  if (!primeira && depoimentos.length === 0) return null;
   return (
     <section id="experiencias" aria-labelledby="exp-t" className={`bg-white ${PX} py-24 sm:py-28 lg:py-36`}>
       <div className={WRAP}>
-        <Revela as="header">
-          <Marcador />
-          <h2 id="exp-t" className="ge-t ge-h2 max-w-[16ch] text-[var(--tinta)]">
-            Veja nossos treinamentos.
-          </h2>
-          <p className="ge-corpo mt-6 max-w-[46ch] text-[var(--tinta-suave)]">Registros de aulas, simulações e capacitações realizadas pela GETESP.</p>
-        </Revela>
-        <ul className="mt-14 grid gap-5 lg:grid-cols-12 lg:gap-x-6 lg:gap-y-10">
+        <div className="grid gap-14 lg:grid-cols-12 lg:items-end lg:gap-x-8">
+          <Revela as="header" className="lg:col-span-4">
+            <Marcador />
+            <p className="ge-rotulo mb-5 text-[var(--tinta-suave)]">Registros de turmas</p>
+            <h2 id="exp-t" className="ge-t ge-h2 max-w-[14ch] text-[var(--tinta)]">
+              Conhecimento vivido na prática.
+            </h2>
+            <p className="ge-corpo mt-6 max-w-[40ch] text-[var(--tinta-suave)]">A GETESP em funcionamento: turmas, atividades práticas e certificados entregues, registrados nas capacitações.</p>
+          </Revela>
+          {primeira && (
+            <div className="lg:col-span-8">
+              <Destaque m={primeira} />
+            </div>
+          )}
+        </div>
+        {fotos.length > 0 && <ul className="mt-20 grid gap-5 lg:grid-cols-12 lg:gap-x-6 lg:gap-y-10">
           {fotos.map((m, i) => (
             <li key={m.src} className={`${formato(m, i).replace(/aspect-\[[^\]]+\]/, "")} ${i % 2 ? "ge-deriva" : ""}`}>
               <figure>
@@ -44,7 +84,7 @@ export function Experiencias() {
               </figure>
             </li>
           ))}
-        </ul>
+        </ul>}
         {depoimentos.length > 0 && (
           <ul className="mt-20 grid gap-6 lg:grid-cols-2">
             {depoimentos.map((d, i) => (

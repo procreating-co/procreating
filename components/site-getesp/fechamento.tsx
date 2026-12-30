@@ -26,44 +26,68 @@ const telefoneLegivel = (n: string) => {
 
 // ───────────────────────────── 08 · Empresas e instituições ─────────────────────────────
 
-/** Fundo que passa do azul ao vermelho ao entrar na tela (CSS, scroll-driven). */
+/** Processo dos treinamentos sob medida, conforme o diagnóstico (4.4). */
+const ETAPAS_B2B = [
+  { nome: "Diagnóstico", texto: "Identificação das necessidades e objetivos da instituição, junto com os gestores." },
+  { nome: "Planejamento", texto: "Definição do conteúdo, do formato e dos recursos conforme o perfil da equipe." },
+  { nome: "Capacitação", texto: "Treinamentos teóricos e práticos orientados à realidade das equipes." },
+];
+
+/** 09 · Treinamentos para empresas e instituições: cortina vermelha (CSS, scroll-driven) e o processo em três etapas. */
 export function Instituicoes() {
-  const destino = canal("Olá! Gostaria de informações sobre treinamentos para equipes e instituições.");
+  const destino = canal("Olá! Gostaria de solicitar uma proposta de treinamento em saúde para a equipe da minha instituição.");
   const foto = MIDIAS.instituicoes;
   return (
     <section id="instituicoes" aria-labelledby="inst-t" className="ge-inst relative overflow-hidden text-white">
-      <div className="grid lg:min-h-[86svh] lg:grid-cols-12">
+      <div className="grid lg:min-h-[92svh] lg:grid-cols-12">
         <div className={`${PX} flex flex-col justify-center py-24 sm:py-28 lg:col-span-6 lg:py-32 lg:pl-[max(3rem,calc((100vw-1360px)/2))] lg:pr-12`}>
-          <Revela className="w-full max-w-[600px]">
+          <Revela className="w-full max-w-[620px]">
             <Marcador branco />
-            <p className="ge-rotulo mb-5 text-white/80">Empresas e instituições</p>
-            <h2 id="inst-t" className="ge-t text-[clamp(2.4rem,1.3rem+3.6vw,5rem)] !leading-[0.95]">
-              Treinamentos para sua equipe.
+            <p className="ge-rotulo mb-5 text-white/80">Para hospitais, clínicas, empresas e instituições</p>
+            <h2 id="inst-t" className="ge-t text-[clamp(2.3rem,1.3rem+3.3vw,4.6rem)] !leading-[0.95]">
+              Treinamentos em saúde para sua instituição.
             </h2>
-            <p className="ge-corpo mt-7 max-w-[44ch] text-white/90">
-              Capacitações para empresas e instituições, conforme as modalidades oferecidas pela GETESP.
+            <p className="ge-corpo mt-7 max-w-[46ch] text-white/90">
+              Capacitações personalizadas para hospitais, clínicas, empresas e instituições, desenvolvidas de acordo com as necessidades e os desafios de cada equipe.
             </p>
+            <dl className="mt-9 grid max-w-[520px] gap-4 border-t border-white/25 pt-6 text-[15px]">
+              <div className="grid gap-1 sm:grid-cols-[120px_1fr] sm:gap-4">
+                <dt className="ge-rotulo !text-[11px] text-white/65">Onde</dt>
+                <dd className="text-white/90">Na própria instituição ou em local previamente definido.</dd>
+              </div>
+              <div className="grid gap-1 sm:grid-cols-[120px_1fr] sm:gap-4">
+                <dt className="ge-rotulo !text-[11px] text-white/65">Contratação</dt>
+                <dd className="text-white/90">Pontual ou em programa de educação continuada.</dd>
+              </div>
+            </dl>
             {destino && (
-              <Acao href={destino} tipo="branco" className="mt-10" evento={["getesp_whatsapp", { local: "instituicoes" }]}>
-                Solicitar informações
+              <Acao href={destino} tipo="branco" className="mt-10" evento={["getesp_corporativo", { local: "instituicoes" }]}>
+                Solicitar uma proposta para minha equipe
               </Acao>
             )}
           </Revela>
         </div>
-        <div className="ge-foto relative min-h-[300px] overflow-hidden sm:min-h-[420px] lg:col-span-6 lg:min-h-0">
-          <div className="ge-foto-interno absolute inset-0">
-            {foto ? (
-              <Midia midia={foto} sizes="(min-width: 1024px) 50vw, 100vw" />
-            ) : (
-              <div aria-hidden="true" className="ge-grade absolute inset-0 bg-[var(--vermelho-2)]">
-                <svg className="absolute inset-0 size-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 800">
-                  {[0, 1, 2, 3].map((k) => (
-                    <rect key={k} x={80 + k * 70} y={80 + k * 70} width={640 - k * 140} height={640 - k * 140} fill="none" stroke="#fff" strokeOpacity={0.14 + k * 0.1} />
-                  ))}
-                </svg>
+        <div className="relative overflow-hidden lg:col-span-6">
+          {foto ? (
+            <div className="ge-foto absolute inset-0">
+              <div className="ge-foto-interno absolute inset-0">
+                <Midia midia={foto} sizes="(min-width: 1024px) 50vw, 100vw" />
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div aria-hidden="true" className="ge-grade absolute inset-0 bg-[var(--vermelho-2)]" />
+          )}
+          <ol className={`relative ${PX} flex h-full flex-col justify-center gap-0 py-16 lg:py-24 lg:pl-16 lg:pr-[max(3rem,calc((100vw-1360px)/2))] ${foto ? "bg-[var(--vermelho-2)]/85" : ""}`}>
+            {ETAPAS_B2B.map((e, i) => (
+              <Revela as="li" key={e.nome} atraso={0.1 + i * 0.1} className="grid grid-cols-[auto_1fr] gap-x-6 border-t border-white/25 py-8 last:border-b">
+                <span className="ge-t ge-num text-[clamp(2.4rem,1.8rem+2vw,3.6rem)] !leading-[0.9] text-white/35">{String(i + 1).padStart(2, "0")}</span>
+                <span>
+                  <span className="ge-t block text-[clamp(1.4rem,1.1rem+0.9vw,2rem)]">{e.nome}</span>
+                  <span className="mt-2 block max-w-[40ch] text-[15.5px] leading-relaxed text-white/80">{e.texto}</span>
+                </span>
+              </Revela>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
@@ -87,8 +111,8 @@ export function Contato() {
               <Acao href={principal} evento={["getesp_whatsapp", { local: "contato" }]}>
                 Entrar em contato
               </Acao>
-              <Acao href="#cursos" tipo="contorno">
-                Ver os cursos
+              <Acao href="#agenda" tipo="contorno">
+                Ver a agenda
               </Acao>
             </div>
           </Revela>
@@ -99,6 +123,9 @@ export function Contato() {
             {C.telefone && <Linha rotulo="Telefone" valor={telefoneLegivel(C.telefone)} href={`tel:+${C.telefone}`} />}
             {C.email && <Linha rotulo="E-mail" valor={C.email} href={`mailto:${C.email}`} />}
             {C.endereco && <Linha rotulo="Endereço" valor={C.endereco} />}
+            {INSTITUICAO.redes.map((r) => (
+              <Linha key={r.url} rotulo={r.nome} valor={`@${r.url.replace(/\/$/, "").split("/").pop()}`} href={r.url} />
+            ))}
           </dl>
         </Revela>
       </div>
@@ -113,7 +140,7 @@ function Linha({ rotulo, valor, href }: { rotulo: string; valor: string; href?: 
       <dt className="ge-rotulo shrink-0 text-white/55">{rotulo}</dt>
       <dd className="text-right text-[17px]">
         {href ? (
-          <a href={href} className="ge-link" onClick={() => rastrear("getesp_whatsapp", { local: "contato-lista" })} {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+          <a href={href} className="ge-link" onClick={() => rastrear(rotulo === "WhatsApp" ? "getesp_whatsapp" : "getesp_contato", { local: "contato-lista", canal: rotulo })} {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
             {valor}
           </a>
         ) : (
@@ -131,16 +158,17 @@ export function Rodape({ nav, ano }: { nav: ItemNav[]; ano: string }) {
     <footer className={`bg-[var(--azul-3)] text-white ${PX} pb-10 pt-16 lg:pt-20`}>
       <div className={WRAP}>
         <div className="grid gap-12 border-b border-white/10 pb-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-4">
             <Marca tamanho="pequena" />
           </div>
-          <nav aria-label="Rodapé" className="lg:col-span-3 lg:col-start-7">
-            <ul className="space-y-3 text-[15px]">
+          <nav aria-label="Rodapé" className="lg:col-span-5 lg:col-start-5">
+            <ul className="grid grid-cols-2 gap-x-8 gap-y-3 text-[15px]">
               {nav.map((n) => (
                 <li key={n.href}>
                   <a
                     href={n.href}
                     onClick={(e) => {
+                      if (!n.href.startsWith("#")) return;
                       e.preventDefault();
                       irPara(n.href.slice(1));
                     }}
@@ -153,7 +181,7 @@ export function Rodape({ nav, ano }: { nav: ItemNav[]; ano: string }) {
             </ul>
           </nav>
           {(C.whatsapp || C.telefone || C.email) && (
-            <ul className="space-y-3 text-[15px] text-white/75 lg:col-span-3">
+            <ul className="space-y-3 text-[15px] text-white/75 lg:col-span-3 lg:col-start-10">
               {C.whatsapp && (
                 <li>
                   <a href={linkWhatsapp("Olá! Gostaria de informações sobre os cursos da GETESP.") ?? undefined} target="_blank" rel="noopener noreferrer" className="ge-link hover:text-white" onClick={() => rastrear("getesp_whatsapp", { local: "rodape" })}>
@@ -169,13 +197,9 @@ export function Rodape({ nav, ano }: { nav: ItemNav[]; ano: string }) {
                   </a>
                 </li>
               )}
-            </ul>
-          )}
-          {INSTITUICAO.redes.length > 0 && (
-            <ul className="space-y-3 text-[15px] lg:col-span-3">
               {INSTITUICAO.redes.map((r) => (
                 <li key={r.url}>
-                  <a href={r.url} target="_blank" rel="noopener noreferrer" className="ge-link text-white/75 hover:text-white">
+                  <a href={r.url} target="_blank" rel="noopener noreferrer" className="ge-link hover:text-white" onClick={() => rastrear("getesp_rede", { rede: r.nome })}>
                     {r.nome}
                   </a>
                 </li>

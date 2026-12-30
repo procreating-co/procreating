@@ -4,6 +4,7 @@ import { MotionConfig } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MIDIAS, TURMAS, equipePublicada } from "./dados";
 import { classificar, diaSP } from "./cronograma";
+import { Agenda } from "./agenda";
 import { Certificacao } from "./certificacao";
 import { Cursos } from "./cursos";
 import { Escola } from "./escola";
@@ -11,15 +12,17 @@ import { Contato, Instituicoes, Rodape, temCanal, type ItemNav } from "./fechame
 import { Hero } from "./hero";
 import { Metodologia } from "./metodologia";
 import { Equipe } from "./equipe";
+import { Faq } from "./faq";
+import { Marcelo } from "./marcelo";
 import { Experiencias } from "./pratica";
 import { useRevelar } from "./primitivos";
 import "./getesp.css";
 
 /**
- * Site institucional da GETESP (V5). Sem menu: a navegação é o scroll, os CTAs e o rodapé.
- * Ordem: hero → cursos e próximas turmas → a GETESP → estrutura e metodologia → certificação →
- * experiências (só com registros reais) → nossa equipe (só com apresentações validadas e fotos reais) →
- * empresas e instituições → contato (só com canal oficial) → rodapé.
+ * Site da GETESP (V8): catálogo de cursos com agenda. Sem menu: a navegação é o scroll, os CTAs e o rodapé.
+ * Ordem: hero → próximas turmas (agenda) → catálogo → metodologia → história → Marcelo e equipe (equipe só
+ * com perfis validados e fotos reais) → experiências (só registros reais) → certificação → empresas e
+ * instituições → perguntas frequentes → contato → rodapé.
  */
 export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string; classeFonte: string }) {
   // A página é regenerada de hora em hora; no navegador, o dia (São Paulo) é conferido de novo
@@ -36,13 +39,16 @@ export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string
   useRevelar(raiz);
 
   const nav: ItemNav[] = [
-    { href: "#cursos", rotulo: "Cursos e turmas" },
+    { href: "#agenda", rotulo: "Próximas turmas" },
+    { href: "#cursos", rotulo: "Cursos" },
+    { href: "#metodologia", rotulo: "Metodologia" },
     { href: "#sobre", rotulo: "A GETESP" },
-    { href: "#metodologia", rotulo: "Estrutura e metodologia" },
-    { href: "#certificacao", rotulo: "Certificação" },
+    { href: "#marcelo", rotulo: "Marcelo Gomes" },
+    ...(equipePublicada().length > 0 ? [{ href: "#equipe", rotulo: "Professores" }] : []),
     ...(MIDIAS.galeria.length + MIDIAS.depoimentos.length > 0 ? [{ href: "#experiencias", rotulo: "Experiências" }] : []),
-    ...(equipePublicada().length > 0 ? [{ href: "#equipe", rotulo: "Nossa equipe" }] : []),
-    { href: "#instituicoes", rotulo: "Empresas e instituições" },
+    { href: "#certificacao", rotulo: "Certificação" },
+    { href: "#instituicoes", rotulo: "Para empresas" },
+    { href: "#perguntas", rotulo: "Perguntas frequentes" },
     ...(temCanal() ? [{ href: "#contato", rotulo: "Contato" }] : []),
   ];
 
@@ -54,13 +60,16 @@ export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string
       </a>
       <main id="conteudo" tabIndex={-1} className="outline-none">
         <Hero />
+        <Agenda classificacao={classificacao} />
         <Cursos classificacao={classificacao} />
-        <Escola />
         <Metodologia />
-        <Certificacao />
-        <Experiencias />
+        <Escola />
+        <Marcelo />
         <Equipe />
+        <Experiencias />
+        <Certificacao />
         <Instituicoes />
+        <Faq classificacao={classificacao} />
         <Contato />
       </main>
       <Rodape nav={nav} ano={hoje.slice(0, 4)} />

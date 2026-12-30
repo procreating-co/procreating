@@ -80,13 +80,34 @@ export function partes(iso: string | null): DataPartes | null {
   return { dia, mes: MESES[m], mesLongo: MESES_LONGOS[m], ano };
 }
 
-/** "14 de março de 2027" ou "14 a 16 de março de 2027" ou "30 de março a 2 de abril de 2027". */
-export function periodo(t: Pick<Turma, "startDate" | "endDate">): string | null {
+const UM_DIA = 86_400_000;
+
+/** Dias de aula ("AAAA-MM-DD"): os específicos, se informados; senão o intervalo completo. */
+export function diasDaTurma(t: Pick<Turma, "startDate" | "endDate" | "dias">): string[] {
+  if (t.dias?.length) return [...t.dias].sort();
+  const a = diaDaTurma(t.startDate);
+  if (!a) return [];
+  const b = diaDaTurma(t.endDate) ?? a;
+  const out: string[] = [];
+  for (let d = new Date(`${a}T12:00:00Z`); diaSP(d) <= b && out.length < 31; d = new Date(d.getTime() + UM_DIA)) out.push(diaSP(d));
+  return out;
+}
+
+const juntar = (itens: string[]) => (itens.length < 2 ? itens.join("") : `${itens.slice(0, -1).join(", ")} e ${itens[itens.length - 1]}`);
+
+/**
+ * "14 de março de 2027" · "9 e 10 de janeiro de 2027" (dois dias seguidos ou dias específicos) ·
+ * "14 a 16 de março de 2027" · "30 de março a 2 de abril de 2027".
+ */
+export function periodo(t: Pick<Turma, "startDate" | "endDate"> & { dias?: string[] }): string | null {
   const a = partes(t.startDate);
   if (!a) return null;
   const b = partes(t.endDate);
   const dia = (p: DataPartes) => String(Number(p.dia));
   if (!b || (a.dia === b.dia && a.mes === b.mes && a.ano === b.ano)) return `${dia(a)} de ${a.mesLongo} de ${a.ano}`;
+  const dias = diasDaTurma(t);
+  const mesmoMes = a.mes === b.mes && a.ano === b.ano;
+  if (mesmoMes && (t.dias?.length || dias.length === 2)) return `${juntar(dias.map((d) => String(Number(d.slice(8)))))} de ${a.mesLongo} de ${a.ano}`;
   if (a.ano !== b.ano) return `${dia(a)} de ${a.mesLongo} de ${a.ano} a ${dia(b)} de ${b.mesLongo} de ${b.ano}`;
   if (a.mes !== b.mes) return `${dia(a)} de ${a.mesLongo} a ${dia(b)} de ${b.mesLongo} de ${a.ano}`;
   return `${dia(a)} a ${dia(b)} de ${a.mesLongo} de ${a.ano}`;
@@ -99,7 +120,7 @@ export function dataCurta(iso: string | null) {
 }
 
 export const ROTULO_STATUS: Record<StatusTurma, string> = {
-  confirmed: "Confirmado",
+  confirmed: "Data confirmada",
   open: "Inscrições abertas",
   planned: "Em planejamento",
   closed: "Encerrado",
@@ -118,6 +139,24 @@ export function mensagemConsulta(titulo: string, quando?: string | null) {
   return quando ? `Olá! Gostaria de informações sobre a turma de ${titulo} (${quando}).` : `Olá! Gostaria de saber sobre a próxima turma de ${titulo}.`;
 }
 
+/** "nos dias 9 e 10 de janeiro de 2027" · "no dia 10 de abril de 2027". */
+export function quandoFrase(t: Turma): string | null {
+  const p = periodo(t);
+  if (!p) return null;
+  return diasDaTurma(t).length > 1 ? `nos dias ${p}` : `no dia ${p}`;
+}
+
+/**
+ * Mensagem pronta para uma turma: o aluno não precisa explicar curso, cidade nem data.
+ * "Olá! Gostaria de informações sobre a turma de Punção e Coleta de Sangue em Porto Alegre, nos dias 9 e 10 de janeiro de 2027."
+ */
+export function mensagemTurma(t: Turma, cursos: Curso[] = CURSOS): string {
+  const titulo = tituloDe(t, cursos);
+  const onde = t.city ? ` em ${t.city}` : "";
+  const quando = quandoFrase(t);
+  return `Olá! Gostaria de informações sobre a turma de ${titulo}${onde}${quando ? `, ${quando}` : ""}.`;
+}
+
 export type Acao = { rotulo: string; href: string };
 
 /**
@@ -130,10 +169,36 @@ export type Acao = { rotulo: string; href: string };
 export function acaoDaTurma(t: Turma | null, curso: Curso, whatsapp: string | null = INSTITUICAO.contatos.whatsapp): Acao | null {
   if (t?.registrationUrl) return { rotulo: "Inscrever-se", href: t.registrationUrl };
   const confirmada = t && (t.status === "confirmed" || t.status === "open") && diaDaTurma(t.startDate);
-  const rotulo = confirmada ? "Ver informações" : "Consultar próxima turma";
+  const rotulo = confirmada ? "Consultar turma" : "Consultar próximas turmas";
   if (t?.contactUrl) return { rotulo, href: t.contactUrl };
-  const wa = linkWhatsapp(mensagemConsulta(t?.title ?? curso.titulo, confirmada && t ? periodo(t) : null), whatsapp);
+  const mensagem = confirmada && t ? mensagemTurma(t, [curso]) : mensagemConsulta(t?.title ?? curso.titulo);
+  const wa = linkWhatsapp(mensagem, whatsapp);
   return wa ? { rotulo, href: wa } : null;
+}
+
+// ───────────────────────────── Agenda (filtros) ─────────────────────────────
+
+export type FiltroAgenda = { cidade: string | null; curso: string | null };
+
+export const filtrarAgenda = (proximas: Turma[], f: FiltroAgenda) =>
+  proximas.filter((t) => (!f.cidade || t.city === f.cidade) && (!f.curso || t.courseId === f.curso));
+
+/** Opções únicas na ordem em que aparecem na agenda (a turma mais próxima primeiro). */
+export const cidadesDaAgenda = (proximas: Turma[]) => [...new Set(proximas.map((t) => t.city).filter((c): c is string => Boolean(c)))];
+export const cursosDaAgenda = (proximas: Turma[]) => [...new Set(proximas.map((t) => t.courseId))];
+
+/** Agrupa por mês ("AAAA-MM"), preservando a ordem cronológica. */
+export function porMes(turmas: Turma[]): { chave: string; mes: string; ano: string; turmas: Turma[] }[] {
+  const grupos: { chave: string; mes: string; ano: string; turmas: Turma[] }[] = [];
+  for (const t of turmas) {
+    const p = partes(t.startDate);
+    if (!p) continue;
+    const chave = `${p.ano}-${p.mes}`;
+    const g = grupos.find((x) => x.chave === chave);
+    if (g) g.turmas.push(t);
+    else grupos.push({ chave, mes: p.mesLongo, ano: p.ano, turmas: [t] });
+  }
+  return grupos;
 }
 
 /** Turma mais próxima de um curso. */
@@ -168,5 +233,10 @@ export function validarTurma(t: Turma, cursos: Curso[] = CURSOS): string[] {
   if ((t.status === "confirmed" || t.status === "open") && !t.startDate) erros.push(`${t.id}: turma confirmada sem data`);
   if (t.status === "open" && !t.registrationUrl && !t.contactUrl && !INSTITUICAO.contatos.whatsapp) erros.push(`${t.id}: inscrições abertas sem destino real`);
   if (!ISO_COMPLETO.test(t.updatedAt)) erros.push(`${t.id}: updatedAt precisa ser ISO completo`);
+  if (t.dias?.length) {
+    const ini = diaDaTurma(t.startDate);
+    const fim = diaDaTurma(t.endDate) ?? ini;
+    if (t.dias.some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d) || (ini && d < ini) || (fim && d > fim))) erros.push(`${t.id}: dias fora do intervalo da turma`);
+  }
   return erros;
 }

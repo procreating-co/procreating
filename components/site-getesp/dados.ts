@@ -51,6 +51,28 @@ export type Curso = {
    */
   publicado: boolean;
   pendencia?: string;
+  /**
+   * Conteúdo da página individual (`/site/getesp/cursos/[id]`). A página só é publicada quando TODOS os
+   * campos obrigatórios estiverem documentados pela GETESP (ver `paginaPronta`). Nada é preenchido por
+   * suposição: conteúdo programático, carga horária, requisitos e professores vêm do material oficial.
+   */
+  detalhes?: DetalhesCurso;
+};
+
+export type DetalhesCurso = {
+  apresentacao: string | null;
+  publico: string | null;
+  competencias: string[];
+  conteudo: string[];
+  metodologia: string | null;
+  cargaHoraria: string | null;
+  requisitos: string | null;
+  /** O que o aluno recebe ao concluir (ex.: "2 certificados e carteirinha de socorrista"). */
+  certificacao: string | null;
+  /** Ids de `EQUIPE` (só integrantes publicados aparecem). */
+  professores: string[];
+  midias: Midia[];
+  perguntas: { pergunta: string; resposta: string }[];
 };
 
 /**
@@ -80,6 +102,13 @@ export type Turma = {
   /** Link real de informações (ex.: WhatsApp com mensagem). Sem ele, usa o contato institucional. */
   contactUrl: string | null;
   featured: boolean;
+  /**
+   * Dias de aula quando NÃO são consecutivos ("AAAA-MM-DD"), ex.: 22 e 24. Sem isto, vale o intervalo
+   * de `startDate` a `endDate`.
+   */
+  dias?: string[];
+  /** Dúvida a confirmar com a GETESP. Turmas `planned` com pendência nunca aparecem como data definitiva. */
+  pendencia?: string;
   /** ISO da última conferência dos dados com a GETESP. */
   updatedAt: string;
 };
@@ -128,15 +157,25 @@ export const INSTITUICAO = {
     cidade: null as string | null,
   },
   /** Redes oficiais confirmadas: { nome: "Instagram", url: "https://instagram.com/..." }. */
-  redes: [] as { nome: string; url: string }[],
+  /** Instagram confirmado no banner real da GETESP e no próprio perfil (2026-12-30). */
+  redes: [{ nome: "Instagram", url: "https://www.instagram.com/getesp_cursos_treinamentos/" }] as { nome: string; url: string }[],
 };
 
 /**
  * PENDÊNCIAS INSTITUCIONAIS — nada disto aparece no site até confirmação do Marcelo:
- *  · Início da trajetória: o site antigo dizia 2008; uma apresentação pública fala em cursos desde 2010.
+ *  · Início da trajetória: o diagnóstico de 2026-12-30 cita "a história da empresa desde 2008" (1.2) e
+ *    "desde 2010" (2.3); o site antigo dizia 2008. Nenhum ano aparece até o Marcelo definir qual vale.
  *  · Números do planejamento: ~15 instrutores, 16 simuladores de RCP, turma de 42 alunos em Erechim.
  * Confirmados, entram em `INDICADORES` e o bloco "A GETESP" ganha a composição de números.
  */
+/** Página individual pronta para publicação: todos os campos essenciais documentados. */
+export const paginaPronta = (c: Pick<Curso, "publicado" | "detalhes">) => {
+  const d = c.detalhes;
+  return Boolean(
+    c.publicado && d && d.apresentacao && d.publico && d.cargaHoraria && d.certificacao && d.metodologia && d.conteudo.length > 0 && d.competencias.length > 0,
+  );
+};
+
 export const INDICADORES: { valor: string; rotulo: string }[] = [];
 
 // ───────────────────────────── Cursos ─────────────────────────────
@@ -227,17 +266,68 @@ export const CURSOS_PUBLICADOS = CURSOS.filter((c) => c.publicado);
 // ───────────────────────────── Turmas ─────────────────────────────
 
 /**
- * Nenhuma turma tem data completa confirmada até agora: os flyers recebidos trazem dia e mês sem ano.
- * Exemplo de preenchimento (não descomentar sem confirmação):
+ * AGENDA 2027 — informada pelo Marcelo no diagnóstico estratégico (pergunta 6.2, exportado em 2026-12-30).
  *
- * {
- *   id: "puncao-coleta-2027-03", courseId: "puncao-coleta", title: null, category: "procedimentos-pratica-clinica",
- *   description: null, startDate: "2027-03-14T08:00:00-03:00", endDate: "2027-03-14T17:00:00-03:00",
- *   city: "Porto Alegre", state: "RS", image: null, status: "confirmed", registrationUrl: null,
- *   contactUrl: null, featured: false, updatedAt: "2027-01-10T10:00:00-03:00",
- * },
+ * Como manter: acrescente, altere ou encerre turmas SÓ aqui; a agenda, o catálogo, o WhatsApp e os dados
+ * estruturados se atualizam sozinhos. Datas em ISO com fuso de São Paulo. O horário NÃO foi informado:
+ * por convenção as datas usam 00:00 e o site nunca mostra hora. Datas passadas saem da agenda sozinhas.
  */
-export const TURMAS: Turma[] = [];
+const dia = (d: string) => `${d}T00:00:00-03:00`;
+const turma = (
+  id: string,
+  courseId: string,
+  category: CategoriaId,
+  city: string,
+  inicio: string | null,
+  fim: string | null,
+  extra: Partial<Turma> = {},
+): Turma => ({
+  id,
+  courseId,
+  title: null,
+  category,
+  description: null,
+  startDate: inicio ? dia(inicio) : null,
+  endDate: fim ? dia(fim) : null,
+  city,
+  state: "RS",
+  image: null,
+  status: inicio ? "confirmed" : "planned",
+  registrationUrl: null,
+  contactUrl: null,
+  featured: false,
+  updatedAt: "2026-12-30T18:30:00-03:00",
+  ...extra,
+});
+
+const UE = "urgencia-emergencia" as const;
+const PC = "procedimentos-pratica-clinica" as const;
+
+export const TURMAS: Turma[] = [
+  turma("puncao-coleta-poa-2027-01", "puncao-coleta", PC, "Porto Alegre", "2027-01-09", "2027-01-10"),
+  turma("aph-sbv-tapejara-2027-01", "aph-sbv", UE, "Tapejara", "2027-01-22", "2027-01-24", {
+    dias: ["2027-01-22", "2027-01-24"],
+    // PENDENTE: o diagnóstico diz "22 e 24". Confirmar se as aulas são só nos dias 22 e 24 ou de 22 a 24.
+    pendencia: "Confirmar se as aulas acontecem somente em 22 e 24/01 ou durante todo o intervalo (22 a 24/01).",
+  }),
+  turma("puncao-coleta-passo-fundo-2027-01", "puncao-coleta", PC, "Passo Fundo", "2027-01-23", "2027-01-24"),
+  // PENDENTE: "27 e 28 de janeiro" foi informado dentro de "Março". Não publicar como data definitiva.
+  turma("aph-sbv-poa-2027", "aph-sbv", UE, "Porto Alegre", null, null, {
+    pendencia: "Data divergente: \"27 e 28 de janeiro\" listado na seção Março. Confirmar mês e dias.",
+  }),
+  turma("neonatal-pediatrica-poa-2027-04", "urgencia-neonatal-pediatrica", UE, "Porto Alegre", "2027-04-10", null),
+  turma("puncao-coleta-erechim-2027-04", "puncao-coleta", PC, "Erechim", "2027-04-17", "2027-04-18"),
+  turma("aph-sbv-passo-fundo-2027-04", "aph-sbv", UE, "Passo Fundo", "2027-04-24", "2027-04-25"),
+  turma("emergencias-clinicas-poa-2027-05", "emergencias-clinicas", UE, "Porto Alegre", "2027-05-15", null),
+  // PENDENTE: "05 e 06 – APH e SBV e Punção e Coleta – Santa Maria". Publicado como duas turmas na mesma
+  // data; confirmar se são capacitações independentes ou um combo (se combo, unir em uma turma só).
+  turma("aph-sbv-santa-maria-2027-06", "aph-sbv", UE, "Santa Maria", "2027-06-05", "2027-06-06", {
+    pendencia: "Confirmar se APH e SBV e Punção e Coleta em Santa Maria são turmas independentes ou um combo.",
+  }),
+  turma("puncao-coleta-santa-maria-2027-06", "puncao-coleta", PC, "Santa Maria", "2027-06-05", "2027-06-06", {
+    pendencia: "Confirmar se APH e SBV e Punção e Coleta em Santa Maria são turmas independentes ou um combo.",
+  }),
+];
 
 // ───────────────────────────── Metodologia, mídias, docentes ─────────────────────────────
 
@@ -255,19 +345,19 @@ export const MIDIAS = {
   /** Foto do bloco "A GETESP" (escola, sala de aula, equipe). */
   escola: null as Midia | null,
   instituicoes: null as Midia | null,
-  /**
-   * Foto real de uma turma com certificados (enviada pela equipe em 2026-12-20, pasta Desktop/getesp).
-   * Original preservado fora do repo; versão web otimizada em /public. Única foto real disponível até agora.
-   * Autorização de imagem dos participantes: a confirmar com a GETESP.
-   */
-  certificados: {
-    tipo: "imagem",
-    src: "/images/site-getesp/turma-certificados.jpg",
-    alt: "Alunos de uma turma da GETESP exibem seus certificados ao ar livre, ao lado de uma ambulância e do banner da GETESP.",
-    formato: "paisagem",
-  } as Midia | null,
+  /** Foto profissional do Marcelo para o bloco "Experiência compartilhada". `null`: composição tipográfica. */
+  marcelo: null as Midia | null,
   /** Galeria "A GETESP na prática" (aulas, instrutores, equipamentos). Vazia: o bloco não aparece. */
-  galeria: [] as Midia[],
+  galeria: [
+    {
+      // Enviada pela equipe em 2026-12-20 (Desktop/getesp). Uso de imagem: "sem restrições" (diagnóstico 6.5).
+      tipo: "imagem",
+      src: "/images/site-getesp/turma-certificados.jpg",
+      alt: "Alunos de uma turma da GETESP exibem seus certificados ao ar livre, ao lado de uma ambulância e do banner da GETESP.",
+      legenda: "Turma GETESP com seus certificados.",
+      formato: "paisagem",
+    },
+  ] as Midia[],
 };
 
 // ───────────────────────────── Equipe ─────────────────────────────
@@ -326,6 +416,14 @@ export const CERTIFICACAO = {
   documento: null as Midia | null,
   /** Por curso (id do curso → condições). Vazio: nada é afirmado sobre carga horária ou critérios. */
   porCurso: {} as Record<string, Certificado>,
+  /**
+   * O que o aluno recebe, conforme o Marcelo no diagnóstico (4.3, 2026-12-30). Sem emissor nem
+   * reconhecimento oficial: isso só entra com documentação.
+   */
+  entregas: [
+    { cursoId: "aph-sbv", texto: "2 certificados e a carteirinha de socorrista" },
+    { cursoId: "puncao-coleta", texto: "1 certificado" },
+  ] as { cursoId: string; texto: string }[],
 };
 
 // ───────────────────────────── Endereços ─────────────────────────────
