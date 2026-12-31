@@ -3,12 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { LinkTexto } from "./base";
 import { PX, WRAP } from "./estilo";
-import { AcoesTurma, BarraReserva, Faltam, Reservar } from "./acoes";
-import { LinhaTurma } from "./agenda";
+import { AcoesTurma, BarraInscricao, ConsultarInscricao, Faltam } from "./acoes";
+import { LinhaTurma } from "./busca";
 import { CERTIFICACAO, CURSOS, ROTA, equipePublicada, type Turma } from "./dados";
 import { classificar, dataLinha, local, periodo, proximaEdicao, situacao, urlCidade, urlCurso, urlTurma } from "./cronograma";
 import { cidadePorNome, TURMAS } from "./dados";
-import { Gesto } from "./gesto";
 import { DataTurma } from "./transicao";
 
 function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
@@ -40,11 +39,11 @@ export function PaginaTurma({ turma: t, hoje }: { turma: Turma; hoje: string }) 
 
   return (
     <>
-      <div className="ge-gelo">
+      <div className="ge-painel">
         <div className={`${WRAP} ${PX} py-12 lg:py-16`}>
           <nav aria-label="Trilha" className="text-[14px] ge-suave">
             <Link href={`${ROTA}/agenda`} className="hover:underline">
-              Agenda
+              Turmas
             </Link>{" "}
             /{" "}
             <Link href={urlCurso(curso)} className="hover:underline">
@@ -69,7 +68,7 @@ export function PaginaTurma({ turma: t, hoje }: { turma: Turma; hoje: string }) 
             </div>
             {aberta && (
               <div className="flex flex-col items-start gap-4">
-                <Reservar turma={t} className="min-w-[14rem]" />
+                <ConsultarInscricao turma={t} className="min-w-[14rem]" />
                 <p className="ge-legenda max-w-[28ch]">Abre o WhatsApp com curso, cidade e data já escritos.</p>
               </div>
             )}
@@ -79,7 +78,7 @@ export function PaginaTurma({ turma: t, hoje }: { turma: Turma; hoje: string }) 
 
       <div className={`${WRAP} ${PX} pb-24 pt-6`}>
         {fase === "realizada" && (
-          <div className="my-8 rounded-lg border border-[var(--linha)] p-6 text-[16px]">
+          <div className="my-8 border border-[var(--linha)] p-6 text-[16px]">
             Esta turma já aconteceu.{" "}
             {proxima ? (
               <>
@@ -134,13 +133,8 @@ export function PaginaTurma({ turma: t, hoje }: { turma: Turma; hoje: string }) 
         </Bloco>
 
         <Bloco titulo="O que você vai praticar">
-          <div className="flex items-start gap-6">
-            <Gesto curso={curso} vivo className="w-[96px] shrink-0" />
-            <div>
-              <p className="ge-t ge-largo text-[1.8rem]">{curso.verbo}</p>
-              {d?.apresentacao && <p className="mt-2">{d.apresentacao}</p>}
-            </div>
-          </div>
+          <p className="font-semibold">{curso.chamada}</p>
+          {d?.apresentacao && <p className="mt-2">{d.apresentacao}</p>}
           {d && d.conteudo.length > 0 && (
             <ul className="mt-6 list-disc space-y-1.5 pl-5">
               {d.conteudo.map((c) => (
@@ -158,7 +152,7 @@ export function PaginaTurma({ turma: t, hoje }: { turma: Turma; hoje: string }) 
               {d.investimento.parcelamento && <span className="ge-suave"> · {d.investimento.parcelamento}</span>}
             </p>
           ) : (
-            <p>O valor e as formas de pagamento desta turma são informados pela equipe na conversa de reserva. Marque “Valor e formas de pagamento” ao reservar e a pergunta já vai na mensagem.</p>
+            <p>O valor e as formas de pagamento desta turma são informados pela equipe na conversa de inscrição. Marque “Valor e formas de pagamento” ao consultar a inscrição e a pergunta já vai na mensagem.</p>
           )}
         </Bloco>
 
@@ -192,7 +186,7 @@ export function PaginaTurma({ turma: t, hoje }: { turma: Turma; hoje: string }) 
           <Bloco titulo="Registros da turma">
             <ul className="grid gap-4 sm:grid-cols-2">
               {t.registros.map((m) => (
-                <li key={m.src} className="relative aspect-[4/3] overflow-hidden rounded-md bg-[var(--gelo)]">
+                <li key={m.src} className="relative aspect-[4/3] overflow-hidden bg-[var(--painel)]">
                   <Image src={m.src} alt={m.alt} fill sizes="(min-width: 768px) 30vw, 90vw" className="object-cover" />
                 </li>
               ))}
@@ -203,15 +197,15 @@ export function PaginaTurma({ turma: t, hoje }: { turma: Turma; hoje: string }) 
         {outras.length > 0 && (
           <section className="mt-6 border-t border-[var(--linha)] pt-10">
             <h2 className="ge-t ge-h3">Outras turmas de {curso.curto}</h2>
-            <ol className="mt-4">
+            <ol className="mt-4 border-t border-[var(--tinta)]">
               {outras.map((x) => (
-                <LinhaTurma key={x.id} turma={x} transicao={false} />
+                <LinhaTurma key={x.id} turma={x} origem="turma" />
               ))}
             </ol>
           </section>
         )}
       </div>
-      {aberta && <BarraReserva turma={t} />}
+      {aberta && <BarraInscricao turma={t} />}
     </>
   );
 }

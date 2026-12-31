@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEven
 import { rastrear, useHoje } from "./base";
 import { PX } from "./estilo";
 import { AVISO_PRIVACIDADE_VERSAO, CURSOS, ROTA, SITE_URL, type Curso } from "./dados";
-import { EXTRAS_MENSAGEM, dataLinha, icsDaTurma, linkWhatsapp, mensagemAviso, mensagemReserva, textoFaltam, tituloDe, urlTurma, type Extra } from "./cronograma";
+import { EXTRAS_MENSAGEM, dataLinha, icsDaTurma, linkWhatsapp, mensagemAviso, mensagemInscricao, textoFaltam, tituloDe, urlTurma, type Extra } from "./cronograma";
 import type { Turma } from "./dados";
 
 // ───────────────────────────── Diálogo ─────────────────────────────
@@ -49,16 +49,16 @@ function Dialogo({ controle, titulo, children }: { controle: ReturnType<typeof u
   );
 }
 
-// ───────────────────────────── Reservar vaga: a mensagem montada ─────────────────────────────
+// ───────────────────────────── Consultar inscrição: a mensagem montada ─────────────────────────────
 
 /**
- * "Reservar vaga" abre um painel com a conversa já escrita. A pessoa marca o que ainda quer saber e
- * vê a mensagem mudar antes de abrir o WhatsApp. Abrir o WhatsApp NÃO reserva a vaga, e o painel diz isso.
+ * "Consultar inscrição" abre um painel com a conversa já escrita. A pessoa marca o que ainda quer saber
+ * e vê a mensagem mudar antes de abrir o WhatsApp. Abrir o WhatsApp NÃO garante a vaga, e o painel diz isso.
  */
-export function Reservar({ turma, className = "", rotulo = "Reservar vaga" }: { turma: Turma; className?: string; rotulo?: string }) {
+export function ConsultarInscricao({ turma, className = "", rotulo = "Consultar inscrição" }: { turma: Turma; className?: string; rotulo?: string }) {
   const d = useDialogo();
   const [extras, setExtras] = useState<Extra[]>([]);
-  const msg = mensagemReserva(turma, extras);
+  const msg = mensagemInscricao(turma, extras);
   const wa = linkWhatsapp(msg);
   if (!wa) return null;
   const alternar = (x: Extra) => setExtras((e) => (e.includes(x) ? e.filter((y) => y !== x) : [...e, x]));
@@ -68,20 +68,20 @@ export function Reservar({ turma, className = "", rotulo = "Reservar vaga" }: { 
         href={wa}
         target="_blank"
         rel="noopener noreferrer"
-        data-v="reservar"
+        data-v="acao"
         className={`ge-btn ${className}`}
         onClick={(e) => {
           // Sem JS o link abre o WhatsApp direto; com JS, o painel deixa montar a mensagem antes.
           e.preventDefault();
           d.abrir();
-          rastrear("getesp_reserve_open", { turma: turma.id });
+          rastrear("getesp_inscricao_open", { turma: turma.id });
         }}
       >
         {rotulo}
       </a>
-      <Dialogo controle={d} titulo="Reservar vaga">
+      <Dialogo controle={d} titulo="Consultar inscrição">
         <p className="mt-2 text-[15px] ge-suave">
-          {tituloDe(turma)} · {turma.city} · <span className="ge-estreito font-semibold text-[var(--noite)]">{dataLinha(turma)}</span>
+          {tituloDe(turma)} · {turma.city} · <span className="ge-estreito font-semibold text-[var(--tinta)]">{dataLinha(turma)}</span>
         </p>
         <fieldset className="mt-5">
           <legend className="text-[15px] font-semibold">Quer perguntar mais alguma coisa?</legend>
@@ -100,13 +100,13 @@ export function Reservar({ turma, className = "", rotulo = "Reservar vaga" }: { 
           href={wa}
           target="_blank"
           rel="noopener noreferrer"
-          data-v="reservar"
+          data-v="acao"
           className="ge-btn mt-5 w-full"
-          onClick={() => rastrear("getesp_whatsapp_click", { origem: "reserva", turma: turma.id, extras: extras.join(",") })}
+          onClick={() => rastrear("getesp_whatsapp_click", { origem: "inscricao", turma: turma.id, extras: extras.join(",") })}
         >
           Abrir no WhatsApp
         </a>
-        <p className="ge-legenda mt-3">Abrir o WhatsApp não garante a vaga: a equipe da GETESP confirma a reserva na conversa.</p>
+        <p className="ge-legenda mt-3">Abrir o WhatsApp não garante a vaga: a equipe da GETESP confirma a inscrição na conversa.</p>
       </Dialogo>
     </>
   );
@@ -143,7 +143,7 @@ const assinarPedidos = (aviso: () => void) => {
     window.removeEventListener("storage", aviso);
   };
 };
-/** Pedidos de aviso REGISTRADOS a partir deste aparelho (o círculo da matriz se preenche). */
+/** Pedidos de aviso REGISTRADOS a partir deste aparelho. */
 export const usePedidos = () => useSyncExternalStore(assinarPedidos, instantaneoPedidos, () => VAZIO);
 export const salvarPedido = (p: PedidoLocal) => {
   try {
@@ -182,14 +182,12 @@ export function PedirAviso({
   cidade: string | null;
   children?: ReactNode;
   className?: string;
-  estilo?: "botao" | "celula" | "link";
+  estilo?: "botao" | "link";
 }) {
   const d = useDialogo();
   const [estado, setEstado] = useState<Estado>({ fase: "form" });
   const [cidadeEscolhida, setCidadeEscolhida] = useState(cidade);
   const envio = useRef<string | null>(null);
-  const pedidos = usePedidos();
-  const registrado = cidade ? pedidos.some((p) => p.curso === curso.id && p.cidade === cidade) : false;
   const ids = { tel: useId(), nome: useId(), ok: useId() };
 
   const abrir = () => {
@@ -232,11 +230,7 @@ export function PedirAviso({
 
   const waAviso = linkWhatsapp(mensagemAviso(curso.titulo, cidadeEscolhida));
   const gatilho =
-    estilo === "celula" ? (
-      <button type="button" onClick={abrir} className={`ge-cel ${className}`} data-tem="0" data-pedido={registrado ? "1" : "0"} aria-label={`${curso.titulo} em ${cidade}: sem turma. ${registrado ? "Aviso já pedido." : "Pedir aviso."}`}>
-        <span className="ge-circ" aria-hidden="true" />
-      </button>
-    ) : estilo === "link" ? (
+    estilo === "link" ? (
       <button type="button" onClick={abrir} className={`ge-link text-left ${className}`}>
         {children ?? "Avise-me"}
       </button>
@@ -317,7 +311,7 @@ export function PedirAviso({
               </span>
             </label>
             {estado.fase === "erro" && (
-              <div role="alert" className="rounded-md bg-[var(--gelo)] p-4 text-[14.5px]">
+              <div role="alert" className="rounded-md bg-[var(--painel)] p-4 text-[14.5px]">
                 <p className="font-semibold">{estado.mensagem}</p>
                 {waAviso && !estado.campos && (
                   <p className="mt-2">
@@ -330,7 +324,7 @@ export function PedirAviso({
                 )}
               </div>
             )}
-            <button type="submit" disabled={estado.fase === "enviando" || !cidadeEscolhida} className="ge-btn w-full disabled:opacity-60" data-v="reservar">
+            <button type="submit" disabled={estado.fase === "enviando" || !cidadeEscolhida} className="ge-btn w-full disabled:opacity-60" data-v="acao">
               {estado.fase === "enviando" ? "Registrando…" : "Pedir aviso"}
             </button>
           </form>
@@ -400,10 +394,10 @@ export function AcoesTurma({ turma }: { turma: Turma }) {
   );
 }
 
-/** Barra inferior no celular com a turma em foco e "Reservar vaga". */
-export function BarraReserva({ turma }: { turma: Turma }) {
+/** Barra inferior no celular com a turma em foco e "Consultar inscrição". */
+export function BarraInscricao({ turma }: { turma: Turma }) {
   return (
-    <div className="ge-barra fixed inset-x-0 bottom-0 z-30 border-t border-[var(--linha)] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <div className="ge-barra fixed inset-x-0 bottom-0 z-30 border-t border-[var(--linha)] bg-[var(--papel)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <div className={`${PX} flex items-center justify-between gap-3 py-2.5`}>
         <p className="min-w-0 text-[13.5px] leading-tight">
           <span className="block truncate font-semibold">{CURSOS.find((c) => c.id === turma.courseId)?.curto}</span>
@@ -411,7 +405,7 @@ export function BarraReserva({ turma }: { turma: Turma }) {
             {turma.city} · <span className="ge-estreito">{dataLinha(turma)}</span>
           </span>
         </p>
-        <Reservar turma={turma} className="!min-h-[44px] shrink-0 !px-4" />
+        <ConsultarInscricao turma={turma} className="!min-h-[44px] shrink-0 !px-4" />
       </div>
     </div>
   );

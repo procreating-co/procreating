@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useCidade } from "./base";
 import { CIDADES, CURSOS } from "./dados";
 import { dataLinha, urlCidade, urlTurma } from "./cronograma";
 import type { Turma } from "./dados";
@@ -16,9 +15,8 @@ const RS = "M277.3 428.7L294.1 441.3L297.9 453.6L300.3 466.6L316.1 481L335.9 490
  * Não prende a rolagem e não usa serviço externo de mapas.
  */
 export function Mapa({ proximas }: { proximas: Turma[] }) {
-  const [cidadeVisita] = useCidade();
   const [ativa, setAtiva] = useState<string | null>(null);
-  const atual = ativa ?? cidadeVisita ?? CIDADES.find((c) => proximas.some((t) => t.city === c.nome))?.nome ?? null;
+  const atual = ativa ?? CIDADES.find((c) => proximas.some((t) => t.city === c.nome))?.nome ?? null;
   // Ordem da rota: primeira data de cada cidade.
   const rota = CIDADES.filter((c) => proximas.some((t) => t.city === c.nome)).sort(
     (a, b) => proximas.findIndex((t) => t.city === a.nome) - proximas.findIndex((t) => t.city === b.nome),
@@ -52,7 +50,7 @@ export function Mapa({ proximas }: { proximas: Turma[] }) {
                   onMouseEnter={() => setAtiva(c.nome)}
                   onFocus={() => setAtiva(c.nome)}
                   aria-current={atual === c.nome ? "true" : undefined}
-                  className="flex min-h-[56px] items-center justify-between gap-4 py-3 text-[18px] font-bold hover:text-[#2b4fb8] aria-[current=true]:text-[#2b4fb8]"
+                  className="flex min-h-[56px] items-center justify-between gap-4 py-3 text-[18px] font-bold hover:underline aria-[current=true]:underline"
                 >
                   {c.nome}
                   <span className="text-[14px] font-semibold ge-suave">{n === 0 ? "sem turma programada" : `${n} ${n === 1 ? "turma" : "turmas"}`}</span>

@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useReduzido } from "./base";
 
 /**
- * Vídeo de fundo da primeira tela (atrás do compasso), quando houver registro REAL em `MIDIAS.heroVideo`:
- * sem som, em laço, `playsInline`, com poster; parado com movimento reduzido; botão discreto de pausa
- * (WCAG 2.2.2). Mídia provisória mostra "Imagem ilustrativa". Testado na V11 com um clipe temporário.
+ * Vídeo documental do hero, quando houver registro REAL em `MIDIAS.heroVideo`: sem som, em laço,
+ * `playsInline`, com poster; parado com movimento reduzido; botão de pausa (WCAG 2.2.2).
+ * Mídia provisória mostra "Imagem ilustrativa": banco de imagens nunca passa por registro da GETESP.
  */
 export function VideoFundo({ src, poster, provisorio }: { src: string; poster: string; provisorio: boolean; credito?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
@@ -38,7 +38,7 @@ export function VideoFundo({ src, poster, provisorio }: { src: string; poster: s
   };
   return (
     <>
-      <video ref={ref} className="absolute inset-0 z-[1] size-full object-cover opacity-30" src={falhou ? undefined : src} poster={poster} muted loop playsInline autoPlay={!reduzido} preload="metadata" aria-hidden="true" />
+      <video ref={ref} className="ge-hero-video" src={falhou ? undefined : src} poster={poster} muted loop playsInline autoPlay={!reduzido} preload="metadata" aria-hidden="true" />
       {!falhou && (
         <button type="button" onClick={alternar} aria-label={tocando ? "Pausar vídeo de fundo" : "Reproduzir vídeo de fundo"} className="ge-video-pausa">
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
@@ -46,7 +46,7 @@ export function VideoFundo({ src, poster, provisorio }: { src: string; poster: s
           </svg>
         </button>
       )}
-      {provisorio && <span className="absolute bottom-4 left-4 z-[3] text-[11px] font-semibold text-[var(--suave)]">Imagem ilustrativa</span>}
+      {provisorio && <span className="absolute bottom-6 right-20 z-[4] text-[11px] font-semibold text-white/70">Imagem ilustrativa</span>}
     </>
   );
 }

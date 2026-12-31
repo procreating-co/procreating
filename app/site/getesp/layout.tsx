@@ -6,13 +6,13 @@ import { SITE_URL } from "@/components/site-getesp/dados";
 import "@/components/site-getesp/getesp.css";
 
 /**
- * Estrutura comum de /site/getesp (V12): uma família só, Archivo variável (peso e largura), o
- * cabeçalho fixo com os quatro destinos e o rodapé. Vale para todas as páginas e para o 404.
+ * Estrutura comum de /site/getesp (V13): uma família só, Archivo variável (peso e largura), o
+ * cabeçalho das páginas internas (a inicial não tem menu) e o rodapé. Vale para todas as páginas e para o 404.
  */
 const archivo = Archivo({ subsets: ["latin"], variable: "--font-ge", display: "swap", axes: ["wdth"] });
 
 export const metadata: Metadata = { metadataBase: new URL(SITE_URL) };
-export const viewport: Viewport = { themeColor: "#071A40" };
+export const viewport: Viewport = { themeColor: "#101820" };
 
 export default function LayoutGetesp({ children }: { children: ReactNode }) {
   return (

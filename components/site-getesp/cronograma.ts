@@ -275,6 +275,9 @@ export function dataLinha(t: Pick<Turma, "startDate" | "endDate" | "dias">, anoR
   return `${d(a)}–${d(b)} ${a.mesLongo}${ano}`;
 }
 
+/** Data das listas, sempre com ano: "09–10 janeiro 2027". */
+export const dataLista = (t: Pick<Turma, "startDate" | "endDate" | "dias">) => dataLinha(t, "sempre-com-ano");
+
 // ───────────────────────────── V12 · Turma como produto ─────────────────────────────
 
 /** Turmas que têm página própria: qualquer turma com data válida (inclusive as já realizadas). */
@@ -313,25 +316,7 @@ export function textoFaltam(t: Turma, hoje: string): string | null {
 /** Próxima turma do mesmo curso depois de `t` (para páginas de turmas já realizadas). */
 export const proximaEdicao = (t: Turma, proximas: Turma[]) => proximas.find((x) => x.courseId === t.courseId && x.id !== t.id) ?? null;
 
-// ───────────────────────────── V12 · Matriz curso × cidade ─────────────────────────────
-
-export type Celula = { cidade: Cidade; turmas: Turma[] };
-export type LinhaMatriz = { curso: Curso; celulas: Celula[] };
-
-/** A temporada inteira: cada curso publicado × cada cidade atendida, com as turmas futuras em ordem. */
-export function matriz(proximas: Turma[], cursos: Curso[] = CURSOS_PUBLICADOS, cidades: Cidade[] = CIDADES): LinhaMatriz[] {
-  return cursos.map((curso) => ({
-    curso,
-    celulas: cidades.map((cidade) => ({ cidade, turmas: proximas.filter((t) => t.courseId === curso.id && t.city === cidade.nome) })),
-  }));
-}
-
-/** Combinações com e sem turma (a auditoria contou 9 com data e 21 sem). */
-export function contagemMatriz(m: LinhaMatriz[]) {
-  const celulas = m.flatMap((l) => l.celulas);
-  const com = celulas.filter((c) => c.turmas.length > 0).length;
-  return { com, sem: celulas.length - com };
-}
+// ───────────────────────────── Distâncias e alternativas ─────────────────────────────
 
 /** Distância em km (haversine) entre duas cidades. */
 export function distanciaKm(a: Pick<Cidade, "lat" | "lon">, b: Pick<Cidade, "lat" | "lon">) {
@@ -343,7 +328,7 @@ export function distanciaKm(a: Pick<Cidade, "lat" | "lon">, b: Pick<Cidade, "lat
 export type Escolha = { cidade: string | null; curso: string | null };
 
 /**
- * O filtro nunca muda sozinho (auditoria, p. 12). Sem turma na combinação, o site mostra três saídas:
+ * Sem turma na combinação procurada, o site mostra saídas em vez de um beco:
  * a cidade mais próxima com data para o mesmo curso, outro curso na mesma cidade e o pedido de aviso.
  */
 export function alternativas(proximas: Turma[], e: Escolha) {
@@ -359,12 +344,71 @@ export function alternativas(proximas: Turma[], e: Escolha) {
   return { maisProxima, naCidade };
 }
 
-export const filtrar = (proximas: Turma[], e: Escolha) =>
-  proximas.filter((t) => (!e.cidade || t.city === e.cidade) && (!e.curso || t.courseId === e.curso));
+// ───────────────────────────── V13 · Busca única ─────────────────────────────
 
-/** A cidade escolhida vem primeiro (sem esconder as demais): "a cidade acompanha a visita". */
-export const priorizar = (turmas: Turma[], cidade: string | null) =>
-  cidade ? [...turmas.filter((t) => t.city === cidade), ...turmas.filter((t) => t.city !== cidade)] : turmas;
+/** Sem acento e em minúsculas: "Punção" e "puncao" são a mesma busca. */
+export const normalizar = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/**
+ * Como as pessoas chamam cada curso. Só sinônimos do próprio procedimento: "primeiros socorros"
+ * leva ao curso pediátrico, não ao APH, para a busca nunca prometer o que o curso não é.
+ */
+export const SINONIMOS_CURSO: Record<string, string[]> = {
+  "aph-sbv": ["aph", "sbv", "pre-hospitalar", "pre hospitalar", "suporte basico de vida", "rcp", "reanimacao", "parada cardiaca", "compressao"],
+  "emergencias-clinicas": ["emergencia", "emergencias clinicas", "urgencia clinica"],
+  "urgencia-neonatal-pediatrica": ["neonatal", "pediatrica", "pediatria", "recem-nascido", "bebe"],
+  "puncao-coleta": ["puncao", "coleta", "venosa", "sangue", "acesso venoso", "flebotomia"],
+  "sala-de-vacinas": ["vacina", "vacinas", "vacinacao", "imunizacao"],
+  "primeiros-socorros-pediatricos": ["primeiros socorros", "socorros", "crianca", "escola"],
+};
+export const SINONIMOS_CIDADE: Record<string, string[]> = { "porto-alegre": ["poa"], "passo-fundo": ["pf"] };
+
+const VAZIAS = new Set(["de", "da", "do", "das", "dos", "e", "em", "a", "o", "na", "no", "para", "curso", "cursos", "turma", "turmas", "rs"]);
+
+export const termos = (busca: string) =>
+  normalizar(busca)
+    .split(/[^a-z0-9-]+/)
+    .filter((t) => t.length > 1 && !VAZIAS.has(t));
+
+const textoCurso = (c: Curso) => normalizar([c.titulo, c.curto, ...(SINONIMOS_CURSO[c.id] ?? [])].join(" "));
+const textoCidade = (c: Cidade) => normalizar([c.nome, ...(SINONIMOS_CIDADE[c.id] ?? [])].join(" "));
+
+export type ResultadoBusca = {
+  termo: string;
+  /** Turmas em que TODOS os termos aparecem (curso, cidade ou mês), em ordem cronológica. */
+  turmas: Turma[];
+  /** O curso e a cidade que a busca reconheceu, para oferecer saídas quando não há turma. */
+  curso: Curso | null;
+  cidade: Cidade | null;
+};
+
+/**
+ * Um campo só para curso, cidade ou mês: "Porto Alegre", "punção", "aph passo fundo", "abril".
+ * Toda a inteligência da antiga matriz continua aqui; a pessoa só vê a lista.
+ */
+export function buscarTurmas(proximas: Turma[], busca: string, cursos: Curso[] = CURSOS_PUBLICADOS, cidades: Cidade[] = CIDADES): ResultadoBusca {
+  const ts = termos(busca);
+  const termo = busca.trim();
+  if (!ts.length) return { termo, turmas: proximas, curso: null, cidade: null };
+  const texto = (t: Turma) => {
+    const c = cursos.find((x) => x.id === t.courseId);
+    const cid = cidades.find((x) => x.nome === t.city);
+    return [c ? textoCurso(c) : "", cid ? textoCidade(cid) : normalizar(t.city ?? ""), normalizar(partes(t.startDate)?.mesLongo ?? "")].join(" ");
+  };
+  const turmas = proximas.filter((t) => {
+    const x = texto(t);
+    return ts.every((p) => x.includes(p));
+  });
+  const reconhece = (alvo: string) => ts.some((p) => alvo.includes(p));
+  const cursosVistos = cursos.filter((c) => reconhece(textoCurso(c)));
+  const cidadesVistas = cidades.filter((c) => reconhece(textoCidade(c)));
+  return {
+    termo,
+    turmas,
+    curso: cursosVistos.length === 1 ? cursosVistos[0] : null,
+    cidade: cidadesVistas.length === 1 ? cidadesVistas[0] : null,
+  };
+}
 
 // ───────────────────────────── V12 · Mensagens e calendário ─────────────────────────────
 
@@ -379,12 +423,12 @@ export const EXTRAS_MENSAGEM = [
 export type Extra = (typeof EXTRAS_MENSAGEM)[number]["id"];
 
 /**
- * "A mensagem montada": pedido de reserva com curso, cidade e data, mais as dúvidas marcadas.
- * Abrir o WhatsApp NÃO reserva a vaga: a confirmação é da equipe.
+ * "A mensagem montada": consulta de inscrição com curso, cidade e data, mais as dúvidas marcadas.
+ * Abrir o WhatsApp NÃO garante a vaga: a confirmação é da equipe.
  */
-export function mensagemReserva(t: Turma, extras: Extra[] = [], cursos: Curso[] = CURSOS): string {
+export function mensagemInscricao(t: Turma, extras: Extra[] = [], cursos: Curso[] = CURSOS): string {
   const quando = quandoFrase(t);
-  const base = `Olá! Quero reservar uma vaga na turma de ${tituloDe(t, cursos)}${t.city ? ` em ${t.city}` : ""}${quando ? `, ${quando}` : ""}.`;
+  const base = `Olá! Gostaria de consultar a inscrição na turma de ${tituloDe(t, cursos)}${t.city ? ` em ${t.city}` : ""}${quando ? `, ${quando}` : ""}.`;
   const itens = EXTRAS_MENSAGEM.filter((x) => extras.includes(x.id)).map((x) => x.rotulo.toLowerCase());
   return itens.length ? `${base} Também quero saber: ${juntar(itens)}.` : base;
 }

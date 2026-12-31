@@ -24,7 +24,7 @@ export default function EscolasPage() {
         A GETESP capacita professores e funcionários na própria escola com o curso de{" "}
         <LinkTexto href={`${ROTA}/cursos/primeiros-socorros-pediatricos`}>Primeiros Socorros Pediátricos</LinkTexto>: atendimento inicial a emergências com bebês e crianças, com treinamento prático orientado.
       </p>
-      <section aria-labelledby="ge-lei" className="mt-14 max-w-[64ch] rounded-lg bg-[var(--gelo)] p-7 lg:p-9">
+      <section aria-labelledby="ge-lei" className="mt-14 max-w-[64ch] bg-[var(--painel)] p-7 lg:p-9">
         <h2 id="ge-lei" className="text-[19px] font-bold">
           A Lei Lucas
         </h2>

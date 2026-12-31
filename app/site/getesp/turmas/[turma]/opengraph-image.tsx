@@ -16,14 +16,14 @@ export default async function Imagem({ params }: { params: Promise<{ turma: stri
   const curso = t ? CURSOS.find((c) => c.id === t.courseId) : null;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#EEF2F8", color: "#071A40" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#101820", color: "#F6F6F3" }}>
         <div style={{ display: "flex", fontSize: 34, fontWeight: 700, letterSpacing: -1 }}>GETESP</div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", fontSize: 116, fontWeight: 700, letterSpacing: -4, lineHeight: 1 }}>{t ? dataLinha(t) : ""}</div>
           <div style={{ display: "flex", fontSize: 52, fontWeight: 700, marginTop: 24, letterSpacing: -1.5 }}>{curso?.titulo ?? "Curso GETESP"}</div>
-          <div style={{ display: "flex", fontSize: 40, marginTop: 10, color: "#475270" }}>{t ? `${t.city} / ${t.state}` : ""}</div>
+          <div style={{ display: "flex", fontSize: 40, marginTop: 10, color: "#D8DADC" }}>{t ? `${t.city} / ${t.state}` : ""}</div>
         </div>
-        <div style={{ display: "flex", height: 10, width: 180, background: "#6C8CF0", borderRadius: 5 }} />
+        <div style={{ display: "flex", height: 10, width: 180, background: "#B20D18", borderRadius: 0 }} />
       </div>
     ),
     size,

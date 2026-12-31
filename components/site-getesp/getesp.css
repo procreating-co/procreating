@@ -1,192 +1,191 @@
 /*
- * GETESP · /site/getesp — V12 · "O gesto" (auditoria e direção criativa de 2026-12-31)
+ * GETESP · /site/getesp — V13 · redução editorial (revisão da direção criativa de 2026-12-31)
  *
- * Cor: azul-noite (texto e rodapé), branco (fundo), gelo (consulta: agenda e ficha da turma),
- *      nitrila (o azul da luva: gesto e seleção, sempre com texto azul-noite), vermelho sinal
- *      (SOMENTE ações: reservar e enviar; nunca fundo de seção). Sem âmbar, sem gradientes.
- * Tipo: só Archivo variável. A largura é informação: estreita para datas e comparação, normal para
- *       leitura, larga para o verbo de cada curso.
- * Ritmo: 110 compressões por minuto → ciclo de 545 ms. 136 ms toque e foco · 273 ms filtro ·
- *        545 ms agenda → turma. O botão desce rápido e volta devagar, como o tórax.
- * Nada fica invisível esperando rolagem: o conteúdo existe desde o primeiro quadro (impressão,
- * capturas e leitores de tela). Movimento só responde a uma ação ou demonstra um gesto.
+ * Cor: quatro tons e uma só cor de ação.
+ *      tinta #101820 (texto, hero e rodapé) · papel #F6F6F3 (fundo) · cinza #D8DADC (linhas e painéis)
+ *      vermelho GETESP #B20D18 (SOMENTE ações; nunca fundo de seção). Sem azul, sem gradientes de cor.
+ *      O contraste vem do hero escuro contra o resto da página clara.
+ * Tipo: só Archivo variável. Estreita para datas, normal para leitura.
+ * Movimento: entrada do título com máscara tipográfica (só no carregamento), o hero recua em escala ao
+ *      rolar (onde o navegador suporta). Nada fica invisível esperando rolagem; movimento reduzido
+ *      desliga tudo.
  */
 @layer components {
   .ge {
-    --noite: #071a40;
-    --branco: #ffffff;
-    --gelo: #eef2f8;
-    --nitrila: #6c8cf0;
-    --sinal: #c00000;
-    --sinal-2: #a30000;
-    --suave: #475270; /* 7,6:1 no branco · 7:1 no gelo */
-    --linha: rgb(7 26 64 / 0.14);
-    --t1: 136ms;
-    --t2: 273ms;
-    --t3: 545ms;
+    --tinta: #101820;
+    --papel: #f6f6f3;
+    --cinza: #d8dadc;
+    --sinal: #b20d18;
+    --sinal-2: #940a13;
+    --painel: #ececea; /* cinza a 45% sobre o papel: o mesmo tom, mais leve */
+    --suave: #4c535b; /* 7,4:1 no papel */
+    --linha: var(--cinza);
+    --t1: 140ms;
+    --t2: 280ms;
+    --t3: 560ms;
     --desce: cubic-bezier(0.55, 0, 1, 0.45);
     --volta: cubic-bezier(0.16, 1, 0.3, 1);
     font-family: var(--font-ge), ui-sans-serif, system-ui, sans-serif;
     font-stretch: 100%;
-    background: var(--branco);
-    color: var(--noite);
+    background: var(--papel);
+    color: var(--tinta);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     min-height: 100dvh;
   }
 
   /* ───────── Tipografia ───────── */
-  .ge-t { font-weight: 700; letter-spacing: -0.03em; line-height: 0.98; text-wrap: balance; }
-  .ge-h1 { font-size: clamp(2.7rem, 1.2rem + 4.9vw, 6rem); line-height: 0.94; letter-spacing: -0.04em; }
-  .ge-h2 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.6rem); }
-  .ge-h3 { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.9rem); line-height: 1.05; letter-spacing: -0.02em; }
-  .ge-largo { font-stretch: 125%; letter-spacing: -0.035em; }
+  .ge-t { font-weight: 700; letter-spacing: -0.03em; line-height: 1; text-wrap: balance; }
+  .ge-h1 { font-size: clamp(2.8rem, 1.1rem + 5.4vw, 6.6rem); line-height: 0.96; letter-spacing: -0.04em; }
+  .ge-h2 { font-size: clamp(2rem, 1.3rem + 2.5vw, 3.5rem); line-height: 1.02; }
+  .ge-h3 { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.85rem); line-height: 1.08; letter-spacing: -0.02em; }
   .ge-estreito { font-stretch: 75%; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
   .ge-corpo { font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem); line-height: 1.6; }
   .ge-suave { color: var(--suave); }
   .ge-legenda { font-size: 13px; line-height: 1.45; color: var(--suave); }
+  .ge-rotulo { font-size: 12.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 
   /* ───────── Foco e acessibilidade ───────── */
-  .ge :focus-visible { outline: 2px solid var(--noite); outline-offset: 3px; box-shadow: 0 0 0 5px rgb(108 140 240 / 0.45); border-radius: 4px; }
+  .ge :focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; border-radius: 4px; }
   .ge-escuro :focus-visible { outline-color: #fff; }
   .ge-pular {
     position: absolute; left: 12px; top: 12px; z-index: 100; transform: translateY(-180%);
-    background: var(--noite); color: #fff; padding: 12px 18px; font-weight: 600; border-radius: 6px;
+    background: var(--tinta); color: #fff; padding: 12px 18px; font-weight: 600; border-radius: 6px;
     transition: transform var(--t2) var(--volta);
   }
   .ge-pular:focus { transform: none; }
   .ge-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* ───────── Botões: um formato, três papéis ─────────
-   * reservar → vermelho (abre o WhatsApp) · ir → azul-noite (navega) · ver → contorno (abre página). */
+   * acao → vermelho (a única cor de ação) · ir → tinta (navega) · ver → contorno. */
   .ge-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    min-height: 48px; padding: 0 20px; border-radius: 6px; border: 1.5px solid transparent;
+    min-height: 50px; padding: 0 24px; border-radius: 2px; border: 1.5px solid transparent;
     font-weight: 600; font-size: 15.5px; letter-spacing: -0.005em; line-height: 1.1; text-align: center;
     transition: transform var(--t3) var(--volta), background-color var(--t2), color var(--t2), border-color var(--t2);
     cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
   }
-  .ge-btn:active { transform: translateY(1px) scale(0.97); transition: transform var(--t1) var(--desce); }
-  .ge-btn[data-v="reservar"] { background: var(--sinal); color: #fff; }
-  .ge-btn[data-v="reservar"]:hover { background: var(--sinal-2); }
-  .ge-btn[data-v="ir"] { background: var(--noite); color: #fff; }
-  .ge-btn[data-v="ir"]:hover { background: #0e2a5e; }
-  .ge-btn[data-v="ver"] { border-color: var(--noite); color: var(--noite); background: transparent; }
-  .ge-btn[data-v="ver"]:hover { background: var(--gelo); }
+  .ge-btn:active { transform: scale(0.97); transition: transform var(--t1) var(--desce); }
+  .ge-btn[data-v="acao"] { background: var(--sinal); color: #fff; }
+  .ge-btn[data-v="acao"]:hover { background: var(--sinal-2); }
+  .ge-btn[data-v="ir"] { background: var(--tinta); color: #fff; }
+  .ge-btn[data-v="ir"]:hover { background: #26303b; }
+  .ge-btn[data-v="ver"] { border-color: var(--tinta); color: var(--tinta); background: transparent; }
+  .ge-btn[data-v="ver"]:hover { background: var(--painel); }
   .ge-escuro .ge-btn[data-v="ver"] { border-color: #fff; color: #fff; }
   .ge-escuro .ge-btn[data-v="ver"]:hover { background: rgb(255 255 255 / 0.1); }
-  .ge-btn[data-tam="p"] { min-height: 40px; padding: 0 14px; font-size: 14.5px; }
-  .ge-link { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: var(--nitrila); transition: text-decoration-color var(--t2); }
+  .ge-btn[data-tam="p"] { min-height: 42px; padding: 0 16px; font-size: 14.5px; }
+  .ge-link { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); transition: text-decoration-color var(--t2); }
   .ge-link:hover { text-decoration-color: currentColor; }
+  .ge-seta { display: inline-block; transition: transform var(--t2) var(--volta); }
+  a:hover > .ge-seta, a:hover .ge-seta { transform: translateX(4px); }
 
-  /* ───────── Cabeçalho ───────── */
-  .ge-cab { position: sticky; top: 0; z-index: 40; background: rgb(255 255 255 / 0.94); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--linha); }
-  .ge-cab-link { position: relative; padding: 10px 2px; font-weight: 600; font-size: 15px; }
-  .ge-cab-link[aria-current="page"]::after, .ge-cab-link:hover::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; background: var(--nitrila); }
-  .ge-menu { position: fixed; inset: 0; z-index: 60; background: var(--noite); color: #fff; overflow-y: auto; }
-  .ge-menu-link { display: block; padding: 14px 0; font-size: clamp(2.2rem, 9vw, 3.4rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1; border-bottom: 1px solid rgb(255 255 255 / 0.14); }
+  /* ───────── Cabeçalho das páginas internas (a página inicial não tem) ───────── */
+  .ge-cab { position: sticky; top: 0; z-index: 40; background: rgb(246 246 243 / 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linha); }
+  .ge-cab-link { position: relative; padding: 10px 0; font-weight: 600; font-size: 15px; }
+  .ge-cab-link[aria-current="page"]::after, .ge-cab-link:hover::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 1.5px; background: currentColor; }
 
-  /* ───────── Chips (faixa de cidades, cursos) ───────── */
+  /* ───────── Hero ───────── */
+  .ge-hero { position: relative; height: 100svh; min-height: 560px; background: var(--tinta); color: #fff; }
+  .ge-hero-palco { position: absolute; inset: 0; overflow: hidden; background: var(--tinta); transform-origin: 50% 0; }
+  /* Sem vídeo: luz baixa e granulação discretas, em tinta, para o hero não parecer uma caixa vazia. */
+  .ge-hero-palco::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 78% 18%, rgb(255 255 255 / 0.07), transparent 60%),
+      linear-gradient(to top, rgb(16 24 32 / 0.92), rgb(16 24 32 / 0.25) 55%, rgb(16 24 32 / 0.45));
+  }
+  .ge-hero-video { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+  .ge-hero-conteudo { position: relative; z-index: 3; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+  /* Máscara tipográfica: cada linha sobe de dentro do próprio recorte. O recorte final é maior que a
+   * linha (inset negativo), então acentos e descendentes nunca são cortados. */
+  .ge-mascara { display: block; animation: ge-mascara 1100ms var(--volta) both; }
+  .ge-mascara:nth-child(2) { animation-delay: 110ms; }
+  .ge-entra { animation: ge-entra 900ms var(--volta) both; animation-delay: 520ms; }
+  .ge-entra + .ge-entra { animation-delay: 640ms; }
+  @supports (animation-timeline: view()) {
+    .ge-hero-palco { animation: ge-recua linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  }
+
+  /* ───────── Busca ───────── */
+  .ge-busca { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid var(--tinta); padding: 6px 0; }
+  .ge-busca input {
+    flex: 1; min-width: 0; min-height: 56px; background: transparent; border: 0; outline: 0;
+    font-size: clamp(1.4rem, 1rem + 1.6vw, 2.2rem); font-weight: 600; letter-spacing: -0.02em; color: var(--tinta);
+  }
+  .ge-busca input::placeholder { color: #8a9097; font-weight: 500; }
+  .ge-busca input::-webkit-search-cancel-button { display: none; }
+  .ge-busca:focus-within { border-bottom-color: var(--sinal); }
+  .ge-busca input:focus-visible { outline: none; } /* o foco é a linha, que fica vermelha e mais grossa */
+  .ge-busca:focus-within { box-shadow: 0 1px 0 0 var(--sinal); }
+  .ge-busca .ge-limpar { font-size: 14px; font-weight: 600; color: var(--suave); min-height: 44px; padding: 0 4px; }
+
+  /* Linha de turma: data, curso e cidade, seta. A linha inteira é o link. */
+  .ge-tl { border-bottom: 1px solid var(--linha); }
+  .ge-tl > a { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "data seta" "info seta"; gap: 8px 20px; align-items: center; padding: 22px 0; transition: padding var(--t3) var(--volta); }
+  @media (min-width: 768px) { .ge-tl > a { grid-template-columns: 13rem 1fr auto; grid-template-areas: "data info seta"; } }
+  @media (hover: hover) { .ge-tl > a:hover { padding-left: 10px; } }
+  .ge-tl-data { font-size: clamp(1.2rem, 1rem + 0.7vw, 1.6rem); font-weight: 700; line-height: 1; }
+  .ge-tl-curso { font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem); font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+  .ge-selo { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 8px; border: 1px solid var(--cinza); border-radius: 2px; color: var(--suave); white-space: nowrap; }
+
+  /* ───────── Painéis e diálogos ───────── */
+  .ge-painel { background: var(--painel); }
+  .ge-dialogo { margin: auto; inset: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 4px; color: var(--tinta); background: var(--papel); box-shadow: 0 30px 80px rgb(16 24 32 / 0.35); }
+  .ge-dialogo::backdrop { background: rgb(16 24 32 / 0.6); }
+  .ge-dialogo[open] { animation: ge-sobe var(--t2) var(--volta); }
+  .ge-campo { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 2px; border: 1.5px solid rgb(16 24 32 / 0.35); background: #fff; font-size: 16px; }
+  .ge-campo:focus-visible { border-color: var(--tinta); }
+  .ge-check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; font-size: 15px; line-height: 1.4; cursor: pointer; }
+  .ge-check input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--tinta); flex: none; }
+  .ge-balao { white-space: pre-wrap; background: var(--painel); border-radius: 8px 8px 8px 2px; padding: 14px 16px; font-size: 15px; line-height: 1.5; }
   .ge-chip {
     flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
-    border-radius: 999px; border: 1.5px solid var(--linha); background: #fff; font-weight: 600; font-size: 14.5px;
-    transition: background-color var(--t2), border-color var(--t2), transform var(--t3) var(--volta);
+    border-radius: 999px; border: 1px solid var(--cinza); background: transparent; font-weight: 600; font-size: 14.5px;
+    transition: background-color var(--t2), border-color var(--t2), color var(--t2);
   }
-  .ge-chip:active { transform: scale(0.96); transition: transform var(--t1) var(--desce); }
-  .ge-chip[aria-pressed="true"] { background: var(--nitrila); border-color: var(--nitrila); color: var(--noite); }
-  .ge-chip small { font-weight: 500; font-size: 12.5px; color: var(--suave); }
-  .ge-chip[aria-pressed="true"] small { color: var(--noite); }
-  .ge-faixa { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
-  .ge-faixa::-webkit-scrollbar { display: none; }
-  .ge-faixa > * { scroll-snap-align: start; }
+  .ge-chip:hover { border-color: var(--tinta); }
+  .ge-chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+  .ge-faixa { display: flex; flex-wrap: wrap; gap: 8px; }
 
-  /* ───────── Matriz ───────── */
-  .ge-mx { width: 100%; border-collapse: separate; border-spacing: 6px; table-layout: fixed; }
-  .ge-mx th[scope="col"] { font-weight: 600; font-size: 14px; text-align: center; padding: 6px 4px 10px; }
-  .ge-mx th[scope="row"] { text-align: left; font-weight: 600; font-size: 15px; padding-right: 12px; line-height: 1.2; }
-  .ge-mx td { height: 64px; padding: 0; }
-  .ge-cel {
-    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; width: 100%; height: 100%;
-    border-radius: 6px; font-size: 15px; line-height: 1.15; text-align: center;
-    transition: background-color var(--t2), box-shadow var(--t2), transform var(--t3) var(--volta), opacity var(--t2);
-  }
-  .ge-cel[data-tem="1"] { background: var(--gelo); box-shadow: inset 0 0 0 1.5px rgb(108 140 240 / 0.55); font-weight: 700; }
-  .ge-cel[data-tem="1"]:hover { background: var(--nitrila); }
-  .ge-cel[data-tem="0"] { color: var(--suave); }
-  .ge-cel[data-tem="0"] .ge-circ { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; transition: background-color var(--t2), transform var(--t3) var(--volta); }
-  .ge-cel[data-tem="0"]:hover .ge-circ, .ge-cel[data-tem="0"]:focus-visible .ge-circ { background: var(--nitrila); border-color: var(--nitrila); transform: scale(1.35); }
-  .ge-cel[data-pedido="1"] .ge-circ { background: var(--noite); border-color: var(--noite); }
-  .ge-cel:active { transform: scale(0.96); transition: transform var(--t1) var(--desce); }
-  .ge-mx[data-foco] [data-apagado="1"] { opacity: 0.32; }
-  .ge-mx th[data-ativo="1"] { color: var(--noite); }
-  .ge-mx th[data-ativo="1"]::after { content: ""; display: block; height: 2px; margin-top: 6px; background: var(--nitrila); }
-
-  /* ───────── Linha de turma (lista) ───────── */
-  .ge-tl { display: grid; grid-template-columns: 6.2rem 1fr; gap: 4px 18px; align-items: start; padding: 18px 0; border-bottom: 1px solid var(--linha); }
-  @media (min-width: 768px) { .ge-tl { grid-template-columns: 8.5rem 1fr auto; align-items: center; } }
-  .ge-tl-data { font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.8rem); font-weight: 700; line-height: 1; }
-
-  /* ───────── Painéis (gelo) e diálogos ───────── */
-  .ge-gelo { background: var(--gelo); }
-  .ge-dialogo { margin: auto; inset: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 10px; color: var(--noite); background: #fff; box-shadow: 0 30px 80px rgb(7 26 64 / 0.35); }
-  .ge-dialogo::backdrop { background: rgb(7 26 64 / 0.55); }
-  .ge-dialogo[open] { animation: ge-sobe var(--t2) var(--volta); }
-  .ge-campo { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 6px; border: 1.5px solid rgb(7 26 64 / 0.35); background: #fff; font-size: 16px; }
-  .ge-campo:focus-visible { border-color: var(--noite); }
-  .ge-check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; font-size: 15px; line-height: 1.4; cursor: pointer; }
-  .ge-check input { width: 20px; height: 20px; margin-top: 1px; accent-color: var(--noite); flex: none; }
-  .ge-balao { white-space: pre-wrap; background: var(--gelo); border-radius: 10px 10px 10px 2px; padding: 14px 16px; font-size: 15px; line-height: 1.5; }
-
-  /* ───────── Compasso ───────── */
-  .ge-compasso { position: relative; isolation: isolate; overflow: hidden; background: var(--gelo); }
+  /* ───────── Compasso (página de APH e SBV) ───────── */
   .ge-alvo {
-    position: relative; display: grid; place-items: center; width: min(62vw, 260px); aspect-ratio: 1; border-radius: 50%;
-    background: #fff; box-shadow: 0 0 0 1.5px var(--nitrila), 0 18px 50px rgb(7 26 64 / 0.12); touch-action: manipulation;
+    position: relative; display: grid; place-items: center; width: min(62vw, 240px); aspect-ratio: 1; border-radius: 50%;
+    background: var(--papel); box-shadow: 0 0 0 1px var(--cinza), 0 18px 50px rgb(16 24 32 / 0.1); touch-action: manipulation;
     transition: transform var(--t3) var(--volta), box-shadow var(--t2);
     cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
   }
   .ge-alvo[data-pressionado="1"] { transform: scale(0.94); transition: transform var(--t1) var(--desce); }
-  .ge-alvo[data-ritmo="certo"] { box-shadow: 0 0 0 3px var(--nitrila), 0 18px 50px rgb(108 140 240 / 0.35); }
-  .ge-onda { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--nitrila); opacity: 0; pointer-events: none; }
+  .ge-alvo[data-ritmo="certo"] { box-shadow: 0 0 0 2px var(--tinta), 0 18px 50px rgb(16 24 32 / 0.16); }
+  .ge-onda { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--tinta); opacity: 0; pointer-events: none; }
   .ge-onda[data-on="1"] { animation: ge-onda var(--t3) var(--volta); }
-  .ge-bpm { font-size: clamp(3rem, 2rem + 4vw, 4.6rem); font-weight: 700; line-height: 1; font-stretch: 75%; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
-
-  /* ───────── Gestos (formas abstratas até haver registro real validado) ───────── */
-  .ge-gesto { display: block; width: 100%; height: auto; color: var(--noite); }
-  .ge-gesto .g-n { fill: var(--nitrila); stroke: none; }
-  .ge-gesto .g-l { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
-  .ge-gesto .g-a { transform-box: fill-box; transform-origin: center; animation-duration: calc(var(--t3) * 2); animation-timing-function: var(--volta); animation-iteration-count: infinite; animation-play-state: paused; }
-  .ge-gesto-vivo .g-a, .ge-gesto:hover .g-a { animation-play-state: running; }
-  .g-comprimir { animation-name: g-comprimir; animation-duration: var(--t3) !important; }
-  .g-puncionar { animation-name: g-puncionar; }
-  .g-adaptar { animation-name: g-adaptar; }
-  .g-avaliar { animation-name: g-avaliar; }
-  .g-conferir { animation-name: g-conferir; }
-  .g-socorrer { animation-name: g-socorrer; }
-  .g-calcular { animation-name: g-adaptar; }
+  .ge-bpm { font-size: clamp(3rem, 2rem + 4vw, 4.4rem); font-weight: 700; line-height: 1; font-stretch: 75%; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
 
   /* ───────── Mapa ───────── */
-  .ge-mapa-uf { fill: var(--gelo); stroke: rgb(7 26 64 / 0.3); stroke-width: 1.2; }
-  .ge-mapa-rota { fill: none; stroke: var(--nitrila); stroke-width: 2; stroke-dasharray: 5 6; }
-  .ge-mapa-pt circle { fill: #fff; stroke: var(--noite); stroke-width: 2; transition: r var(--t2) var(--volta), fill var(--t2); }
-  .ge-mapa-pt[data-ativo="1"] circle { fill: var(--nitrila); }
-  .ge-mapa-pt text { font-size: 15px; font-weight: 600; fill: var(--noite); paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+  .ge-mapa-uf { fill: var(--painel); stroke: rgb(16 24 32 / 0.28); stroke-width: 1.2; }
+  .ge-mapa-rota { fill: none; stroke: rgb(16 24 32 / 0.4); stroke-width: 1.5; stroke-dasharray: 4 6; }
+  .ge-mapa-pt circle { fill: var(--papel); stroke: var(--tinta); stroke-width: 2; transition: r var(--t2) var(--volta), fill var(--t2); }
+  .ge-mapa-pt[data-ativo="1"] circle { fill: var(--tinta); }
+  .ge-mapa-pt text { font-size: 15px; font-weight: 600; fill: var(--tinta); paint-order: stroke; stroke: var(--papel); stroke-width: 4px; }
 
   /* ───────── Mídia ───────── */
-  .ge-video-pausa { position: absolute; right: 14px; bottom: 14px; z-index: 3; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgb(7 26 64 / 0.6); color: #fff; }
+  .ge-video-pausa { position: absolute; right: 20px; bottom: 20px; z-index: 4; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgb(16 24 32 / 0.55); border: 1px solid rgb(255 255 255 / 0.3); color: #fff; }
+  .ge-foto { position: relative; overflow: hidden; background: var(--painel); }
+  @supports (animation-timeline: view()) {
+    .ge-foto-abre { animation: ge-abre linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; }
+  }
 }
 
+@keyframes ge-mascara { from { clip-path: inset(0 0 100% 0); transform: translateY(0.35em); } to { clip-path: inset(-0.3em -0.2em -0.3em -0.2em); transform: none; } }
+@keyframes ge-entra { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ge-recua { to { transform: scale(0.9); border-radius: 18px; opacity: 0.55; } }
+/* A foto se abre ao entrar: começa recortada nas laterais (continua visível), termina inteira. */
+@keyframes ge-abre { from { clip-path: inset(0 9% round 4px); } to { clip-path: inset(0 0 round 0); } }
 @keyframes ge-sobe { from { opacity: 0; transform: translateY(12px); } }
-@keyframes ge-onda { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
-@keyframes g-comprimir { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(18%); } }
-@keyframes g-puncionar { 0%, 100% { transform: translate(0, 0); } 45%, 60% { transform: translate(16%, 10%); } }
-@keyframes g-adaptar { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.55); } }
-@keyframes g-avaliar { 0% { transform: translateX(-40%); } 50% { transform: translateX(40%); } 100% { transform: translateX(-40%); } }
-@keyframes g-conferir { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-22%); } }
-@keyframes g-socorrer { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(8%) rotate(-8deg); } }
+@keyframes ge-onda { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.45); } }
 
-/* "A linha que vira página": a data da agenda se transforma no título da turma (545 ms). */
-::view-transition-group(.ge-morph) { animation-duration: 545ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+/* A data da lista se transforma no título da turma (transição entre páginas). */
+::view-transition-group(.ge-morph) { animation-duration: 560ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
 
 @media (prefers-reduced-motion: reduce) {
   .ge *, .ge *::before, .ge *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -194,6 +193,7 @@
 }
 
 @media print {
-  .ge-cab, .ge-barra, .ge-dialogo, .ge-nao-imprime { display: none !important; }
+  .ge-cab, .ge-barra, .ge-dialogo, .ge-nao-imprime, .ge-video-pausa { display: none !important; }
   .ge { min-height: 0; }
+  .ge-hero { height: auto; min-height: 0; }
 }

@@ -15,13 +15,13 @@ export function perguntasFrequentes(): { id: string; pergunta: string; resposta:
     {
       id: "valor",
       pergunta: "Quanto custa?",
-      resposta: "O valor depende do curso e da turma e é informado pela equipe no WhatsApp. Ao tocar em “Reservar vaga”, marque “Valor e formas de pagamento” e a pergunta já vai na mensagem.",
+      resposta: "O valor depende do curso e da turma e é informado pela equipe no WhatsApp. Ao tocar em “Consultar inscrição”, marque “Valor e formas de pagamento” e a pergunta já vai na mensagem.",
     },
     { id: "parcelar", pergunta: "Posso parcelar?", resposta: "As condições de pagamento de cada turma são informadas pela equipe na conversa de reserva." },
     {
       id: "experiencia",
       pergunta: "Preciso ter experiência?",
-      resposta: "Depende do curso. Ao reservar, marque “Pré-requisitos” e a equipe responde o que o curso pede antes da inscrição.",
+      resposta: "Depende do curso. Ao consultar a inscrição, marque “Pré-requisitos” e a equipe responde o que o curso pede antes da inscrição.",
     },
     {
       id: "pratica",

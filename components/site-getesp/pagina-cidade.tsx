@@ -2,9 +2,9 @@ import Link from "next/link";
 import { LinkTexto } from "./base";
 import { PX, WRAP } from "./estilo";
 import { PedirAviso } from "./acoes";
-import { LinhaTurma } from "./agenda";
+import { LinhaTurma } from "./busca";
 import { CIDADES, CURSOS_PUBLICADOS, ROTA, TURMAS, type Cidade } from "./dados";
-import { classificar, dataLinha, distanciaKm, urlCidade, urlTurma } from "./cronograma";
+import { classificar, dataLista, distanciaKm, urlCidade, urlTurma } from "./cronograma";
 
 /**
  * Página de uma cidade (auditoria, p. 12): cursos programados, próximas datas, pedido de aviso para os
@@ -35,12 +35,12 @@ export function PaginaCidade({ cidade }: { cidade: Cidade }) {
 
       {aqui.length > 0 && (
         <section aria-labelledby="ge-cid-turmas" className="mt-12">
-          <h2 id="ge-cid-turmas" className="border-b-2 border-[var(--noite)] pb-3 text-[15px] font-semibold">
+          <h2 id="ge-cid-turmas" className="border-b border-[var(--tinta)] pb-3 text-[15px] font-semibold">
             Próximas turmas em {cidade.nome}
           </h2>
           <ol>
             {aqui.map((t) => (
-              <LinhaTurma key={t.id} turma={t} />
+              <LinhaTurma key={t.id} turma={t} origem="cidade" />
             ))}
           </ol>
         </section>
@@ -79,7 +79,7 @@ export function PaginaCidade({ cidade }: { cidade: Cidade }) {
                 </Link>{" "}
                 <span className="ge-suave">· cerca de {km} km ·</span>{" "}
                 <Link href={urlTurma(t!)} className="hover:underline">
-                  {CURSOS_PUBLICADOS.find((x) => x.id === t!.courseId)?.curto}, <span className="ge-estreito font-semibold">{dataLinha(t!)}</span>
+                  {CURSOS_PUBLICADOS.find((x) => x.id === t!.courseId)?.curto}, <span className="ge-estreito font-semibold">{dataLista(t!)}</span>
                 </Link>
               </li>
             ))}

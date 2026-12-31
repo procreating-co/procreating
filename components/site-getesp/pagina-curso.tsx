@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { LinkTexto } from "./base";
 import { PX, WRAP } from "./estilo";
-import { BarraReserva, PedirAviso } from "./acoes";
-import { LinhaTurma } from "./agenda";
-import { CERTIFICACAO, CURSOS_PUBLICADOS, ROTA, TURMAS, type Curso } from "./dados";
+import { BarraInscricao, PedirAviso } from "./acoes";
+import { LinhaTurma } from "./busca";
+import { Compasso } from "./compasso";
+import { CATEGORIAS, CERTIFICACAO, CURSOS_PUBLICADOS, ROTA, TURMAS, type Curso } from "./dados";
 import { classificar, urlCurso } from "./cronograma";
-import { Gesto } from "./gesto";
 
 function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -18,9 +18,9 @@ function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
 }
 
 /**
- * Página de um curso (V12). Identidade própria: o verbo em largura expandida e a forma do gesto.
- * Ordem: o que é → próximas turmas (ou pedido de aviso) → como é a aula → para quem → certificação →
- * valor → outros cursos. Só o que está documentado; o que faltar não aparece.
+ * Página de um curso (V13). Ordem: o que é → próximas turmas (ou pedido de aviso) → no APH, o
+ * compasso → como é a aula → para quem → certificação → valor → outros cursos. Só o que está
+ * documentado; o que faltar não aparece.
  */
 export function PaginaCurso({ curso, hoje }: { curso: Curso; hoje: string }) {
   const d = curso.detalhes;
@@ -28,6 +28,7 @@ export function PaginaCurso({ curso, hoje }: { curso: Curso; hoje: string }) {
   const turmas = proximas.filter((t) => t.courseId === curso.id);
   const cert = d?.certificacao ?? CERTIFICACAO.entregas.find((e) => e.cursoId === curso.id)?.texto ?? null;
   const outros = CURSOS_PUBLICADOS.filter((c) => c.id !== curso.id);
+  const categoria = CATEGORIAS.find((c) => c.id === curso.categoria)?.nome ?? null;
   return (
     <>
       <header className={`${WRAP} ${PX} pb-14 pt-10 lg:pb-20`}>
@@ -37,28 +38,23 @@ export function PaginaCurso({ curso, hoje }: { curso: Curso; hoje: string }) {
           </Link>{" "}
           / <span aria-current="page">{curso.curto}</span>
         </nav>
-        <div className="mt-10 grid items-end gap-10 lg:grid-cols-[1fr_280px]">
-          <div>
-            <p aria-hidden="true" className="ge-t ge-largo text-[clamp(3.4rem,1.4rem+8vw,9rem)] leading-[0.86] text-[var(--nitrila)]">
-              {curso.verbo}
-            </p>
-            <h1 className="ge-t ge-h2 mt-6">{curso.titulo}</h1>
-            <p className="mt-5 text-[clamp(1.15rem,1rem+0.5vw,1.4rem)] font-semibold leading-snug">{curso.chamada}</p>
-            {d?.apresentacao && <p className="ge-corpo mt-3 max-w-[54ch] ge-suave">{d.apresentacao}</p>}
-          </div>
-          <Gesto curso={curso} vivo className="hidden w-[280px] lg:block" />
+        <div className="mt-12 max-w-[60rem]">
+          {categoria && <p className="ge-rotulo ge-suave">{categoria}</p>}
+          <h1 className="ge-t ge-h1 mt-4">{curso.titulo}</h1>
+          <p className="mt-6 text-[clamp(1.15rem,1rem+0.6vw,1.5rem)] font-semibold leading-snug">{curso.chamada}</p>
+          {d?.apresentacao && <p className="ge-corpo mt-4 max-w-[56ch] ge-suave">{d.apresentacao}</p>}
         </div>
       </header>
 
       <div className={`${WRAP} ${PX} pb-24`}>
         <section aria-labelledby="ge-curso-turmas" className="mb-6">
-          <h2 id="ge-curso-turmas" className="border-b-2 border-[var(--noite)] pb-3 text-[15px] font-semibold">
+          <h2 id="ge-curso-turmas" className="border-b border-[var(--tinta)] pb-3 text-[15px] font-semibold">
             {turmas.length ? `Próximas turmas (${turmas.length})` : "Próximas turmas"}
           </h2>
           {turmas.length ? (
             <ol>
               {turmas.map((t) => (
-                <LinhaTurma key={t.id} turma={t} />
+                <LinhaTurma key={t.id} turma={t} origem="curso" />
               ))}
             </ol>
           ) : (
@@ -70,6 +66,19 @@ export function PaginaCurso({ curso, hoje }: { curso: Curso; hoje: string }) {
             </div>
           )}
         </section>
+
+        {curso.id === "aph-sbv" && (
+          <section aria-labelledby="ge-ritmo" className="ge-painel my-10 grid gap-10 px-6 py-12 md:grid-cols-[1fr_auto] md:items-center md:px-12">
+            <div>
+              <p className="ge-rotulo ge-suave">Experimente</p>
+              <h2 id="ge-ritmo" className="ge-t ge-h3 mt-3 max-w-[18ch]">
+                Qual é o ritmo de uma compressão?
+              </h2>
+              <p className="ge-corpo mt-4 max-w-[40ch] ge-suave">Pressione dez vezes no ritmo que você acha certo. O site responde em compressões por minuto.</p>
+            </div>
+            <Compasso />
+          </section>
+        )}
 
         {d?.conteudo && d.conteudo.length > 0 && (
           <Bloco titulo="Conteúdo">
@@ -109,7 +118,7 @@ export function PaginaCurso({ curso, hoje }: { curso: Curso; hoje: string }) {
               {d.investimento.parcelamento ? ` · ${d.investimento.parcelamento}` : ""}
             </p>
           ) : (
-            <p>Informados pela equipe na conversa de reserva de cada turma. <LinkTexto href={`${ROTA}/cursos#perguntas`}>Perguntas frequentes</LinkTexto></p>
+            <p>Informados pela equipe na conversa de inscrição de cada turma. <LinkTexto href={`${ROTA}/cursos#perguntas`}>Perguntas frequentes</LinkTexto></p>
           )}
         </Bloco>
 
@@ -128,7 +137,7 @@ export function PaginaCurso({ curso, hoje }: { curso: Curso; hoje: string }) {
           </ul>
         </section>
       </div>
-      {turmas[0] && <BarraReserva turma={turmas[0]} />}
+      {turmas[0] && <BarraInscricao turma={turmas[0]} />}
     </>
   );
 }

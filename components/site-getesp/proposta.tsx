@@ -81,7 +81,7 @@ export function Proposta({ tipoInicial = "Hospital" }: { tipoInicial?: (typeof T
           {msg}
         </p>
         {wa && (
-          <a href={wa} target="_blank" rel="noopener noreferrer" data-v="reservar" className="ge-btn mt-5 w-full" onClick={() => rastrear("getesp_corporate_inquiry_click", { tipo, temas: temas.join(",") })}>
+          <a href={wa} target="_blank" rel="noopener noreferrer" data-v="acao" className="ge-btn mt-5 w-full" onClick={() => rastrear("getesp_corporate_inquiry_click", { tipo, temas: temas.join(",") })}>
             Enviar pedido de proposta
           </a>
         )}

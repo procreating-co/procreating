@@ -1,13 +1,10 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { Botao, rastrear, useReduzido } from "./base";
-import { CURSOS } from "./dados";
-import { dataLinha, priorizar, urlTurma } from "./cronograma";
-import type { Turma } from "./dados";
+import { rastrear, useReduzido } from "./base";
 
 /**
- * O COMPASSO (auditoria, p. 14). O visitante pressiona no ritmo que acha certo; depois de 10 toques o
+ * O COMPASSO (auditoria, p. 14). V13: mora na página de APH e SBV, não na página inicial. O visitante pressiona no ritmo que acha certo; depois de 10 toques o
  * site responde em compressões por minuto. Referência: 100 a 120 por minuto (diretrizes de 2025).
  * É uma demonstração de RITMO: não mede profundidade, posição nem técnica, e diz isso.
  * Toque, clique ou barra de espaço. Sem som. Com movimento reduzido, só o número muda.
@@ -31,7 +28,7 @@ export function respostaRitmo(bpm: number) {
   return { tipo: "certo" as const, texto: "É esse o ritmo. Agora falta a profundidade, e ela só se aprende no manequim." };
 }
 
-export function Compasso({ proximas, cidade }: { proximas: Turma[]; cidade: string | null }) {
+export function Compasso() {
   const reduzido = useReduzido();
   const tempos = useRef<number[]>([]);
   const [toques, setToques] = useState(0);
@@ -72,14 +69,9 @@ export function Compasso({ proximas, cidade }: { proximas: Turma[]; cidade: stri
 
   const pronto = toques >= TOQUES && bpm !== null;
   const resposta = pronto ? respostaRitmo(bpm) : null;
-  const aph = CURSOS.find((c) => c.id === "aph-sbv")!;
-  const proxima = priorizar(
-    proximas.filter((t) => t.courseId === aph.id),
-    cidade,
-  )[0];
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-6 text-center">
       <button
         type="button"
         onPointerDown={descer}
@@ -112,14 +104,6 @@ export function Compasso({ proximas, cidade }: { proximas: Turma[]; cidade: stri
         <p aria-live="polite" className="mt-3 text-[15px] font-semibold leading-snug">
           {resposta?.texto}
         </p>
-        {resposta && proxima && (
-          <p className="mt-3 text-[14.5px]">
-            Próxima turma de {aph.curto}: {proxima.city}, <span className="ge-estreito font-bold">{dataLinha(proxima)}</span>.{" "}
-            <Botao href={urlTurma(proxima)} v="ver" tam="p" className="mt-3" evento={["getesp_compasso_turma", { turma: proxima.id }]}>
-              Ver turma
-            </Botao>
-          </p>
-        )}
       </div>
       <p className="ge-legenda max-w-[40ch]">Demonstração de ritmo. Não mede profundidade nem técnica e não substitui o treinamento.</p>
     </div>

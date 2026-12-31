@@ -17,13 +17,13 @@ export default function EquipesPage() {
       <p className="ge-corpo mt-6 max-w-[54ch] ge-suave">
         Capacitações personalizadas para hospitais, clínicas e empresas, na própria instituição ou em local definido, de forma pontual ou como educação continuada.
       </p>
-      <ol className="mt-12 grid gap-px overflow-hidden rounded-lg bg-[var(--linha)] md:grid-cols-3">
+      <ol className="mt-12 grid gap-px overflow-hidden bg-[var(--linha)] md:grid-cols-3">
         {[
           ["Você conta o que precisa", "O tema, a cidade, quantas pessoas e o período que funciona para a equipe."],
           ["A GETESP monta a proposta", "Conteúdo, formato e local definidos a partir do que a equipe precisa melhorar."],
           ["A equipe treina na prática", "Teoria junto da prática, com simulações, materiais e equipamentos."],
         ].map(([t, x]) => (
-          <li key={t} className="bg-white p-7">
+          <li key={t} className="bg-[var(--papel)] p-7">
             <p className="text-[18px] font-bold">{t}</p>
             <p className="mt-2 text-[15.5px] leading-relaxed ge-suave">{x}</p>
           </li>

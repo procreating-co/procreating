@@ -181,9 +181,12 @@ describe("direção V4 (guardas do briefing)", () => {
     expect(tudo).not.toMatch(/ge-serif|font-serif|font-style:\s*italic/);
   });
 
-  // V12: a auditoria de 2026-12-31 pediu cabeçalho fixo com quatro destinos (substitui a regra da V4).
-  it("cabeçalho com os quatro destinos da auditoria", () => {
-    expect(tudo).toMatch(/rotulo: "Agenda"[\s\S]*rotulo: "Cursos"[\s\S]*rotulo: "Cidades"[\s\S]*rotulo: "Para equipes"/);
+  // V13: a página inicial não tem menu; as internas têm só a marca e dois destinos, sem botão "Menu".
+  it("navegação editorial: sem menu na inicial e sem botão Menu", () => {
+    const cab = fs.readFileSync(path.join(dir, "cabecalho.tsx"), "utf8");
+    expect(cab).toMatch(/caminho === ROTA[^\n]*return null/);
+    expect(cab).toMatch(/rotulo: "Turmas"[\s\S]*rotulo: "Cursos"/);
+    expect(tudo).not.toMatch(/>\s*Menu\s*</);
   });
 
   it("sem frases reprovadas e sem números institucionais sem fonte", () => {
@@ -391,43 +394,29 @@ describe("V9 · refinamento de conversão", () => {
   });
 
   it("páginas de curso sem preço, vagas ou urgência artificial", () => {
-    const fonte = ["pagina-curso.tsx", "pagina-turma.tsx", "agenda.tsx", "acoes.tsx", "inicio.tsx"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+    const fonte = ["pagina-curso.tsx", "pagina-turma.tsx", "busca.tsx", "acoes.tsx", "inicio.tsx"].map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(fonte).not.toMatch(/R\$|vagas (limitadas|disponíveis)|últimas vagas|inscrições abertas/i);
   });
 });
 
-describe("V12 · O gesto: turma como produto, matriz, avisos", async () => {
+describe("V12 · turma como produto e avisos", async () => {
   const c = await import("./cronograma");
   const d = await import("./dados");
   const proximas = classificar(TURMAS, "2026-12-31").proximas;
-
-  it("matriz 6 cursos × 5 cidades: 9 combinações com data e 21 sem (como na auditoria)", () => {
-    const m = c.matriz(proximas);
-    expect(m).toHaveLength(6);
-    expect(m.every((l) => l.celulas.length === 5)).toBe(true);
-    expect(c.contagemMatriz(m)).toEqual({ com: 9, sem: 21 });
-  });
 
   it("ordem cronológica em toda lista (15 de maio nunca antes de 10 de abril)", () => {
     const ue = proximas.filter((t) => t.category === "urgencia-emergencia").map((t) => t.startDate!);
     expect([...ue].sort()).toEqual(ue);
   });
 
-  it("o filtro nunca muda sozinho: combinação vazia gera alternativas, não troca a escolha", () => {
+  it("combinação vazia gera alternativas reais", () => {
     const e = { cidade: "Erechim", curso: "aph-sbv" };
-    expect(c.filtrar(proximas, e)).toEqual([]);
     const a = c.alternativas(proximas, e);
     // De Erechim, a turma de APH mais próxima é a de Passo Fundo (~70 km), não a de Tapejara? Medido de verdade:
     const km = (n: string) => c.distanciaKm(d.cidadePorNome("Erechim")!, d.cidadePorNome(n)!);
     const esperado = ["Tapejara", "Passo Fundo", "Santa Maria"].sort((x, y) => km(x) - km(y))[0];
     expect(a.maisProxima?.turma.city).toBe(esperado);
     expect(a.naCidade.map((t) => t.courseId)).toEqual(["puncao-coleta"]);
-  });
-
-  it("a cidade escolhida vem primeiro, sem esconder as outras", () => {
-    const p = c.priorizar(proximas, "Passo Fundo");
-    expect(p[0].city).toBe("Passo Fundo");
-    expect(p).toHaveLength(proximas.length);
   });
 
   it("toda turma com data tem página; turma sem data (APH em Porto Alegre) não", () => {
@@ -465,22 +454,11 @@ describe("V12 · O gesto: turma como produto, matriz, avisos", async () => {
     expect(ics).toContain("Horário a confirmar");
   });
 
-  it("mensagem montada: reserva com curso, cidade, data e dúvidas marcadas", () => {
+  it("mensagem montada: consulta de inscrição com curso, cidade, data e dúvidas marcadas", () => {
     const poa = c.turmaPorId("puncao-coleta-poa-2027-01")!;
-    expect(c.mensagemReserva(poa)).toBe("Olá! Quero reservar uma vaga na turma de Punção e Coleta Venosa em Porto Alegre, nos dias 9 e 10 de janeiro de 2027.");
-    expect(c.mensagemReserva(poa, ["hospedagem", "pagamento"])).toMatch(/Também quero saber: valor e formas de pagamento e hospedagem na cidade\.$/);
+    expect(c.mensagemInscricao(poa)).toBe("Olá! Gostaria de consultar a inscrição na turma de Punção e Coleta Venosa em Porto Alegre, nos dias 9 e 10 de janeiro de 2027.");
+    expect(c.mensagemInscricao(poa, ["hospedagem", "pagamento"])).toMatch(/Também quero saber: valor e formas de pagamento e hospedagem na cidade\.$/);
     expect(c.mensagemAviso("Punção e Coleta Venosa", "Tapejara")).toBe("Olá! Quero ser avisado quando abrir turma de Punção e Coleta Venosa em Tapejara.");
-  });
-
-  it("um verbo por curso, conforme a auditoria", () => {
-    expect(Object.fromEntries(CURSOS_PUBLICADOS.map((x) => [x.id, x.verbo]))).toEqual({
-      "aph-sbv": "Comprimir",
-      "emergencias-clinicas": "Avaliar",
-      "urgencia-neonatal-pediatrica": "Adaptar",
-      "puncao-coleta": "Puncionar",
-      "sala-de-vacinas": "Conferir",
-      "primeiros-socorros-pediatricos": "Socorrer",
-    });
   });
 
   it("cidades com coordenadas reais e página própria", () => {
@@ -489,12 +467,13 @@ describe("V12 · O gesto: turma como produto, matriz, avisos", async () => {
     expect(c.distanciaKm(d.cidadePorNome("Porto Alegre")!, d.cidadePorNome("Santa Maria")!)).toBeLessThan(270);
   });
 
-  it("paleta da auditoria; vermelho só em ação, nunca fundo de seção; sem âmbar", () => {
+  it("paleta V13: tinta, papel, cinza e um só vermelho de ação; sem azul nem âmbar", () => {
     const css = fs.readFileSync(path.join(__dirname, "getesp.css"), "utf8");
-    for (const cor of ["#071a40", "#eef2f8", "#6c8cf0", "#c00000"]) expect(css.toLowerCase()).toContain(cor);
-    expect(css).not.toMatch(/--ouro|#f0a900/i);
+    for (const cor of ["#101820", "#f6f6f3", "#d8dadc", "#b20d18"]) expect(css.toLowerCase()).toContain(cor);
+    expect(css).not.toMatch(/--ouro|#f0a900|--nitrila|#6c8cf0|#071a40|#eef2f8/i);
     const fontes = fs.readdirSync(__dirname).filter((f) => f.endsWith(".tsx")).map((f) => fs.readFileSync(path.join(__dirname, f), "utf8")).join("\n");
     expect(fontes).not.toMatch(/<section[^>]*bg-\[var\(--sinal\)\]/);
+    expect(fontes).not.toMatch(/var\(--(noite|gelo|nitrila)\)|#2b4fb8/);
   });
 
   it("nenhum conteúdo escondido esperando rolagem", () => {
@@ -527,5 +506,66 @@ describe("V12 · pedido de aviso (validação do servidor)", async () => {
     expect(validarPedido({ ...base, cidade: "Pelotas" }).ok).toBe(false);
     expect(validarPedido({ ...base, ciencia: false }).ok).toBe(false);
     expect(validarPedido({ ...base, submission_id: "x" }).ok).toBe(false);
+  });
+});
+
+describe("V13 · redução editorial", async () => {
+  const c = await import("./cronograma");
+  const proximas = classificar(TURMAS, "2026-12-31").proximas;
+  const ler = (f: string) => fs.readFileSync(path.join(__dirname, f), "utf8");
+  const ids = (ts: { id: string }[]) => ts.map((t) => t.id);
+
+  it("uma busca só: curso, cidade, os dois juntos, sem acento e por mês", () => {
+    expect(ids(c.buscarTurmas(proximas, "Porto Alegre").turmas)).toEqual(["puncao-coleta-poa-2027-01", "neonatal-pediatrica-poa-2027-04", "emergencias-clinicas-poa-2027-05"]);
+    expect(c.buscarTurmas(proximas, "puncao").turmas.every((t) => t.courseId === "puncao-coleta")).toBe(true);
+    expect(c.buscarTurmas(proximas, "Punção").turmas).toHaveLength(4);
+    expect(ids(c.buscarTurmas(proximas, "aph passo fundo").turmas)).toEqual(["aph-sbv-passo-fundo-2027-04"]);
+    expect(ids(c.buscarTurmas(proximas, "poa coleta").turmas)).toEqual(["puncao-coleta-poa-2027-01"]);
+    expect(c.buscarTurmas(proximas, "abril").turmas.map((t) => t.startDate!.slice(5, 7))).toEqual(["04", "04", "04"]);
+    expect(c.buscarTurmas(proximas, "  ").turmas).toEqual(proximas);
+  });
+
+  it("busca sem resultado reconhece curso e cidade para oferecer saídas", () => {
+    const r = c.buscarTurmas(proximas, "aph erechim");
+    expect(r.turmas).toEqual([]);
+    expect(r.curso?.id).toBe("aph-sbv");
+    expect(r.cidade?.nome).toBe("Erechim");
+    const v = c.buscarTurmas(proximas, "vacinas");
+    expect(v.turmas).toEqual([]);
+    expect(v.curso?.id).toBe("sala-de-vacinas");
+    expect(c.buscarTurmas(proximas, "xyz").curso).toBeNull();
+  });
+
+  it("primeiros socorros leva ao curso pediátrico, não ao APH", () => {
+    const r = c.buscarTurmas(proximas, "primeiros socorros");
+    expect(r.curso?.id).toBe("primeiros-socorros-pediatricos");
+    expect(r.turmas.some((t) => t.courseId === "aph-sbv")).toBe(false);
+  });
+
+  it("listas sempre com ano e em ordem cronológica", () => {
+    expect(c.dataLista(proximas[0])).toBe("09–10 janeiro 2027");
+    expect(c.dataLista(c.turmaPorId("aph-sbv-tapejara-2027-01")!)).toBe("22 e 24 janeiro 2027");
+  });
+
+  it("página inicial: cinco blocos, hero institucional, sem compasso, matriz nem catálogo repetido", () => {
+    const inicio = ler("inicio.tsx");
+    expect(inicio).toContain("Cursos e Treinamentos");
+    expect(inicio).toContain("Conhecimento que se desenvolve na prática.");
+    expect(inicio).toContain("Explorar cursos");
+    expect(inicio).toContain("Encontre sua próxima turma.");
+    expect(inicio).toContain("Aprender exige prática. E a prática exige orientação.");
+    expect(inicio).toContain("Experiência que se transforma em conhecimento.");
+    expect(inicio).not.toMatch(/Compasso|<Agenda|CURSOS_PUBLICADOS\.map|Você vai errar|Marcelo ensina o que faz|Onde você quer treinar/);
+    expect((inicio.match(/<section/g) ?? []).length).toBe(5);
+  });
+
+  it("o compasso mora na página de APH e SBV", () => {
+    expect(ler("pagina-curso.tsx")).toMatch(/curso\.id === "aph-sbv"[\s\S]*<Compasso \/>/);
+  });
+
+  it("nenhum botão promete reserva: o texto é Consultar inscrição", () => {
+    const tudo = fs.readdirSync(__dirname).filter((f) => f.endsWith(".tsx")).map(ler).join("\n");
+    expect(tudo).not.toMatch(/Reservar vaga|reservar uma vaga/);
+    expect(ler("acoes.tsx")).toContain('rotulo = "Consultar inscrição"');
   });
 });

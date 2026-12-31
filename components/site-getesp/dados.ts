@@ -59,16 +59,8 @@ export type Curso = {
   detalhes?: DetalhesCurso;
   /** Prioridade comercial (diagnóstico 4.2): APH + SBV e Punção e Coleta Venosa. */
   destaque?: boolean;
-  /**
-   * V12 · "O gesto": o verbo do procedimento que o curso ensina (auditoria de 2026-12-31, p. 15).
-   * É nome de identidade, não descrição técnica: a representação animada é abstrata até o Marcelo
-   * validar um registro real do gesto (`gesto`).
-   */
-  verbo: string;
   /** Frase de abertura da página do curso. Sem promessa de conteúdo, carga horária ou resultado. */
   chamada: string;
-  /** Vídeo curto (≈4 s, sem som) ou foto do gesto REAL, validado pelo Marcelo. `null`: forma abstrata. */
-  gesto: Midia | null;
 };
 
 export type DetalhesCurso = {
@@ -257,9 +249,7 @@ export const CURSOS: Curso[] = [
       "Desenvolva a conduta no atendimento pré-hospitalar e no suporte básico de vida, com atividades práticas orientadas por profissionais com experiência assistencial.",
     imagem: null,
     paginaUrl: null,
-    verbo: "Comprimir",
     chamada: "Os primeiros minutos dependem de quem está perto.",
-    gesto: null,
     publicado: true,
     destaque: true,
     detalhes: detalhes({
@@ -276,9 +266,7 @@ export const CURSOS: Curso[] = [
     resumo: "Prepare-se para o atendimento inicial em emergências clínicas, com conteúdo técnico e atividades práticas orientadas.",
     imagem: null,
     paginaUrl: null,
-    verbo: "Avaliar",
     chamada: "Primeiro avaliar. Depois agir.",
-    gesto: null,
     publicado: true,
     // Página estruturada; só é publicada quando a certificação deste curso for informada pela GETESP.
     detalhes: detalhes({
@@ -294,9 +282,7 @@ export const CURSOS: Curso[] = [
     resumo: "Atendimento a urgências e emergências em recém-nascidos e crianças, com conteúdo técnico e atividades práticas orientadas.",
     imagem: null,
     paginaUrl: null,
-    verbo: "Adaptar",
     chamada: "Bebês e crianças pedem outra escala.",
-    gesto: null,
     publicado: true,
     detalhes: detalhes({ apresentacao: "Atendimento a urgências e emergências em recém-nascidos e crianças, com conteúdo técnico e atividades práticas orientadas." }),
   },
@@ -310,9 +296,7 @@ export const CURSOS: Curso[] = [
       "Desenvolva suas habilidades em punção venosa e coleta de sangue por meio de atividades práticas orientadas por profissionais experientes.",
     imagem: null,
     paginaUrl: null,
-    verbo: "Puncionar",
     chamada: "Acerte a veia com segurança.",
-    gesto: null,
     publicado: true,
     destaque: true,
     detalhes: detalhes({
@@ -329,9 +313,7 @@ export const CURSOS: Curso[] = [
     resumo: "Rotinas e procedimentos da sala de vacinas, com abordagem técnica e orientação de profissionais experientes.",
     imagem: null,
     paginaUrl: null,
-    verbo: "Conferir",
     chamada: "Cada dose começa na conferência.",
-    gesto: null,
     publicado: true,
     detalhes: detalhes({ apresentacao: "Rotinas e procedimentos da sala de vacinas, com abordagem técnica e orientação de profissionais experientes." }),
   },
@@ -343,9 +325,7 @@ export const CURSOS: Curso[] = [
     resumo: "Atendimento inicial a emergências com bebês e crianças, com treinamento prático orientado.",
     imagem: null,
     paginaUrl: null,
-    verbo: "Socorrer",
     chamada: "Primeiros socorros na escala de uma criança.",
-    gesto: null,
     publicado: true,
     // PENDENTE: público. O FAQ antigo restringia à área da saúde; confirmar se pais, cuidadores e escolas podem participar.
     detalhes: detalhes({ apresentacao: "Atendimento inicial a emergências com bebês e crianças, com treinamento prático orientado.", publico: null }),
@@ -358,9 +338,7 @@ export const CURSOS: Curso[] = [
     resumo: "Capacitação em cálculos, preparo e administração de medicamentos, conforme o conteúdo programático da formação.",
     imagem: null,
     paginaUrl: null,
-    verbo: "Calcular",
     chamada: "Cálculo e administração de medicamentos.",
-    gesto: null,
     publicado: false,
     pendencia: "Aparece em divulgação conjunta com Punção e Coleta: confirmar se é ofertado individualmente.",
   },
@@ -583,8 +561,6 @@ export const MURAL: RegistroMural[] = [
 export const VALIDACOES = {
   /** Lei 13.722/2018 (Lei Lucas): textos de adequação legal só depois de revisão jurídica. */
   escolasJuridico: false,
-  /** Representações técnicas dos gestos (vídeo, foto ou desenho) validadas pelo Marcelo. */
-  gestosTecnicos: false,
   /** Referência de 100 a 120 compressões por minuto confirmada pela GETESP para o compasso. */
   compasso: false,
 };

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { CIDADES, INSTITUICAO, type Midia as TipoMidia } from "./dados";
+import { INSTITUICAO, type Midia as TipoMidia } from "./dados";
 import { diaSP } from "./cronograma";
 
 
@@ -37,50 +37,13 @@ export function useHoje(servidor: string) {
   return useSyncExternalStore(nada, () => diaSP(new Date()), () => servidor);
 }
 
-// ───────────────────────────── A cidade acompanha a visita ─────────────────────────────
-
-const CHAVE = "getesp:cidade";
-const EVENTO = "getesp:cidade";
-const assinarCidade = (aviso: () => void) => {
-  window.addEventListener(EVENTO, aviso);
-  window.addEventListener("storage", aviso);
-  return () => {
-    window.removeEventListener(EVENTO, aviso);
-    window.removeEventListener("storage", aviso);
-  };
-};
-const lerCidade = () => {
-  try {
-    const v = localStorage.getItem(CHAVE);
-    return CIDADES.some((c) => c.nome === v) ? v : null;
-  } catch {
-    return null;
-  }
-};
-
-/** Cidade escolhida (nome) ou `null`. Guardada só neste aparelho; nenhuma informação sai do navegador. */
-export function useCidade(): [string | null, (c: string | null) => void] {
-  const cidade = useSyncExternalStore(assinarCidade, lerCidade, () => null);
-  const definir = (c: string | null) => {
-    try {
-      if (c) localStorage.setItem(CHAVE, c);
-      else localStorage.removeItem(CHAVE);
-    } catch {
-      /* navegação privada: vale só para esta página */
-    }
-    window.dispatchEvent(new Event(EVENTO));
-    if (c) rastrear("getesp_city_select", { cidade: c });
-  };
-  return [cidade, definir];
-}
-
 // ───────────────────────────── Ações ─────────────────────────────
 
 /**
- * Um formato de botão, três papéis (cada verbo faz uma só coisa):
- *  · `reservar` (vermelho): abre o WhatsApp com a mensagem pronta;
- *  · `ir` (azul-noite): navega para uma seção ou página;
- *  · `ver` (contorno): abre a página de uma turma ou curso.
+ * Um formato de botão, três papéis:
+ *  · `acao` (vermelho, a única cor de ação): o passo principal da tela;
+ *  · `ir` (tinta): navega para uma página;
+ *  · `ver` (contorno): ação secundária.
  */
 export function Botao({
   href,
@@ -94,7 +57,7 @@ export function Botao({
 }: {
   href: string;
   children: ReactNode;
-  v?: "reservar" | "ir" | "ver";
+  v?: "acao" | "ir" | "ver";
   tam?: "p";
   className?: string;
   rotuloAcessivel?: string;
@@ -146,7 +109,7 @@ export function LinkTexto({ href, children, className = "", evento }: { href: st
 export function Marca({ escuro = false }: { escuro?: boolean }) {
   const b = INSTITUICAO.brasao;
   return (
-    <span className={`flex items-center gap-3 ${escuro ? "text-white" : "text-[var(--noite)]"}`}>
+    <span className={`flex items-center gap-3 ${escuro ? "text-white" : "text-[var(--tinta)]"}`}>
       {b && <Image src={b.src} alt={b.alt} width={b.largura} height={b.altura} className="h-10 w-auto" priority />}
       <span className="text-[22px] font-bold leading-none tracking-[-0.02em]">{INSTITUICAO.sigla}</span>
     </span>

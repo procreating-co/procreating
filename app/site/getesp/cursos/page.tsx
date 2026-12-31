@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { PX, WRAP } from "@/components/site-getesp/estilo";
 import { CATEGORIAS, CURSOS_PUBLICADOS, TURMAS } from "@/components/site-getesp/dados";
-import { classificar, dataLinha, proximaDoCurso, urlCurso } from "@/components/site-getesp/cronograma";
+import { classificar, dataLista, proximaDoCurso, urlCurso } from "@/components/site-getesp/cronograma";
 import { Faq, perguntasFrequentes } from "@/components/site-getesp/faq";
-import { Gesto } from "@/components/site-getesp/gesto";
 import { ldJson, meta } from "@/components/site-getesp/seo";
 
 export const revalidate = 3600;
@@ -27,13 +26,13 @@ export default function CursosPage() {
     <div className={`${WRAP} ${PX} py-14 lg:py-20`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(faqJson)} />
       <h1 className="ge-t ge-h1">Cursos</h1>
-      <p className="ge-corpo mt-5 max-w-[48ch] ge-suave">Seis cursos presenciais. Cada um começa por um gesto, treinado com prática orientada.</p>
+      <p className="ge-corpo mt-5 max-w-[48ch] ge-suave">Seis cursos presenciais, com teoria e prática orientada.</p>
       {CATEGORIAS.map((cat) => {
         const cursos = CURSOS_PUBLICADOS.filter((c) => c.categoria === cat.id);
         if (!cursos.length) return null;
         return (
           <section key={cat.id} aria-labelledby={`cat-${cat.id}`} className="mt-14">
-            <h2 id={`cat-${cat.id}`} className="border-b-2 border-[var(--noite)] pb-3 text-[15px] font-semibold">
+            <h2 id={`cat-${cat.id}`} className="ge-rotulo border-b border-[var(--tinta)] pb-3 ge-suave">
               {cat.nome}
             </h2>
             <ul>
@@ -41,19 +40,18 @@ export default function CursosPage() {
                 const t = proximaDoCurso(c.id, proximas);
                 return (
                   <li key={c.id} className="border-b border-[var(--linha)]">
-                    <Link href={urlCurso(c)} className="group grid grid-cols-[72px_1fr] items-center gap-x-6 gap-y-1 py-6 md:grid-cols-[96px_12rem_1fr_auto]">
-                      <Gesto curso={c} className="row-span-2 w-[72px] md:row-span-1 md:w-[96px]" />
-                      <span className="ge-t ge-largo hidden text-[1.6rem] text-[#2b4fb8] md:block">{c.verbo}</span>
-                      <span className="text-[19px] font-bold leading-tight group-hover:underline">{c.titulo}</span>
+                    <Link href={urlCurso(c)} className="group grid items-center gap-x-6 gap-y-1 py-7 md:grid-cols-[1fr_auto_auto]">
+                      <span className="text-[clamp(1.2rem,1rem+0.7vw,1.6rem)] font-bold leading-tight tracking-[-0.015em]">{c.titulo}</span>
                       <span className="text-[14.5px] ge-suave md:text-right">
                         {t ? (
                           <>
-                            Próxima: {t.city}, <span className="ge-estreito font-bold text-[var(--noite)]">{dataLinha(t)}</span>
+                            Próxima: {t.city}, <span className="ge-estreito font-bold text-[var(--tinta)]">{dataLista(t)}</span>
                           </>
                         ) : (
                           "Sem turma programada"
                         )}
                       </span>
+                      <span aria-hidden="true" className="ge-seta hidden text-[22px] md:inline-block">→</span>
                     </Link>
                   </li>
                 );
