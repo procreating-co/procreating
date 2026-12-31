@@ -2,7 +2,7 @@
  * Lógica pura do cronograma: classificação, ordenação e textos das turmas.
  * A ordem NUNCA vem da posição no array: é calculada pela data, no fuso de São Paulo.
  */
-import { CURSOS, CURSOS_PUBLICADOS, INSTITUICAO, type Curso, type StatusTurma, type Turma } from "./dados";
+import { CIDADES, CURSOS, CURSOS_PUBLICADOS, INSTITUICAO, ROTA, TURMAS, cidadePorNome, type Cidade, type Curso, type StatusTurma, type Turma } from "./dados";
 
 export const FUSO = "America/Sao_Paulo";
 
@@ -259,8 +259,6 @@ export function validarTurma(t: Turma, cursos: Curso[] = CURSOS): string[] {
 
 // ───────────────────────────── Explorador de turmas (V11) ─────────────────────────────
 
-export type Escolha = { cidade: string | null; curso: string | null };
-
 /**
  * Data compacta para a lista: "09–10 janeiro" · "22 e 24 janeiro" · "10 abril" · "30 março–2 abril".
  * O ano só aparece quando a turma não é do ano de referência.
@@ -277,35 +275,148 @@ export function dataLinha(t: Pick<Turma, "startDate" | "endDate" | "dias">, anoR
   return `${d(a)}–${d(b)} ${a.mesLongo}${ano}`;
 }
 
-/**
- * Opções contextuais: cidades com turma do curso escolhido; cursos com contagem de turmas na cidade
- * escolhida. Nada é apresentado como disponível sem turma real.
- */
-export function opcoesExplorador(proximas: Turma[], e: Escolha, cursos: Curso[] = CURSOS_PUBLICADOS) {
-  const cidades = cidadesDaAgenda(proximas.filter((t) => !e.curso || t.courseId === e.curso));
-  const lista = cursos.map((c) => ({
-    curso: c,
-    turmas: proximas.filter((t) => t.courseId === c.id && (!e.cidade || t.city === e.cidade)).length,
+// ───────────────────────────── V12 · Turma como produto ─────────────────────────────
+
+/** Turmas que têm página própria: qualquer turma com data válida (inclusive as já realizadas). */
+export const turmasComPagina = (turmas: Turma[] = TURMAS) => turmas.filter((t) => diaDaTurma(t.startDate));
+export const turmaPorId = (id: string, turmas: Turma[] = TURMAS) => turmasComPagina(turmas).find((t) => t.id === id) ?? null;
+export const urlTurma = (t: Pick<Turma, "id">) => `${ROTA}/turmas/${t.id}`;
+export const urlCurso = (c: Pick<Curso, "id">) => `${ROTA}/cursos/${c.id}`;
+export const urlCidade = (c: Pick<Cidade, "id">) => `${ROTA}/cidades/${c.id}`;
+
+/** Situação da turma num dia: antes, durante ou depois. */
+export function situacao(t: Turma, hoje: string): "futura" | "andamento" | "realizada" {
+  const dias = diasDaTurma(t);
+  if (!dias.length) return "futura";
+  if (hoje > dias[dias.length - 1]) return "realizada";
+  return hoje >= dias[0] ? "andamento" : "futura";
+}
+
+/** Dias corridos entre `hoje` e o início ("AAAA-MM-DD", São Paulo). */
+export function diasAte(t: Pick<Turma, "startDate">, hoje: string): number | null {
+  const a = diaDaTurma(t.startDate);
+  if (!a) return null;
+  return Math.round((Date.parse(`${a}T12:00:00Z`) - Date.parse(`${hoje}T12:00:00Z`)) / 86_400_000);
+}
+
+/** "Faltam 9 dias" · "Falta 1 dia" · "Começa hoje". Nada para turmas passadas: sem urgência artificial. */
+export function textoFaltam(t: Turma, hoje: string): string | null {
+  const s = situacao(t, hoje);
+  if (s === "realizada") return null;
+  if (s === "andamento") return "Acontecendo agora";
+  const n = diasAte(t, hoje);
+  if (n === null) return null;
+  if (n === 0) return "Começa hoje";
+  return n === 1 ? "Falta 1 dia" : `Faltam ${n} dias`;
+}
+
+/** Próxima turma do mesmo curso depois de `t` (para páginas de turmas já realizadas). */
+export const proximaEdicao = (t: Turma, proximas: Turma[]) => proximas.find((x) => x.courseId === t.courseId && x.id !== t.id) ?? null;
+
+// ───────────────────────────── V12 · Matriz curso × cidade ─────────────────────────────
+
+export type Celula = { cidade: Cidade; turmas: Turma[] };
+export type LinhaMatriz = { curso: Curso; celulas: Celula[] };
+
+/** A temporada inteira: cada curso publicado × cada cidade atendida, com as turmas futuras em ordem. */
+export function matriz(proximas: Turma[], cursos: Curso[] = CURSOS_PUBLICADOS, cidades: Cidade[] = CIDADES): LinhaMatriz[] {
+  return cursos.map((curso) => ({
+    curso,
+    celulas: cidades.map((cidade) => ({ cidade, turmas: proximas.filter((t) => t.courseId === curso.id && t.city === cidade.nome) })),
   }));
-  // Com turma primeiro (ordem da agenda), depois os demais na ordem do catálogo.
-  const comTurma = lista.filter((x) => x.turmas > 0).sort((x, y) => proximas.findIndex((t) => t.courseId === x.curso.id) - proximas.findIndex((t) => t.courseId === y.curso.id));
-  return { cidades, cursos: [...comTurma, ...lista.filter((x) => x.turmas === 0)] };
 }
+
+/** Combinações com e sem turma (a auditoria contou 9 com data e 21 sem). */
+export function contagemMatriz(m: LinhaMatriz[]) {
+  const celulas = m.flatMap((l) => l.celulas);
+  const com = celulas.filter((c) => c.turmas.length > 0).length;
+  return { com, sem: celulas.length - com };
+}
+
+/** Distância em km (haversine) entre duas cidades. */
+export function distanciaKm(a: Pick<Cidade, "lat" | "lon">, b: Pick<Cidade, "lat" | "lon">) {
+  const r = (g: number) => (g * Math.PI) / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+  return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)));
+}
+
+export type Escolha = { cidade: string | null; curso: string | null };
 
 /**
- * Nova escolha sem combinação impossível. Regra previsível: o campo que a pessoa acabou de mudar vence;
- * o outro volta para "todos" se deixar de ter turma.
+ * O filtro nunca muda sozinho (auditoria, p. 12). Sem turma na combinação, o site mostra três saídas:
+ * a cidade mais próxima com data para o mesmo curso, outro curso na mesma cidade e o pedido de aviso.
  */
-export function escolher(proximas: Turma[], atual: Escolha, mudanca: Partial<Escolha>): Escolha {
-  const nova = { ...atual, ...mudanca };
-  const existe = (c: string | null, k: string | null) => proximas.some((t) => (!c || t.city === c) && (!k || t.courseId === k));
-  if (existe(nova.cidade, nova.curso)) return nova;
-  if ("curso" in mudanca) return { cidade: null, curso: nova.curso };
-  return { cidade: nova.cidade, curso: null };
+export function alternativas(proximas: Turma[], e: Escolha) {
+  const cidade = cidadePorNome(e.cidade);
+  const doCurso = e.curso ? proximas.filter((t) => t.courseId === e.curso && t.city !== e.cidade) : [];
+  let maisProxima: { turma: Turma; km: number | null } | null = null;
+  for (const t of doCurso) {
+    const c = cidadePorNome(t.city);
+    const km = cidade && c ? distanciaKm(cidade, c) : null;
+    if (!maisProxima || (km !== null && (maisProxima.km === null || km < maisProxima.km))) maisProxima = { turma: t, km };
+  }
+  const naCidade = e.cidade ? proximas.filter((t) => t.city === e.cidade && t.courseId !== e.curso) : [];
+  return { maisProxima, naCidade };
 }
 
-/** Resultado: sem escolha, as 3 próximas turmas; com escolha, todas as compatíveis. */
-export function resultadoExplorador(proximas: Turma[], e: Escolha, resumo = 3) {
-  const filtradas = proximas.filter((t) => (!e.cidade || t.city === e.cidade) && (!e.curso || t.courseId === e.curso));
-  return { turmas: e.cidade || e.curso ? filtradas : filtradas.slice(0, resumo), total: filtradas.length };
+export const filtrar = (proximas: Turma[], e: Escolha) =>
+  proximas.filter((t) => (!e.cidade || t.city === e.cidade) && (!e.curso || t.courseId === e.curso));
+
+/** A cidade escolhida vem primeiro (sem esconder as demais): "a cidade acompanha a visita". */
+export const priorizar = (turmas: Turma[], cidade: string | null) =>
+  cidade ? [...turmas.filter((t) => t.city === cidade), ...turmas.filter((t) => t.city !== cidade)] : turmas;
+
+// ───────────────────────────── V12 · Mensagens e calendário ─────────────────────────────
+
+export const EXTRAS_MENSAGEM = [
+  { id: "pagamento", rotulo: "Valor e formas de pagamento" },
+  { id: "certificado", rotulo: "Certificação" },
+  { id: "requisitos", rotulo: "Pré-requisitos" },
+  { id: "vagas", rotulo: "Vagas disponíveis" },
+  { id: "hospedagem", rotulo: "Hospedagem na cidade" },
+] as const;
+
+export type Extra = (typeof EXTRAS_MENSAGEM)[number]["id"];
+
+/**
+ * "A mensagem montada": pedido de reserva com curso, cidade e data, mais as dúvidas marcadas.
+ * Abrir o WhatsApp NÃO reserva a vaga: a confirmação é da equipe.
+ */
+export function mensagemReserva(t: Turma, extras: Extra[] = [], cursos: Curso[] = CURSOS): string {
+  const quando = quandoFrase(t);
+  const base = `Olá! Quero reservar uma vaga na turma de ${tituloDe(t, cursos)}${t.city ? ` em ${t.city}` : ""}${quando ? `, ${quando}` : ""}.`;
+  const itens = EXTRAS_MENSAGEM.filter((x) => extras.includes(x.id)).map((x) => x.rotulo.toLowerCase());
+  return itens.length ? `${base} Também quero saber: ${juntar(itens)}.` : base;
+}
+
+export const mensagemAviso = (curso: string, cidade: string | null) =>
+  `Olá! Quero ser avisado quando abrir turma de ${curso}${cidade ? ` em ${cidade}` : ""}.`;
+
+const icsTexto = (v: string) => v.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+const compacto = (d: string) => d.replace(/-/g, "");
+const diaSeguinte = (d: string) => diaSP(new Date(Date.parse(`${d}T12:00:00Z`) + UM_DIA));
+
+/**
+ * Evento de calendário (.ics) só com dados confirmados: um evento de dia inteiro por dia de aula
+ * (horário não informado), cidade como local até existir endereço, e o link da turma.
+ */
+export function icsDaTurma(t: Turma, url: string, cursos: Curso[] = CURSOS): string {
+  const titulo = `${tituloDe(t, cursos)} · GETESP`;
+  const onde = t.local ?? local(t);
+  const desc = [t.horario ? `Horário: ${t.horario}.` : "Horário a confirmar com a GETESP.", `Detalhes: ${url}`].join("\n");
+  const eventos = diasDaTurma(t).map((d) =>
+    [
+      "BEGIN:VEVENT",
+      `UID:${t.id}-${compacto(d)}@getesp`,
+      `DTSTAMP:${compacto(t.updatedAt.slice(0, 10))}T000000Z`,
+      `DTSTART;VALUE=DATE:${compacto(d)}`,
+      `DTEND;VALUE=DATE:${compacto(diaSeguinte(d))}`,
+      `SUMMARY:${icsTexto(titulo)}`,
+      ...(onde ? [`LOCATION:${icsTexto(onde)}`] : []),
+      `DESCRIPTION:${icsTexto(desc)}`,
+      `URL:${url}`,
+      "END:VEVENT",
+    ].join("\r\n"),
+  );
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GETESP//Turmas//PT", "CALSCALE:GREGORIAN", ...eventos, "END:VCALENDAR", ""].join("\r\n");
 }

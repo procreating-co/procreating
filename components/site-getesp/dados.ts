@@ -59,6 +59,16 @@ export type Curso = {
   detalhes?: DetalhesCurso;
   /** Prioridade comercial (diagnóstico 4.2): APH + SBV e Punção e Coleta Venosa. */
   destaque?: boolean;
+  /**
+   * V12 · "O gesto": o verbo do procedimento que o curso ensina (auditoria de 2026-12-31, p. 15).
+   * É nome de identidade, não descrição técnica: a representação animada é abstrata até o Marcelo
+   * validar um registro real do gesto (`gesto`).
+   */
+  verbo: string;
+  /** Frase de abertura da página do curso. Sem promessa de conteúdo, carga horária ou resultado. */
+  chamada: string;
+  /** Vídeo curto (≈4 s, sem som) ou foto do gesto REAL, validado pelo Marcelo. `null`: forma abstrata. */
+  gesto: Midia | null;
 };
 
 export type DetalhesCurso = {
@@ -119,6 +129,16 @@ export type Turma = {
   pendencia?: string;
   /** ISO da última conferência dos dados com a GETESP. */
   updatedAt: string;
+  /** Endereço do local da turma, como deve aparecer no site. `null`: não informado. */
+  local: string | null;
+  /** Horário das aulas (ex.: "8h às 18h"). `null`: não informado (o calendário gera evento de dia inteiro). */
+  horario: string | null;
+  /** Vagas totais informadas pela GETESP. `null`: o site nunca fala em vagas. */
+  vagas: number | null;
+  /** Ids de `EQUIPE` que dão a turma (só integrantes publicados aparecem). */
+  instrutores: string[];
+  /** Fotos autorizadas DESTA turma, depois de realizada (mural e página da turma). */
+  registros: Midia[];
 };
 
 /**
@@ -181,10 +201,12 @@ export const INSTITUICAO = {
  * Conteúdo programático, carga horária, requisitos, professores e investimento são opcionais: sem eles,
  * o bloco correspondente não aparece (nunca um texto de preenchimento).
  */
-export const paginaPronta = (c: Pick<Curso, "publicado" | "detalhes">) => {
-  const d = c.detalhes;
-  return Boolean(c.publicado && d && d.apresentacao && d.publico && d.metodologia && d.certificacao);
-};
+export const paginaPronta = (c: Pick<Curso, "publicado" | "detalhes">) => c.publicado;
+/*
+ * V12: todo curso publicado tem página (auditoria 2026-12-31: "quatro dos seis cursos não têm página").
+ * A página mostra só o que está documentado; carga horária, programa, valor etc. aparecem quando
+ * forem preenchidos em `detalhes`.
+ */
 
 export const INDICADORES: { valor: string; rotulo: string }[] = [];
 
@@ -235,11 +257,14 @@ export const CURSOS: Curso[] = [
       "Desenvolva a conduta no atendimento pré-hospitalar e no suporte básico de vida, com atividades práticas orientadas por profissionais com experiência assistencial.",
     imagem: null,
     paginaUrl: null,
+    verbo: "Comprimir",
+    chamada: "Os primeiros minutos dependem de quem está perto.",
+    gesto: null,
     publicado: true,
     destaque: true,
     detalhes: detalhes({
       apresentacao:
-        "Formação em atendimento pré-hospitalar e suporte básico de vida, com prática orientada e simulações realísticas. Um dos treinamentos mais procurados da GETESP.",
+        "Atendimento pré-hospitalar e suporte básico de vida, treinados em cenas simuladas e com prática orientada.",
       certificacao: "2 certificados e a carteirinha de socorrista.",
     }),
   },
@@ -251,6 +276,9 @@ export const CURSOS: Curso[] = [
     resumo: "Prepare-se para o atendimento inicial em emergências clínicas, com conteúdo técnico e atividades práticas orientadas.",
     imagem: null,
     paginaUrl: null,
+    verbo: "Avaliar",
+    chamada: "Primeiro avaliar. Depois agir.",
+    gesto: null,
     publicado: true,
     // Página estruturada; só é publicada quando a certificação deste curso for informada pela GETESP.
     detalhes: detalhes({
@@ -266,7 +294,11 @@ export const CURSOS: Curso[] = [
     resumo: "Atendimento a urgências e emergências em recém-nascidos e crianças, com conteúdo técnico e atividades práticas orientadas.",
     imagem: null,
     paginaUrl: null,
+    verbo: "Adaptar",
+    chamada: "Bebês e crianças pedem outra escala.",
+    gesto: null,
     publicado: true,
+    detalhes: detalhes({ apresentacao: "Atendimento a urgências e emergências em recém-nascidos e crianças, com conteúdo técnico e atividades práticas orientadas." }),
   },
   {
     id: "puncao-coleta",
@@ -278,11 +310,14 @@ export const CURSOS: Curso[] = [
       "Desenvolva suas habilidades em punção venosa e coleta de sangue por meio de atividades práticas orientadas por profissionais experientes.",
     imagem: null,
     paginaUrl: null,
+    verbo: "Puncionar",
+    chamada: "Acerte a veia com segurança.",
+    gesto: null,
     publicado: true,
     destaque: true,
     detalhes: detalhes({
       apresentacao:
-        "Treinamento prático em punção venosa e coleta de sangue, orientado por profissionais experientes. Um dos treinamentos mais procurados da GETESP.",
+        "Punção venosa e coleta de sangue, com prática orientada por profissionais com experiência assistencial.",
       certificacao: "1 certificado.",
     }),
   },
@@ -294,7 +329,11 @@ export const CURSOS: Curso[] = [
     resumo: "Rotinas e procedimentos da sala de vacinas, com abordagem técnica e orientação de profissionais experientes.",
     imagem: null,
     paginaUrl: null,
+    verbo: "Conferir",
+    chamada: "Cada dose começa na conferência.",
+    gesto: null,
     publicado: true,
+    detalhes: detalhes({ apresentacao: "Rotinas e procedimentos da sala de vacinas, com abordagem técnica e orientação de profissionais experientes." }),
   },
   {
     id: "primeiros-socorros-pediatricos",
@@ -304,7 +343,12 @@ export const CURSOS: Curso[] = [
     resumo: "Atendimento inicial a emergências com bebês e crianças, com treinamento prático orientado.",
     imagem: null,
     paginaUrl: null,
+    verbo: "Socorrer",
+    chamada: "Primeiros socorros na escala de uma criança.",
+    gesto: null,
     publicado: true,
+    // PENDENTE: público. O FAQ antigo restringia à área da saúde; confirmar se pais, cuidadores e escolas podem participar.
+    detalhes: detalhes({ apresentacao: "Atendimento inicial a emergências com bebês e crianças, com treinamento prático orientado.", publico: null }),
   },
   {
     id: "calculo-medicamentos",
@@ -314,6 +358,9 @@ export const CURSOS: Curso[] = [
     resumo: "Capacitação em cálculos, preparo e administração de medicamentos, conforme o conteúdo programático da formação.",
     imagem: null,
     paginaUrl: null,
+    verbo: "Calcular",
+    chamada: "Cálculo e administração de medicamentos.",
+    gesto: null,
     publicado: false,
     pendencia: "Aparece em divulgação conjunta com Punção e Coleta: confirmar se é ofertado individualmente.",
   },
@@ -356,6 +403,11 @@ const turma = (
   contactUrl: null,
   featured: false,
   updatedAt: "2026-12-30T18:30:00-03:00",
+  local: null,
+  horario: null,
+  vagas: null,
+  instrutores: [],
+  registros: [],
   ...extra,
 });
 
@@ -491,6 +543,54 @@ export const CERTIFICACAO = {
     { cursoId: "puncao-coleta", texto: "1 certificado" },
   ] as { cursoId: string; texto: string }[],
 };
+
+// ───────────────────────────── Cidades (V12) ─────────────────────────────
+
+/**
+ * Cidades atendidas, com coordenadas reais (para "a cidade mais próxima com data") e a posição no
+ * mapa do RS (`mapa.tsx`, contorno da malha oficial do IBGE, projeção equirretangular 600 px).
+ * Página própria em `/site/getesp/cidades/[id]`.
+ */
+export type Cidade = { id: string; nome: string; uf: string; lat: number; lon: number; x: number; y: number };
+
+export const CIDADES: Cidade[] = [
+  { id: "porto-alegre", nome: "Porto Alegre", uf: "RS", lat: -30.0346, lon: -51.2177, x: 484.8, y: 259.4 },
+  { id: "passo-fundo", nome: "Passo Fundo", uf: "RS", lat: -28.262, lon: -52.4064, x: 394.5, y: 103.1 },
+  { id: "tapejara", nome: "Tapejara", uf: "RS", lat: -28.0683, lon: -52.0097, x: 424.6, y: 86 },
+  { id: "erechim", nome: "Erechim", uf: "RS", lat: -27.6336, lon: -52.2736, x: 404.5, y: 47.7 },
+  { id: "santa-maria", nome: "Santa Maria", uf: "RS", lat: -29.6842, lon: -53.8069, x: 288, y: 228.5 },
+];
+
+export const cidadePorNome = (nome: string | null) => CIDADES.find((c) => c.nome === nome) ?? null;
+export const cidadePorId = (id: string | null) => CIDADES.find((c) => c.id === id) ?? null;
+
+// ───────────────────────────── Mural de turmas (V12) ─────────────────────────────
+
+/**
+ * Registro de uma turma realizada. Os campos desconhecidos ficam `null` e simplesmente não aparecem:
+ * nunca se atribui curso, cidade ou data a uma foto sem confirmação. Turmas com `registros` entram
+ * no mural sozinhas (ver `muralCompleto` em cronograma.ts).
+ */
+export type RegistroMural = { id: string; cursoId: string | null; cidade: string | null; data: string | null; foto: Midia };
+
+export const MURAL: RegistroMural[] = [
+  // Única foto real do acervo. Curso, cidade e data da turma não foram informados.
+  { id: "turma-certificados", cursoId: null, cidade: null, data: null, foto: MIDIAS.galeria[0] },
+];
+
+// ───────────────────────────── Validações pendentes (V12) ─────────────────────────────
+
+export const VALIDACOES = {
+  /** Lei 13.722/2018 (Lei Lucas): textos de adequação legal só depois de revisão jurídica. */
+  escolasJuridico: false,
+  /** Representações técnicas dos gestos (vídeo, foto ou desenho) validadas pelo Marcelo. */
+  gestosTecnicos: false,
+  /** Referência de 100 a 120 compressões por minuto confirmada pela GETESP para o compasso. */
+  compasso: false,
+};
+
+/** Versão do aviso de privacidade dos pedidos de aviso de turma (gravada em cada registro). */
+export const AVISO_PRIVACIDADE_VERSAO = "2026-12-31";
 
 // ───────────────────────────── Endereços ─────────────────────────────
 
