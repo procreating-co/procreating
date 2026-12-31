@@ -54,7 +54,7 @@ function DadosEstruturados() {
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       location: { "@type": "Place", name: `${t.city} / ${t.state}`, address: { "@type": "PostalAddress", addressLocality: t.city, addressRegion: t.state, addressCountry: "BR" } },
       organizer: org,
-      url: `${SITE_URL}${ROTA}#agenda`,
+      url: `${SITE_URL}${ROTA}#turmas`,
     };
   });
   const instituicao = {

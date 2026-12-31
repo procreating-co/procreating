@@ -256,3 +256,56 @@ export function validarTurma(t: Turma, cursos: Curso[] = CURSOS): string[] {
   }
   return erros;
 }
+
+// ───────────────────────────── Explorador de turmas (V11) ─────────────────────────────
+
+export type Escolha = { cidade: string | null; curso: string | null };
+
+/**
+ * Data compacta para a lista: "09–10 janeiro" · "22 e 24 janeiro" · "10 abril" · "30 março–2 abril".
+ * O ano só aparece quando a turma não é do ano de referência.
+ */
+export function dataLinha(t: Pick<Turma, "startDate" | "endDate" | "dias">, anoRef?: string): string | null {
+  const a = partes(t.startDate);
+  if (!a) return null;
+  const b = partes(t.endDate) ?? a;
+  const d = (p: DataPartes) => p.dia;
+  const ano = anoRef && a.ano !== anoRef ? ` ${a.ano}` : "";
+  if (a.mes !== b.mes || a.ano !== b.ano) return `${d(a)} ${a.mesLongo}–${d(b)} ${b.mesLongo}${anoRef && b.ano !== anoRef ? ` ${b.ano}` : ""}`;
+  if (t.dias?.length) return `${juntar(t.dias.map((x) => x.slice(8)))} ${a.mesLongo}${ano}`;
+  if (a.dia === b.dia) return `${d(a)} ${a.mesLongo}${ano}`;
+  return `${d(a)}–${d(b)} ${a.mesLongo}${ano}`;
+}
+
+/**
+ * Opções contextuais: cidades com turma do curso escolhido; cursos com contagem de turmas na cidade
+ * escolhida. Nada é apresentado como disponível sem turma real.
+ */
+export function opcoesExplorador(proximas: Turma[], e: Escolha, cursos: Curso[] = CURSOS_PUBLICADOS) {
+  const cidades = cidadesDaAgenda(proximas.filter((t) => !e.curso || t.courseId === e.curso));
+  const lista = cursos.map((c) => ({
+    curso: c,
+    turmas: proximas.filter((t) => t.courseId === c.id && (!e.cidade || t.city === e.cidade)).length,
+  }));
+  // Com turma primeiro (ordem da agenda), depois os demais na ordem do catálogo.
+  const comTurma = lista.filter((x) => x.turmas > 0).sort((x, y) => proximas.findIndex((t) => t.courseId === x.curso.id) - proximas.findIndex((t) => t.courseId === y.curso.id));
+  return { cidades, cursos: [...comTurma, ...lista.filter((x) => x.turmas === 0)] };
+}
+
+/**
+ * Nova escolha sem combinação impossível. Regra previsível: o campo que a pessoa acabou de mudar vence;
+ * o outro volta para "todos" se deixar de ter turma.
+ */
+export function escolher(proximas: Turma[], atual: Escolha, mudanca: Partial<Escolha>): Escolha {
+  const nova = { ...atual, ...mudanca };
+  const existe = (c: string | null, k: string | null) => proximas.some((t) => (!c || t.city === c) && (!k || t.courseId === k));
+  if (existe(nova.cidade, nova.curso)) return nova;
+  if ("curso" in mudanca) return { cidade: null, curso: nova.curso };
+  return { cidade: nova.cidade, curso: null };
+}
+
+/** Resultado: sem escolha, as 3 próximas turmas; com escolha, todas as compatíveis. */
+export function resultadoExplorador(proximas: Turma[], e: Escolha, resumo = 3) {
+  const filtradas = proximas.filter((t) => (!e.cidade || t.city === e.cidade) && (!e.curso || t.courseId === e.curso));
+  return { turmas: e.cidade || e.curso ? filtradas : filtradas.slice(0, resumo), total: filtradas.length };
+}

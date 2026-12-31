@@ -401,6 +401,13 @@ export const MIDIAS = {
   depoimentos: [] as { nome: string; texto: string; cursos: string[]; foto: Midia | null }[],
   /** Vídeo ou foto do hero (treinamento real). Com vídeo, sem som e com poster. */
   hero: null as Midia | null,
+  /**
+   * Vídeo de fundo do hero (V11). Trocar o arquivo não muda o layout: basta `src` (MP4 H.264, ~10–20 s,
+   * sem som, até ~4 MB) e `poster` (JPG do primeiro quadro). `provisorio: true` exibe "Imagem
+   * ilustrativa" no canto: mídia de banco NUNCA é apresentada como registro da GETESP.
+   * PENDENTE: não há vídeo da GETESP no acervo; enquanto `null`, o hero usa a composição gráfica.
+   */
+  heroVideo: null as { src: string; poster: string; provisorio: boolean; credito?: string } | null,
   /** Foto do bloco "A GETESP" (escola, sala de aula, equipe). */
   escola: null as Midia | null,
   instituicoes: null as Midia | null,

@@ -172,45 +172,6 @@
     background-size: 56px 56px;
   }
 
-  /* ───────── Cursos: accordion horizontal (desktop) ───────── */
-  .ge-acc { display: flex; gap: 6px; height: clamp(540px, 72vh, 700px); }
-  .ge-painel {
-    position: relative; flex: 1 1 0; min-width: 84px; overflow: hidden; border-radius: 2px;
-    background: var(--azul-2); color: #fff;
-    transition: flex-grow 0.72s var(--ease);
-  }
-  .ge-painel[data-ativo="true"] { flex-grow: 7.2; }
-  .ge-painel-fundo { position: absolute; inset: 0; transform: scale(1.1); filter: saturate(0.55) brightness(0.6); transition: transform 1.1s var(--ease), filter 0.8s var(--ease); }
-  .ge-painel[data-ativo="true"] .ge-painel-fundo { transform: scale(1); filter: none; }
-  .ge-painel:not([data-ativo="true"]):hover .ge-painel-fundo { filter: saturate(0.8) brightness(0.82); }
-  .ge-painel-veu { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(7 27 64 / 0.95) 0%, rgb(7 27 64 / 0.78) 45%, rgb(7 27 64 / 0) 80%); }
-  .ge-painel-gatilho { position: absolute; inset: 0; z-index: 1; width: 100%; text-align: left; cursor: pointer; }
-  .ge-painel[data-ativo="true"] .ge-painel-gatilho { cursor: default; }
-  .ge-painel-gatilho:focus-visible { outline-offset: -5px; }
-  .ge-painel-rotulo {
-    position: absolute; left: 0; top: 28px; bottom: 28px; width: 100%;
-    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    transition: opacity 0.35s var(--ease), transform 0.5s var(--ease);
-  }
-  .ge-painel[data-ativo="true"] .ge-painel-rotulo { opacity: 0; transform: translateY(16px); }
-  .ge-vertical { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
-  .ge-painel-topo { position: absolute; left: 0; right: 0; top: 0; height: 3px; z-index: 2; background: var(--vermelho); transform: scaleX(0); transform-origin: left; transition: transform 0.72s var(--ease); }
-  .ge-painel[data-ativo="true"] .ge-painel-topo { transform: scaleX(1); }
-  .ge-painel-conteudo {
-    position: absolute; left: 0; bottom: 0; z-index: 2; width: min(100%, 760px);
-    padding: clamp(28px, 3vw, 48px);
-    opacity: 0; transform: translateY(28px); pointer-events: none;
-    transition: opacity 0.25s var(--ease), transform 0.4s var(--ease);
-  }
-  .ge-painel[data-ativo="true"] .ge-painel-conteudo {
-    opacity: 1; transform: none;
-    transition: opacity 0.6s var(--ease) 0.34s, transform 0.85s var(--ease) 0.3s;
-  }
-  .ge-painel-conteudo a { pointer-events: auto; }
-
-  .ge-indicador { height: 2px; flex: 1 1 0; background: var(--linha); position: relative; overflow: hidden; }
-  .ge-indicador::after { content: ""; position: absolute; inset: 0; background: var(--vermelho); transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease); }
-  .ge-indicador[data-ativo="true"]::after { transform: scaleX(1); }
 
   /* ───────── Cursos: accordion vertical (mobile) ───────── */
   .ge-mac-corpo { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.6s var(--ease); }
@@ -224,117 +185,59 @@
   /* ───────── Placa de curso (sem fotografia) ───────── */
   .ge-placa { position: absolute; inset: 0; overflow: hidden; background: var(--azul-2); }
 
-  /* ───────── Metodologia: uma cena, três etapas ───────── */
-  .ge-cena-traco { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 0)); transition: stroke-dashoffset 1.2s var(--ease-io); }
-  .ge-cena-camada { opacity: 0; transition: opacity 0.8s var(--ease); }
-  .ge-cena-camada[data-ativa="true"] { opacity: 1; }
-  @media (min-width: 1024px) {
-    .ge-etapa { opacity: 0.3; transition: opacity 0.6s var(--ease); }
-    .ge-etapa[data-ativa="true"] { opacity: 1; }
+
+
+  /* ───────── V11 · Hero: controle do vídeo ───────── */
+  .ge-hero-pausa {
+    position: absolute; right: 16px; bottom: 16px; z-index: 20; display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 999px; color: #fff;
+    background: rgb(5 15 38 / 0.35); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+    transition: box-shadow 0.3s var(--ease), background-color 0.3s var(--ease);
   }
+  .ge-hero-pausa:hover { box-shadow: inset 0 0 0 1px #fff; background: rgb(5 15 38 / 0.6); }
 
-  /* ───────── Instituições: transição de cor ao entrar ───────── */
-  .ge-inst { background: var(--vermelho); position: relative; isolation: isolate; }
-  @supports (animation-timeline: view()) {
-    .ge-inst { background: var(--azul-3); }
-    .ge-inst::before {
-      content: ""; position: absolute; inset: 0; z-index: -1; background: var(--vermelho);
-      animation: ge-inst-cortina linear both;
-      animation-timeline: view();
-      animation-range: entry 5% cover 38%;
-    }
-    @keyframes ge-inst-cortina { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  /* ───────── V11 · Lista editorial de turmas e cursos ───────── */
+  .ge-tl { border-bottom: 1px solid var(--linha); }
+  .ge-tl-titulo { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 0.6s var(--ease); }
+  .ge-tl:hover .ge-tl-titulo, .ge-tl-titulo:focus-visible { background-size: 100% 1.5px; }
+  .ge-tl-cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex: none;
+    min-width: 48px; min-height: 48px; padding: 0 14px; border-radius: 999px;
+    font-size: 14.5px; font-weight: 600; color: var(--tinta); box-shadow: inset 0 0 0 1px var(--linha);
+    transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+    transition: background-color 0.4s var(--ease), color 0.4s var(--ease), box-shadow 0.4s var(--ease), transform 0.5s var(--ease);
   }
+  @media (min-width: 640px) { .ge-tl-cta { padding: 0 20px; } }
+  .ge-tl:hover .ge-tl-cta, .ge-tl-cta:hover, .ge-tl-cta:focus-visible { background: var(--vermelho); color: #fff; box-shadow: none; }
+  .ge-tl-cta svg { transition: transform 0.45s var(--ease); }
+  .ge-tl:hover .ge-tl-cta svg { transform: translateX(3px); }
 
-  /* ───────── V10 · Catálogo: explorador editorial ───────── */
-  .ge-exp-gatilho { cursor: pointer; }
-  .ge-exp-nome, .ge-exp-item { transition: opacity 0.5s var(--ease), color 0.5s var(--ease), transform 0.6s var(--ease); }
-  .ge-exp-nome { transform-origin: 0 50%; }
-  .ge-exp-item[data-ativo="true"] .ge-exp-nome { transform: translateX(10px); }
-  .ge-exp[data-sobre="true"] .ge-exp-item[data-ativo="false"] { opacity: 0.32; }
-  .ge-exp-seta { box-shadow: inset 0 0 0 1px var(--linha); transition: background-color 0.45s var(--ease), color 0.45s var(--ease), box-shadow 0.45s var(--ease), transform 0.6s var(--ease); }
-  .ge-exp-item[data-ativo="true"] .ge-exp-seta { background: var(--vermelho); color: #fff; box-shadow: none; transform: rotate(-45deg); }
-  .ge-exp-gatilho:focus-visible { outline: 2px solid var(--vermelho); outline-offset: -2px; }
-  .ge-exp-quadro { animation: ge-exp-mascara 0.9s var(--ease-io) both; }
-  @keyframes ge-exp-mascara { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-  .ge-exp-texto > * { animation: ge-entra 0.7s var(--ease) both; }
-  .ge-exp-texto > *:nth-child(2) { animation-delay: 0.05s; }
-  .ge-exp-texto > *:nth-child(3) { animation-delay: 0.1s; }
-  .ge-exp-texto > *:nth-child(4) { animation-delay: 0.15s; }
-  .ge-exp-previa .ge-painel-paralaxe { transform: scale(1.06) translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -12px), 0); }
-
-  /* ───────── V10 · Encontre sua próxima capacitação ───────── */
-  .ge-desc-opcao {
-    display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 12px 16px;
-    text-align: left; font-size: 15px; font-weight: 600; color: #fff; border-radius: 2px;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
-    transition: background-color 0.4s var(--ease), box-shadow 0.4s var(--ease), color 0.4s var(--ease);
+  /* ───────── V11 · Seletor (listbox) ───────── */
+  .ge-sel-rotulo { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 500; color: var(--tinta-suave); }
+  .ge-sel-botao {
+    display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 0 2px;
+    font-family: var(--font-ge-titulo), sans-serif; font-weight: 600; font-size: 18px; letter-spacing: -0.01em; color: var(--tinta);
+    border-bottom: 1px solid var(--tinta); text-align: left; transition: border-color 0.3s var(--ease);
   }
-  .ge-desc-opcao:hover { box-shadow: inset 0 0 0 1px #fff; }
-  .ge-desc-opcao[aria-pressed="true"] { background: #fff; color: var(--azul); box-shadow: none; }
-  .ge-desc-opcao:focus-visible { outline: 2px solid var(--ouro); outline-offset: 3px; }
-  .ge-desc-marca { width: 10px; height: 10px; border-radius: 999px; flex: none; box-shadow: inset 0 0 0 1.5px currentColor; opacity: 0.6; transition: background-color 0.4s var(--ease); }
-  .ge-desc-opcao[aria-pressed="true"] .ge-desc-marca { background: var(--vermelho); box-shadow: none; opacity: 1; }
-  .ge-desc-etapa { animation: ge-entra 0.7s var(--ease) both; }
-  .ge-desc-resultado { animation: ge-entra 0.7s var(--ease) both; animation-delay: calc(var(--k, 0) * 0.06s); }
-
-  /* ───────── V10 · Galeria: ampliação ───────── */
-  .ge-ampliavel { cursor: zoom-in; }
-  .ge-ampliavel-zoom { transition: transform 1.1s var(--ease); }
-  .ge-ampliavel:hover .ge-ampliavel-zoom { transform: scale(1.045); }
-  .ge-ampliavel-selo {
-    position: absolute; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px;
-    padding: 9px 13px; font-size: 13px; font-weight: 600; color: var(--azul); background: #fff; border-radius: 2px;
-    transform: translateY(6px); opacity: 0; transition: opacity 0.4s var(--ease), transform 0.5s var(--ease);
+  .ge-sel-botao:hover { border-color: var(--vermelho); }
+  .ge-sel-botao:focus-visible { outline: 2px solid var(--vermelho); outline-offset: 4px; }
+  .ge-sel-seta { transition: transform 0.4s var(--ease); }
+  .ge-sel[data-aberto="true"] .ge-sel-seta { transform: rotate(180deg); }
+  .ge-sel-lista {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30; max-height: min(360px, 55vh); overflow: auto;
+    padding: 6px; background: #fff; border-radius: 2px; outline: none;
+    box-shadow: 0 0 0 1px var(--linha), 0 24px 48px -20px rgb(7 27 64 / 0.35);
+    animation: ge-sel-abre 0.28s var(--ease) both; transform-origin: top;
   }
-  .ge-ampliavel:hover .ge-ampliavel-selo, .ge-ampliavel:focus-visible .ge-ampliavel-selo { opacity: 1; transform: none; }
-  @media (hover: none) { .ge-ampliavel-selo { opacity: 1; transform: none; } }
-  .ge-amplia {
-    width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 72px 20px 32px;
-    background: rgb(5 15 38 / 0.96); color: #fff; border: 0; display: none; place-items: center;
+  @keyframes ge-sel-abre { from { opacity: 0; transform: translateY(-6px) scaleY(0.97); } }
+  .ge-sel-opcao {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 46px; padding: 11px 12px;
+    font-size: 15.5px; font-weight: 500; color: var(--tinta); cursor: pointer; border-radius: 2px;
   }
-  .ge-amplia[open] { display: grid; animation: ge-amplia 0.5s var(--ease) both; }
-  .ge-amplia::backdrop { background: transparent; }
-  @keyframes ge-amplia { from { opacity: 0; } }
-  .ge-amplia-figura { width: min(100%, 1100px, calc((100dvh - 190px) * 1072 / 751)); animation: ge-amplia-foto 0.7s var(--ease) both; touch-action: pan-y; }
-  @keyframes ge-amplia-foto { from { transform: scale(0.94); opacity: 0; } }
-  .ge-amplia-botao { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 2px; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); }
-  .ge-amplia-botao:hover { box-shadow: inset 0 0 0 1px #fff; }
-
-  /* ───────── V10 · Marcelo: papéis em sequência ───────── */
-  .ge-js .ge-revela .ge-papel { opacity: 0; transform: translateY(14px); transition: opacity 0.7s var(--ease), transform 0.8s var(--ease); transition-delay: calc(0.15s + var(--k, 0) * 0.09s); }
-  .ge-js .ge-revela.ge-visivel .ge-papel { opacity: 1; transform: none; }
-
-  /* ───────── V10 · Fluxo corporativo ───────── */
-  .ge-fluxo-no { background: var(--vermelho-2); color: rgb(255 255 255 / 0.5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); transition: background-color 0.5s var(--ease), color 0.5s var(--ease), box-shadow 0.5s var(--ease), transform 0.6s var(--ease); }
-  .ge-fluxo-no[data-aceso="true"] { background: #fff; color: var(--vermelho); box-shadow: 0 0 0 6px rgb(255 255 255 / 0.12); transform: scale(1.04); }
-  .ge-fluxo-gatilho { cursor: pointer; }
-  .ge-fluxo-gatilho:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-  .ge-fluxo-gatilho:hover .ge-faq-icone { box-shadow: inset 0 0 0 1px #fff; }
-  .ge-inst .ge-faq-icone { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); }
-  .ge-inst .ge-faq-icone[data-aberto="true"] { background: #fff; color: var(--vermelho); }
-
-  /* ───────── V10 · Agenda: cidades, linha do tempo e holofote ───────── */
-  .ge-ag-cidade { color: var(--tinta-suave); transition: color 0.35s var(--ease); }
-  .ge-ag-cidade:hover, .ge-ag-cidade[aria-pressed="true"] { color: var(--tinta); }
-  .ge-ag-cidade:focus-visible, .ge-ag-mes-no:focus-visible { outline: 2px solid var(--vermelho); outline-offset: 4px; }
-  .ge-ag-cidades, .ge-ag-meses { scrollbar-width: none; }
-  .ge-ag-mes-no { min-height: 48px; color: var(--tinta-suave); transition: color 0.35s var(--ease); }
-  .ge-ag-mes-no:hover, .ge-ag-mes-no[aria-pressed="true"] { color: var(--tinta); }
-  .ge-ag-mes-ponto { background: #fff; box-shadow: inset 0 0 0 1.5px var(--tinta-suave); transition: background-color 0.35s var(--ease), box-shadow 0.35s var(--ease), transform 0.5s var(--ease); }
-  .ge-ag-mes-no:hover .ge-ag-mes-ponto { box-shadow: inset 0 0 0 1.5px var(--azul); }
-  .ge-ag-mes-no[aria-pressed="true"] .ge-ag-mes-ponto { background: var(--vermelho); box-shadow: 0 0 0 5px rgb(192 0 0 / 0.14); transform: scale(1.1); }
-  .ge-ag-painel, .ge-ag-holofote { animation: ge-entra 0.6s var(--ease) both; }
-
-  /* ───────── V10 · Hero: janela documental ───────── */
-  .ge-hero-janela-quadro { clip-path: inset(100% 0 0 0); animation: ge-janela 1.5s var(--ease-io) both 0.55s; }
-  @keyframes ge-janela { to { clip-path: inset(0 0 0 0); } }
-  .ge-hero-janela-foto { animation: ge-janela-foto 2.4s var(--ease) both 0.55s; }
-  @keyframes ge-janela-foto { from { transform: scale(1.28); } }
-  .ge-hero-janela-quadro::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
-  }
+  .ge-sel-opcao[data-foco="true"] { background: var(--papel); }
+  .ge-sel-opcao[aria-selected="true"] { font-weight: 700; box-shadow: inset 3px 0 0 var(--vermelho); }
+  .ge-sel-opcao[data-apagada] { color: var(--tinta-suave); }
+  .ge-sel-detalhe { flex: none; font-size: 12.5px; font-weight: 500; color: var(--tinta-suave); }
 
   /* ───────── Galeria: parallax discreto ───────── */
   @supports (animation-timeline: view()) {
@@ -377,87 +280,6 @@
   .ge-js .ge-revela-linhas .ge-linha > span { transform: translateY(105%); transition: transform 1.1s var(--ease); transition-delay: calc(var(--i, 0) * 0.09s); }
   .ge-js .ge-revela-linhas.ge-visivel .ge-linha > span { transform: none; }
 
-  /* ───────── Filtro por área ───────── */
-  .ge-filtro {
-    flex: none; min-height: 44px; padding: 0 18px; border-radius: 999px;
-    font-size: 14.5px; font-weight: 600; color: var(--tinta);
-    box-shadow: inset 0 0 0 1px var(--linha); background: #fff;
-    transition: background-color 0.3s var(--ease), color 0.3s var(--ease), box-shadow 0.3s var(--ease);
-  }
-  .ge-filtro:hover { box-shadow: inset 0 0 0 1px var(--azul); }
-  .ge-filtro[aria-pressed="true"] { background: var(--azul); color: #fff; box-shadow: none; }
-
-  /* ───────── Painéis: máscara na abertura e parallax do ponteiro ───────── */
-  .ge-painel[data-ativo="true"] .ge-painel-fundo { animation: ge-mascara 1s var(--ease-io) both; }
-  @keyframes ge-mascara { from { clip-path: inset(0 0 0 40%); } to { clip-path: inset(0 0 0 0); } }
-  .ge-painel-paralaxe { transition: transform 0.6s var(--ease); }
-  .ge-painel[data-ativo="true"] .ge-painel-paralaxe {
-    transform: scale(1.06) translate3d(calc(var(--px, 0) * -18px), calc(var(--py, 0) * -14px), 0);
-  }
-
-  /* ───────── Metodologia: texto dos capítulos ───────── */
-  .ge-met-texto { opacity: 0; transform: translateY(36px); transition: opacity 0.45s var(--ease), transform 0.7s var(--ease); pointer-events: none; }
-  .ge-met-texto[data-estado="antes"] { transform: translateY(-36px); }
-  .ge-met-texto[data-estado="ativo"] { opacity: 1; transform: none; pointer-events: auto; transition: opacity 0.6s var(--ease) 0.25s, transform 0.9s var(--ease) 0.2s; }
-
-  /* ───────── Movimento reduzido: sem cena fixa na metodologia ───────── */
-  @media (prefers-reduced-motion: reduce) {
-    .ge-met-cena { display: none !important; }
-    .ge-met-lista { display: block !important; }
-    .ge-logo-revela { animation: none; }
-    .ge-js .ge-revela-linhas .ge-linha > span { transform: none; }
-    .ge-painel-paralaxe { transform: none !important; }
-  }
-
-  /* ───────── V6 · Nossa equipe: accordion de retratos ───────── */
-  .ge-eq { display: flex; gap: 8px; height: clamp(540px, 74vh, 680px); }
-  .ge-eq-painel {
-    position: relative; flex: 1 1 0; min-width: 128px; overflow: hidden; border-radius: 2px;
-    background: var(--azul-2); transition: flex-grow 0.85s var(--ease);
-  }
-  .ge-eq-painel[data-ativo="true"] { flex-grow: 5.6; }
-  .ge-eq-foto {
-    position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
-    filter: grayscale(1) contrast(1.05) brightness(0.72);
-    transition: width 0.85s var(--ease), filter 0.9s var(--ease);
-  }
-  .ge-eq-foto img { transform: scale(1.06); transition: transform 1.4s var(--ease); }
-  .ge-eq-painel[data-ativo="true"] .ge-eq-foto { width: 44%; filter: none; }
-  .ge-eq-painel[data-ativo="true"] .ge-eq-foto img { transform: scale(1); }
-  .ge-eq-painel:not([data-ativo="true"]):hover .ge-eq-foto { filter: grayscale(0.6) brightness(0.85); }
-  .ge-eq-veu { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(7 27 64 / 0.95) 0%, rgb(7 27 64 / 0.35) 38%, transparent 60%); transition: opacity 0.5s var(--ease); }
-  .ge-eq-painel[data-ativo="true"] .ge-eq-veu { opacity: 0; }
-  .ge-eq-filete { position: absolute; top: 0; bottom: 0; left: 44%; width: 2px; background: var(--ouro); transform: scaleY(0); transform-origin: top; transition: transform 0.9s var(--ease) 0.2s; z-index: 2; }
-  .ge-eq-painel:not([data-ativo="true"]) .ge-eq-filete { transition-duration: 0.25s; transition-delay: 0s; }
-  .ge-eq-painel[data-ativo="true"] .ge-eq-filete { transform: scaleY(1); }
-  .ge-eq-gatilho { position: absolute; inset: 0; z-index: 1; width: 100%; text-align: left; cursor: pointer; }
-  .ge-eq-painel[data-ativo="true"] .ge-eq-gatilho { cursor: default; }
-  .ge-eq-gatilho:focus-visible { outline-offset: -5px; }
-  .ge-eq-rotulo { position: absolute; left: 18px; right: 14px; bottom: 22px; transition: opacity 0.3s var(--ease), transform 0.5s var(--ease); }
-  .ge-eq-painel[data-ativo="true"] .ge-eq-rotulo { opacity: 0; transform: translateY(12px); }
-  .ge-eq-texto {
-    position: absolute; right: 0; top: 0; bottom: 0; z-index: 2; width: 56%;
-    display: flex; flex-direction: column; justify-content: center;
-    padding: clamp(28px, 3.2vw, 56px); pointer-events: none;
-  }
-  .ge-eq-item, .ge-eq-palavra > span { opacity: 0; transform: translateY(18px); transition: opacity 0.25s var(--ease), transform 0.35s var(--ease); }
-  .ge-eq-palavra { display: inline-block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; vertical-align: top; }
-  .ge-eq-palavra > span { display: inline-block; transform: translateY(105%); opacity: 1; }
-  .ge-eq-painel[data-ativo="true"] .ge-eq-item { opacity: 1; transform: none; transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); transition-delay: calc(0.45s + var(--k, 0) * 0.1s); }
-  .ge-eq-painel[data-ativo="true"] .ge-eq-palavra > span { transform: none; transition: transform 0.95s var(--ease); transition-delay: calc(0.4s + var(--k, 0) * 0.07s); }
-
-  .ge-controle-escuro { color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); }
-  .ge-controle-escuro:hover:not(:disabled) { background: #fff; color: var(--azul); }
-
-  .ge-eq-miniatura { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2); color: rgb(255 255 255 / 0.8); transition: background-color 0.3s var(--ease), color 0.3s var(--ease); }
-  .ge-eq-miniatura[aria-pressed="true"] { background: #fff; color: var(--azul); box-shadow: none; }
-  .ge-eq-entra { animation: ge-eq-entra 0.7s var(--ease) both; }
-  @keyframes ge-eq-entra { from { opacity: 0; transform: translateY(16px); } }
-  .ge-eq-entra .ge-eq-item { opacity: 1; transform: none; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ge-eq-palavra > span, .ge-eq-item { transform: none !important; }
-  }
 
   /* ───────── V8 · Agenda de turmas ───────── */
   .ge-ag-filtros { scrollbar-width: none; }

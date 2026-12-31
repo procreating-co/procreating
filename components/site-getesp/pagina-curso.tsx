@@ -155,7 +155,7 @@ export function PaginaCurso({ curso, classeFonte, hojeServidor }: { curso: Curso
                 <Marca tamanho="pequena" />
               </a>
               <nav aria-label="Você está em" className="mt-16 text-[13.5px] text-white/60 lg:mt-auto lg:pt-16">
-                <a href={`${ROTA}#cursos`} className="ge-link hover:text-white">
+                <a href={`${ROTA}/cursos`} className="ge-link hover:text-white">
                   Cursos
                 </a>
                 <span aria-hidden="true" className="mx-2">
@@ -311,7 +311,7 @@ export function PaginaCurso({ curso, classeFonte, hojeServidor }: { curso: Curso
             )}
             <p className="mt-6 text-[14px]">
               Todas as cidades e cursos estão na{" "}
-              <a href={`${ROTA}#agenda`} className="font-semibold text-[var(--azul)] underline underline-offset-4">
+              <a href={`${ROTA}#turmas`} className="font-semibold text-[var(--azul)] underline underline-offset-4">
                 agenda da GETESP
               </a>
               .
@@ -380,10 +380,10 @@ export function PaginaCurso({ curso, classeFonte, hojeServidor }: { curso: Curso
 
         <Rodape
           nav={[
-            { href: `${ROTA}#agenda`, rotulo: "Próximas turmas" },
-            { href: `${ROTA}#cursos`, rotulo: "Todos os cursos" },
+            { href: `${ROTA}#turmas`, rotulo: "Próximas turmas" },
+            { href: `${ROTA}/cursos`, rotulo: "Todos os cursos" },
             { href: `${ROTA}#instituicoes`, rotulo: "Para empresas" },
-            { href: `${ROTA}#perguntas`, rotulo: "Perguntas frequentes" },
+            { href: `${ROTA}/cursos#perguntas`, rotulo: "Perguntas frequentes" },
           ]}
           ano={hoje.slice(0, 4)}
         />

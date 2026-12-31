@@ -387,36 +387,39 @@ describe("V9 · refinamento de conversão", () => {
   });
 
   it("páginas de curso sem preço, vagas ou urgência artificial", () => {
-    const fonte = fs.readFileSync(path.join(__dirname, "pagina-curso.tsx"), "utf8") + fs.readFileSync(path.join(__dirname, "agenda.tsx"), "utf8");
+    const fonte = fs.readFileSync(path.join(__dirname, "pagina-curso.tsx"), "utf8") + fs.readFileSync(path.join(__dirname, "turmas.tsx"), "utf8");
     expect(fonte).not.toMatch(/R\$|vagas (limitadas|disponíveis)|últimas vagas|inscrições abertas/i);
   });
 });
 
-describe("V10 · Encontre sua próxima capacitação (regras transparentes)", async () => {
-  const { recomendar, relacionados, mensagemDescoberta } = await import("./descoberta");
+describe("V11 · explorador único de turmas (escolhas contextuais)", async () => {
+  const { dataLinha, escolher, opcoesExplorador, resultadoExplorador } = await import("./cronograma");
   const proximas = classificar(TURMAS, "2026-12-30").proximas;
 
-  it("cidade: só cursos com turma programada na cidade, turma mais próxima primeiro", () => {
-    const r = recomendar({ cidade: "Passo Fundo", area: null, comTurma: false }, proximas);
-    expect(r.map((x) => x.curso.id)).toEqual(["puncao-coleta", "aph-sbv"]);
-    expect(r[0].motivos).toContain("Turma em Passo Fundo: 23 e 24 de janeiro de 2027.");
+  it("estado inicial: só as 3 próximas turmas, sem exigir escolha", () => {
+    const r = resultadoExplorador(proximas, { cidade: null, curso: null });
+    expect(r.turmas.map((t) => t.id)).toEqual(["puncao-coleta-poa-2027-01", "aph-sbv-tapejara-2027-01", "puncao-coleta-passo-fundo-2027-01"]);
+    expect(r.total).toBe(9);
   });
 
-  it("área + disponibilidade; sem cidade, lista todos os cursos da área", () => {
-    expect(recomendar({ cidade: null, area: "procedimentos-pratica-clinica", comTurma: false }, proximas).map((x) => x.curso.id)).toEqual(["puncao-coleta", "sala-de-vacinas"]);
-    expect(recomendar({ cidade: null, area: "procedimentos-pratica-clinica", comTurma: true }, proximas).map((x) => x.curso.id)).toEqual(["puncao-coleta"]);
+  it("data compacta da linha", () => {
+    const d = (id: string) => dataLinha(proximas.find((t) => t.id === id)!, "2027");
+    expect(d("puncao-coleta-poa-2027-01")).toBe("09–10 janeiro");
+    expect(d("aph-sbv-tapejara-2027-01")).toBe("22 e 24 janeiro");
+    expect(d("neonatal-pediatrica-poa-2027-04")).toBe("10 abril");
   });
 
-  it("sem correspondência: relacionados da mesma área, nunca inventa turma", () => {
-    const c = { cidade: "Tapejara", area: "primeiros-socorros" as const, comTurma: false };
-    expect(recomendar(c, proximas)).toEqual([]);
-    const rel = relacionados(c, proximas);
-    expect(rel.map((x) => x.curso.id)).toEqual(["primeiros-socorros-pediatricos"]);
-    expect(rel[0].turmas).toEqual([]);
+  it("opções contextuais: cidades do curso escolhido; cursos contam turmas na cidade", () => {
+    expect(opcoesExplorador(proximas, { cidade: null, curso: "aph-sbv" }).cidades).toEqual(["Tapejara", "Passo Fundo", "Santa Maria"]);
+    const cursos = opcoesExplorador(proximas, { cidade: "Erechim", curso: null }).cursos;
+    expect(cursos[0]).toMatchObject({ curso: { id: "puncao-coleta" }, turmas: 1 });
+    expect(cursos.filter((c) => c.turmas > 0)).toHaveLength(1);
   });
 
-  it("mensagem leva objetivo, curso e cidade", () => {
-    const curso = CURSOS.find((c) => c.id === "aph-sbv")!;
-    expect(mensagemDescoberta("aperfeicoar", curso, "Tapejara")).toBe("Olá! Tenho interesse no curso de APH e Suporte Básico de Vida em Tapejara. Meu objetivo: aperfeiçoar habilidades.");
+  it("combinação impossível é desfeita de forma previsível (o campo mudado vence)", () => {
+    expect(escolher(proximas, { cidade: "Erechim", curso: null }, { curso: "aph-sbv" })).toEqual({ cidade: null, curso: "aph-sbv" });
+    expect(escolher(proximas, { cidade: null, curso: "aph-sbv" }, { cidade: "Erechim" })).toEqual({ cidade: "Erechim", curso: null });
+    expect(escolher(proximas, { cidade: "Tapejara", curso: null }, { curso: "aph-sbv" })).toEqual({ cidade: "Tapejara", curso: "aph-sbv" });
+    expect(resultadoExplorador(proximas, { cidade: null, curso: "sala-de-vacinas" }).turmas).toEqual([]);
   });
 });

@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { CURSOS, ROTA, paginaPronta } from "./dados";
 import { MENSAGEM_CORPORATIVA, cidadesDaAgenda, linkWhatsapp, type Classificacao } from "./cronograma";
-import { Marcador, PX, Revela, Seta, WRAP, irPara, rastrear } from "./primitivos";
+import { Marcador, PX, Revela, Seta, WRAP, rastrear } from "./primitivos";
 
 type Pergunta = { id: string; pergunta: string; resposta: ReactNode; whatsapp?: string };
 
@@ -17,15 +17,9 @@ const juntar = (itens: string[]) => (itens.length < 2 ? itens.join("") : `${iten
 function perguntas(classificacao: Classificacao): Pergunta[] {
   const cidades = cidadesDaAgenda(classificacao.proximas);
   const comPagina = CURSOS.filter((c) => paginaPronta(c));
-  const ancora = (id: string, texto: string) => (
-    <a
-      href={`#${id}`}
-      onClick={(e) => {
-        e.preventDefault();
-        irPara(id);
-      }}
-      className="font-semibold text-[var(--azul)] underline underline-offset-4"
-    >
+  // Âncoras para a agenda da home (o FAQ vive em /cursos).
+  const ancora = (_id: string, texto: string) => (
+    <a href={`${ROTA}#turmas`} className="font-semibold text-[var(--azul)] underline underline-offset-4">
       {texto}
     </a>
   );
@@ -89,7 +83,7 @@ function perguntas(classificacao: Classificacao): Pergunta[] {
       pergunta: "Como faço minha inscrição?",
       resposta: (
         <>
-          Pelo WhatsApp. Escolha a turma na {ancora("agenda", "agenda")} e toque em “Consultar essa turma”: a mensagem já vai com o curso, a cidade e a data. A equipe
+          Pelo WhatsApp. Escolha a turma na {ancora("agenda", "agenda")} e toque em “Consultar”: a mensagem já vai com o curso, a cidade e a data. A equipe
           apresenta conteúdo, local, certificação, valores e condições de pagamento, orienta o pagamento e confirma a sua inscrição.
         </>
       ),
