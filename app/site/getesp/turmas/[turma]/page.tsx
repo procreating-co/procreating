@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { PaginaTurma } from "@/components/site-getesp/pagina-turma";
-import { CURSOS, INSTITUICAO, SITE_URL, TURMAS } from "@/components/site-getesp/dados";
+import { CURSOS, INSTITUICAO, ROTA, SITE_URL, TURMAS } from "@/components/site-getesp/dados";
 import { diaDaTurma, diaSP, periodo, tituloDe, turmaPorId, turmasComPagina, urlTurma } from "@/components/site-getesp/cronograma";
 import { ORG, ldJson, meta } from "@/components/site-getesp/seo";
 
@@ -20,6 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ turma: st
     titulo,
     descricao: `Turma de ${tituloDe(t)} da GETESP em ${t.city} (${t.state}), ${periodo(t)}. ${curso?.resumo ?? ""}`.trim(),
     caminho: `/turmas/${t.id}`,
+    // Imagem própria da turma (curso, cidade e data), gerada por opengraph-image.tsx.
+    imagem: `${ROTA}/turmas/${t.id}/opengraph-image`,
   });
 }
 
