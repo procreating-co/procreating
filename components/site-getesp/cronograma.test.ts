@@ -391,3 +391,32 @@ describe("V9 · refinamento de conversão", () => {
     expect(fonte).not.toMatch(/R\$|vagas (limitadas|disponíveis)|últimas vagas|inscrições abertas/i);
   });
 });
+
+describe("V10 · Encontre sua próxima capacitação (regras transparentes)", async () => {
+  const { recomendar, relacionados, mensagemDescoberta } = await import("./descoberta");
+  const proximas = classificar(TURMAS, "2026-12-30").proximas;
+
+  it("cidade: só cursos com turma programada na cidade, turma mais próxima primeiro", () => {
+    const r = recomendar({ cidade: "Passo Fundo", area: null, comTurma: false }, proximas);
+    expect(r.map((x) => x.curso.id)).toEqual(["puncao-coleta", "aph-sbv"]);
+    expect(r[0].motivos).toContain("Turma em Passo Fundo: 23 e 24 de janeiro de 2027.");
+  });
+
+  it("área + disponibilidade; sem cidade, lista todos os cursos da área", () => {
+    expect(recomendar({ cidade: null, area: "procedimentos-pratica-clinica", comTurma: false }, proximas).map((x) => x.curso.id)).toEqual(["puncao-coleta", "sala-de-vacinas"]);
+    expect(recomendar({ cidade: null, area: "procedimentos-pratica-clinica", comTurma: true }, proximas).map((x) => x.curso.id)).toEqual(["puncao-coleta"]);
+  });
+
+  it("sem correspondência: relacionados da mesma área, nunca inventa turma", () => {
+    const c = { cidade: "Tapejara", area: "primeiros-socorros" as const, comTurma: false };
+    expect(recomendar(c, proximas)).toEqual([]);
+    const rel = relacionados(c, proximas);
+    expect(rel.map((x) => x.curso.id)).toEqual(["primeiros-socorros-pediatricos"]);
+    expect(rel[0].turmas).toEqual([]);
+  });
+
+  it("mensagem leva objetivo, curso e cidade", () => {
+    const curso = CURSOS.find((c) => c.id === "aph-sbv")!;
+    expect(mensagemDescoberta("aperfeicoar", curso, "Tapejara")).toBe("Olá! Tenho interesse no curso de APH e Suporte Básico de Vida em Tapejara. Meu objetivo: aperfeiçoar habilidades.");
+  });
+});

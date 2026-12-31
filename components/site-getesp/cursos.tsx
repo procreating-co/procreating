@@ -66,35 +66,25 @@ function Fundo({ item, indice, sizes }: { item: CursoNaAgenda; indice: number; s
   return item.curso.imagem ? <Midia midia={item.curso.imagem} sizes={sizes} /> : <Placa indice={indice} />;
 }
 
-// ───────────────────────────── Desktop: painéis lado a lado ─────────────────────────────
+// ───────────────────────────── Desktop: explorador editorial ─────────────────────────────
 
-function Horizontal({ itens, ativo, ativar }: { itens: CursoNaAgenda[]; ativo: number; ativar: (i: number, focar?: boolean) => void }) {
+/**
+ * Cada curso é uma faixa tipográfica (número, nome, área, indicador). Passar o cursor ou o foco destaca a
+ * faixa e apaga as demais; o painel de prévia à direita troca por máscara e mostra resumo e ações.
+ * Setas ↑/↓ percorrem a lista; Enter fixa a escolha. Nada depende só do hover.
+ */
+function Explorador({ itens, ativo, ativar }: { itens: CursoNaAgenda[]; ativo: number; ativar: (i: number, focar?: boolean) => void }) {
+  const [sobre, setSobre] = useState<number | null>(null);
+  const mostrado = sobre ?? ativo;
+  const item = itens[mostrado];
   const teclas = (e: KeyboardEvent, i: number) => {
-    const alvo = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: itens.length - 1 }[e.key];
+    const alvo = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: itens.length - 1 }[e.key];
     if (alvo === undefined) return;
     e.preventDefault();
     ativar((alvo + itens.length) % itens.length, true);
   };
-
-  // Arraste horizontal (mouse ou caneta): troca de curso. Um arraste nunca vira clique.
-  const toque = useRef<{ x: number; y: number } | null>(null);
-  const arrastou = useRef(false);
-  const inicio = (e: PointerEvent) => {
-    toque.current = { x: e.clientX, y: e.clientY };
-    arrastou.current = false;
-  };
-  const fim = (e: PointerEvent) => {
-    const ini = toque.current;
-    toque.current = null;
-    if (!ini) return;
-    const dx = e.clientX - ini.x;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(e.clientY - ini.y) * 1.4) return;
-    arrastou.current = true;
-    const alvo = Math.min(itens.length - 1, Math.max(0, ativo + (dx < 0 ? 1 : -1)));
-    if (alvo !== ativo) ativar(alvo);
-  };
-  // Parallax da imagem do painel ativo, seguindo o ponteiro (só mouse; nada no toque).
-  const mover = (e: PointerEvent<HTMLLIElement>) => {
+  // Prévia que acompanha o cursor dentro do painel (parallax leve), só com mouse.
+  const mover = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
     const r = e.currentTarget.getBoundingClientRect();
     e.currentTarget.style.setProperty("--px", ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
@@ -102,75 +92,70 @@ function Horizontal({ itens, ativo, ativar }: { itens: CursoNaAgenda[]; ativo: n
   };
 
   return (
-    <ul
-      className="ge-acc select-none"
-      onPointerDown={inicio}
-      onPointerUp={fim}
-      onPointerCancel={() => (toque.current = null)}
-      onClickCapture={(e) => {
-        if (!arrastou.current) return;
-        arrastou.current = false;
-        e.preventDefault();
-        e.stopPropagation();
-      }}
-    >
-      {itens.map((item, i) => {
-        const on = i === ativo;
-        const { curso } = item;
-        return (
-          <li key={curso.id} className="ge-painel" data-ativo={on} onPointerMove={on ? mover : undefined}>
-            <div className="ge-painel-fundo">
+    <div className="grid grid-cols-12 gap-x-8">
+      <ol className="ge-exp col-span-7 border-t border-[var(--azul)]" data-sobre={sobre !== null} onPointerLeave={() => setSobre(null)}>
+        {itens.map(({ curso }, i) => {
+          const on = i === mostrado;
+          return (
+            <li key={curso.id} className="ge-exp-item border-b border-[var(--linha)]" data-ativo={on}>
+              <button
+                type="button"
+                id={`ge-cd-b-${curso.id}`}
+                aria-pressed={i === ativo}
+                aria-controls="ge-exp-previa"
+                onPointerEnter={(e) => e.pointerType === "mouse" && setSobre(i)}
+                onFocus={() => ativar(i)}
+                onClick={() => ativar(i)}
+                onKeyDown={(e) => teclas(e, i)}
+                className="ge-exp-gatilho grid w-full grid-cols-[3.2rem_1fr_auto] items-center gap-x-4 py-6 text-left"
+              >
+                <span className="ge-num text-[13px] font-semibold text-[var(--vermelho)]">{nn(i)}</span>
+                <span>
+                  <span className="ge-exp-nome ge-t block text-[clamp(1.9rem,1rem+1.9vw,3.1rem)] !leading-[1] text-[var(--tinta)]">{curso.titulo}</span>
+                  <span className="mt-2 flex items-center gap-4 text-[13px] font-medium text-[var(--tinta-suave)]">
+                    {categoria(curso)}
+                    {curso.destaque && <Destaque escuro={false} />}
+                  </span>
+                </span>
+                <span aria-hidden="true" className="ge-exp-seta grid size-12 place-items-center rounded-full text-[var(--azul)]">
+                  <Seta />
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="col-span-5">
+        <div className="sticky top-[10vh]">
+          <div
+            id="ge-exp-previa"
+            role="region"
+            aria-live="polite"
+            aria-label={`Prévia: ${item.curso.titulo}`}
+            onPointerMove={mover}
+            className="ge-exp-previa relative overflow-hidden bg-[var(--azul)] text-white"
+          >
+            <div key={item.curso.id} className="ge-exp-quadro relative aspect-[16/10] overflow-hidden">
               <div className="ge-painel-paralaxe absolute inset-0">
-                <Fundo item={item} indice={CATALOGO.indexOf(curso.id)} sizes="(min-width: 1024px) 66vw, 100vw" />
+                <Fundo item={item} indice={CATALOGO.indexOf(item.curso.id)} sizes="(min-width: 1024px) 40vw, 0px" />
+              </div>
+              <span aria-hidden="true" className="ge-t ge-num absolute bottom-3 left-7 text-[clamp(4rem,3rem+3vw,7rem)] leading-none text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,0.35)]">
+                {nn(mostrado)}
+              </span>
+            </div>
+            <div key={`t-${item.curso.id}`} className="ge-exp-texto p-8">
+              <p className="ge-rotulo !text-[11px] text-white/60">{categoria(item.curso)}</p>
+              <h3 className="ge-t mt-3 text-[clamp(1.5rem,1.1rem+1vw,2.1rem)] !leading-[1.05]">{item.curso.titulo}</h3>
+              <p className="mt-4 text-[15.5px] leading-relaxed text-white/80">{item.curso.resumo}</p>
+              <div className="mt-7">
+                <Acoes curso={item.curso} escuro />
               </div>
             </div>
-            <div className="ge-painel-veu" />
-            <span aria-hidden="true" className="ge-painel-topo" />
-            <button
-              type="button"
-              id={`ge-cd-b-${curso.id}`}
-              data-curso={i}
-              className="ge-painel-gatilho"
-              aria-expanded={on}
-              aria-controls={`ge-cd-p-${curso.id}`}
-              onClick={() => ativar(i)}
-              onKeyDown={(e) => teclas(e, i)}
-            >
-              <span className="sr-only">
-                {curso.titulo}
-                {curso.destaque ? ", mais procurado" : ""}
-              </span>
-              <span aria-hidden="true" className="ge-painel-rotulo">
-                <span className="flex flex-col items-center gap-4">
-                  <span className="ge-num text-[13px] font-semibold text-white/75">{nn(i)}</span>
-                  {curso.destaque && <span className="size-1.5 rounded-full bg-[var(--ouro)]" />}
-                </span>
-                <span className="ge-vertical ge-t text-[22px] leading-none text-white" style={{ fontStretch: "88%" }}>
-                  {curso.curto}
-                </span>
-              </span>
-            </button>
-            <div id={`ge-cd-p-${curso.id}`} role="region" aria-labelledby={`ge-cd-b-${curso.id}`} inert={!on} className="ge-painel-conteudo">
-              <p className="ge-rotulo text-white/70">
-                <span className="ge-num text-[var(--ouro)]">{nn(i)}</span>
-                <span aria-hidden="true" className="mx-2.5 text-white/35">/</span>
-                {categoria(curso)}
-              </p>
-              {curso.destaque && (
-                <p className="mt-4">
-                  <Destaque escuro />
-                </p>
-              )}
-              <h3 className="ge-t ge-h3 mt-4 max-w-[17ch]">{curso.titulo}</h3>
-              <p className="ge-corpo mt-4 max-w-[46ch] text-white/80">{curso.resumo}</p>
-              <div className="mt-8">
-                <Acoes curso={curso} escuro />
-              </div>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -298,7 +283,6 @@ export function Cursos({ classificacao }: { classificacao: Classificacao }) {
     }, reduzido ? 0 : 620);
   };
 
-  const atual = itens[ativo];
   const comTurmas = classificacao.proximas.length;
 
   return (
@@ -338,29 +322,8 @@ export function Cursos({ classificacao }: { classificacao: Classificacao }) {
           </div>
         </Revela>
 
-        <Revela atraso={0.1} className="mt-8 hidden lg:block">
-          <Horizontal itens={itens} ativo={ativo} ativar={ativar} />
-          <div className="mt-6 flex items-center gap-8">
-            <div className="flex flex-1 gap-1.5" aria-hidden="true">
-              {itens.map((it, i) => (
-                <span key={it.curso.id} className="ge-indicador" data-ativo={i === ativo} />
-              ))}
-            </div>
-            <p className="ge-num w-16 text-right text-[14px] font-semibold text-[var(--tinta)]" aria-hidden="true">
-              {nn(ativo)} <span className="text-[var(--tinta-suave)]">/ {nn(itens.length - 1)}</span>
-            </p>
-            <div className="flex gap-2">
-              <button type="button" className="ge-controle" aria-label="Curso anterior" disabled={ativo === 0} onClick={() => ativar(ativo - 1)}>
-                <Seta direcao="esquerda" />
-              </button>
-              <button type="button" className="ge-controle" aria-label="Próximo curso" disabled={ativo === itens.length - 1} onClick={() => ativar(ativo + 1)}>
-                <Seta />
-              </button>
-            </div>
-          </div>
-          <p className="sr-only" aria-live="polite">
-            Curso {ativo + 1} de {itens.length}: {atual.curso.titulo}
-          </p>
+        <Revela atraso={0.1} className="mt-10 hidden lg:block">
+          <Explorador itens={itens} ativo={ativo} ativar={ativar} />
         </Revela>
 
         <div className="mt-10 lg:hidden">

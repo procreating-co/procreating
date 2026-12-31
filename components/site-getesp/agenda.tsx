@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { useMemo, useState, type CSSProperties } from "react";
 import { CATEGORIAS, CURSOS, ROTA, paginaPronta, type Turma } from "./dados";
 import {
@@ -11,6 +12,7 @@ import {
   diasDaTurma,
   filtrarAgenda,
   linkWhatsapp,
+  mensagemCurso,
   mesesDaAgenda,
   periodo,
   porMes,
@@ -116,6 +118,75 @@ function Filtro({ id, rotulo, opcoes, valor, todos, mudar }: { id: string; rotul
  * Dados: `TURMAS` em dados.ts. Datas passadas saem sozinhas (ver `classificar`); turmas em planejamento
  * ou com data divergente nunca aparecem aqui como data definitiva.
  */
+/** Abas tipográficas de cidade: indicador deslizante (layoutId) marca a escolha. */
+function Cidades({ opcoes, valor, mudar }: { opcoes: string[]; valor: string | null; mudar: (v: string | null) => void }) {
+  const todas = [null, ...opcoes];
+  return (
+    <div role="group" aria-label="Escolher cidade" className="ge-ag-cidades -mx-5 flex gap-x-7 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:px-0">
+      {todas.map((c) => {
+        const on = valor === c;
+        return (
+          <button key={c ?? "todas"} type="button" aria-pressed={on} onClick={() => mudar(c)} className="ge-ag-cidade relative shrink-0 py-2">
+            <span className="ge-t text-[clamp(1.15rem,1rem+0.6vw,1.6rem)] !tracking-[-0.02em]">{c ?? "Todas as cidades"}</span>
+            {on && <motion.span layoutId="ge-ag-cidade" transition={{ type: "spring", stiffness: 420, damping: 38 }} className="absolute inset-x-0 -bottom-0.5 h-[3px] bg-[var(--vermelho)]" />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Linha do tempo de meses: nós sobre uma linha, o selecionado em vermelho. */
+function Meses({ opcoes, valor, mudar }: { opcoes: { id: string; nome: string }[]; valor: string | null; mudar: (v: string | null) => void }) {
+  return (
+    <div role="group" aria-label="Escolher mês" className="ge-ag-meses relative -mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+      <ol className="relative flex min-w-max items-start gap-0">
+        <span aria-hidden="true" className="absolute left-0 right-0 top-[7px] h-px bg-[var(--linha)]" />
+        {[{ id: null as string | null, nome: "Todos os meses" }, ...opcoes].map((m) => {
+          const on = valor === m.id;
+          return (
+            <li key={m.id ?? "todos"} className="relative pr-8 sm:pr-12">
+              <button type="button" aria-pressed={on} onClick={() => mudar(m.id)} className="ge-ag-mes-no group flex flex-col items-start gap-3 text-left">
+                <span aria-hidden="true" className="ge-ag-mes-ponto relative z-[1] block size-[15px] rounded-full" />
+                <span className="text-[14px] font-semibold">{m.nome}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+/** Ao escolher um curso: faixa com resumo, acesso à página e WhatsApp com o nome do curso. */
+function Holofote({ cursoId }: { cursoId: string }) {
+  const curso = CURSOS.find((c) => c.id === cursoId);
+  if (!curso) return null;
+  const pagina = paginaPronta(curso) ? `${ROTA}/cursos/${curso.id}` : null;
+  const wa = linkWhatsapp(mensagemCurso(curso.titulo));
+  return (
+    <div key={cursoId} className="ge-ag-holofote mt-8 grid gap-5 bg-[var(--azul)] p-6 text-white sm:p-8 lg:grid-cols-12 lg:items-center">
+      <div className="lg:col-span-8">
+        <p className="ge-rotulo !text-[11px] text-white/60">{CATEGORIAS.find((c) => c.id === curso.categoria)?.nome}</p>
+        <p className="ge-t mt-2 text-[clamp(1.4rem,1.1rem+1vw,2rem)] !leading-[1.05]">{curso.titulo}</p>
+        <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-white/75">{curso.resumo}</p>
+      </div>
+      <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+        {pagina && (
+          <Acao href={pagina} evento={["getesp_course_cta_click", { curso: curso.id, local: "agenda", destino: "pagina" }]}>
+            Conhecer o curso
+          </Acao>
+        )}
+        {wa && (
+          <Acao href={wa} tipo={pagina ? "contorno" : "principal"} evento={["getesp_whatsapp_click", { curso: curso.id, local: "agenda-curso" }]}>
+            Quero informações
+          </Acao>
+        )}
+      </div>
+    </div>
+  );
+}
+
 const RESUMO = 3;
 const VAZIO: FiltroAgenda = { cidade: null, curso: null, mes: null };
 
@@ -137,6 +208,8 @@ export function Agenda({ classificacao }: { classificacao: Classificacao }) {
 
   const mudar = (campo: keyof FiltroAgenda) => (v: string | null) => {
     setFiltro((f) => ({ ...f, [campo]: v }));
+    // Escolher cidade, curso ou mês abre a agenda completa já filtrada.
+    if (v) setCompleta(true);
     rastrear("getesp_schedule_filter", { tipo: campo, valor: v ?? "todos" });
   };
 
@@ -178,13 +251,26 @@ export function Agenda({ classificacao }: { classificacao: Classificacao }) {
           </Revela>
         ) : (
           <>
-            {completa && (
-              <div className="mt-12 grid gap-4 sm:grid-cols-3 lg:mt-16 lg:max-w-[880px]" role="group" aria-label="Filtrar a agenda">
-                {cidades.length > 1 && <Filtro id="ag-cidade" rotulo="Cidade" todos="Todas" opcoes={cidades} valor={filtro.cidade} mudar={mudar("cidade")} />}
-                {cursos.length > 1 && <Filtro id="ag-curso" rotulo="Curso" todos="Todos" opcoes={cursos} valor={filtro.curso} mudar={mudar("curso")} />}
-                {meses_.length > 1 && <Filtro id="ag-mes" rotulo="Mês" todos="Todos" opcoes={meses_} valor={filtro.mes ?? null} mudar={mudar("mes")} />}
+            {cidades.length > 1 && (
+              <div className="mt-12 border-b border-[var(--linha)] lg:mt-16">
+                <Cidades opcoes={cidades.map((c) => c.id)} valor={filtro.cidade} mudar={mudar("cidade")} />
               </div>
             )}
+            {completa && (
+              <div className="ge-ag-painel mt-8 grid gap-8 lg:grid-cols-12 lg:items-end">
+                {meses_.length > 1 && (
+                  <div className="lg:col-span-8">
+                    <Meses opcoes={meses_} valor={filtro.mes ?? null} mudar={mudar("mes")} />
+                  </div>
+                )}
+                {cursos.length > 1 && (
+                  <div className="sm:max-w-[360px] lg:col-span-4 lg:max-w-none">
+                    <Filtro id="ag-curso" rotulo="Curso" todos="Todos os cursos" opcoes={cursos} valor={filtro.curso} mudar={mudar("curso")} />
+                  </div>
+                )}
+              </div>
+            )}
+            {completa && filtro.curso && <Holofote cursoId={filtro.curso} />}
 
             <p aria-live="polite" className={`${completa ? "mt-8" : "mt-12 lg:mt-16"} text-[14px] font-medium text-[var(--tinta-suave)]`}>
               {!completa

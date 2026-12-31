@@ -1,9 +1,9 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { MIDIAS, type Midia as TMidia } from "./dados";
-import { Marcador, Midia, PX, Revela, WRAP } from "./primitivos";
+import { Marcador, Midia, PX, Revela, Seta, WRAP, rastrear } from "./primitivos";
 
 /** Posições da galeria editorial: composição assimétrica que se repete a cada cinco itens. */
 const POSICOES = [
@@ -18,10 +18,82 @@ const formato = (m: TMidia, i: number) =>
   m.formato === "retrato" ? POSICOES[i % 5].replace(/aspect-\[[^\]]+\]/, "aspect-[3/4]") : m.formato === "paisagem" ? POSICOES[i % 5].replace(/aspect-\[[^\]]+\]/, "aspect-[4/3]") : POSICOES[i % 5];
 
 /**
+ * Ampliação (lightbox) com `<dialog>` nativo: foco preso no diálogo, Esc fecha, setas trocam a foto,
+ * arraste lateral troca no toque. A página não rola por trás enquanto está aberto.
+ */
+function Ampliacao({ midias, indice, fechar, ir }: { midias: TMidia[]; indice: number | null; fechar: () => void; ir: (i: number) => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const toque = useRef<number | null>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (indice !== null && !d.open) {
+      d.showModal();
+      document.documentElement.style.overflow = "hidden";
+    }
+    if (indice === null && d.open) d.close();
+  }, [indice]);
+  const n = midias.length;
+  const m = indice === null ? null : midias[indice];
+  return (
+    <dialog
+      ref={ref}
+      aria-label="Fotografia ampliada"
+      onClose={() => {
+        document.documentElement.style.overflow = "";
+        fechar();
+      }}
+      onKeyDown={(e) => {
+        if (indice === null || n < 2) return;
+        if (e.key === "ArrowRight") ir((indice + 1) % n);
+        if (e.key === "ArrowLeft") ir((indice - 1 + n) % n);
+      }}
+      onClick={(e) => e.target === e.currentTarget && ref.current?.close()}
+      className="ge-amplia"
+    >
+      {m && (
+        <figure
+          key={m.src}
+          className="ge-amplia-figura"
+          onPointerDown={(e) => (toque.current = e.clientX)}
+          onPointerUp={(e) => {
+            const dx = toque.current === null ? 0 : e.clientX - toque.current;
+            toque.current = null;
+            if (n > 1 && Math.abs(dx) > 50) ir(((indice ?? 0) + (dx < 0 ? 1 : -1) + n) % n);
+          }}
+        >
+          <div className="relative aspect-[1072/751] w-full">
+            <Midia midia={m} sizes="100vw" className="object-contain" prioridade />
+          </div>
+          {m.legenda && <figcaption className="mt-4 text-[14px] text-white/75">{m.legenda}</figcaption>}
+        </figure>
+      )}
+      <div className="absolute right-4 top-4 flex gap-2">
+        {n > 1 && (
+          <>
+            <button type="button" aria-label="Foto anterior" onClick={() => ir(((indice ?? 0) - 1 + n) % n)} className="ge-amplia-botao">
+              <Seta direcao="esquerda" />
+            </button>
+            <button type="button" aria-label="Próxima foto" onClick={() => ir(((indice ?? 0) + 1) % n)} className="ge-amplia-botao">
+              <Seta />
+            </button>
+          </>
+        )}
+        <button type="button" aria-label="Fechar" onClick={() => ref.current?.close()} className="ge-amplia-botao" autoFocus>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+            <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="1.6" />
+          </svg>
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
+/**
  * Registro de abertura: grande, sangrando até a borda direita, com parallax dentro da moldura e um bloco
  * vermelho deslocado que dá profundidade.
  */
-function Destaque({ m }: { m: TMidia }) {
+function Destaque({ m, ampliar }: { m: TMidia; ampliar: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
@@ -30,13 +102,21 @@ function Destaque({ m }: { m: TMidia }) {
     <figure ref={ref} className="relative lg:-mr-[max(3rem,calc((100vw-1360px)/2))]">
       <div className="relative">
         <motion.div aria-hidden="true" style={{ y: bloco }} className="absolute -left-3 -top-5 h-[52%] w-[38%] bg-[var(--vermelho)] sm:-left-5 sm:-top-7 lg:-left-7 lg:-top-9" />
-        <div className="ge-foto relative aspect-[10/7] overflow-hidden bg-[var(--azul-2)] lg:aspect-[16/10]">
+        <button type="button" onClick={ampliar} aria-label={`Ampliar fotografia: ${m.legenda ?? m.alt}`} className="ge-foto ge-ampliavel group relative block aspect-[10/7] w-full overflow-hidden bg-[var(--azul-2)] lg:aspect-[16/10]">
           <div className="ge-foto-interno absolute inset-0">
             <motion.div style={{ y }} className="absolute inset-x-0 -inset-y-[7%]">
-              <Midia midia={m} sizes="(min-width: 1024px) 66vw, 100vw" />
+              <div className="ge-ampliavel-zoom absolute inset-0">
+                <Midia midia={m} sizes="(min-width: 1024px) 66vw, 100vw" />
+              </div>
             </motion.div>
           </div>
-        </div>
+          <span aria-hidden="true" className="ge-ampliavel-selo">
+            Ampliar
+            <svg width="12" height="12" viewBox="0 0 12 12">
+              <path d="M7 1h4v4M5 11H1V7M11 1 7 5M1 11l4-4" fill="none" stroke="currentColor" strokeWidth="1.4" />
+            </svg>
+          </span>
+        </button>
       </div>
       {m.legenda && (
         <figcaption className="mt-5 flex items-center gap-3 text-[13.5px] text-[var(--tinta-suave)]">
@@ -52,6 +132,14 @@ function Destaque({ m }: { m: TMidia }) {
 export function Experiencias() {
   const [primeira, ...fotos] = MIDIAS.galeria;
   const depoimentos = MIDIAS.depoimentos;
+  const todas = MIDIAS.galeria.filter((g) => g.tipo === "imagem");
+  const [aberta, setAberta] = useState<number | null>(null);
+  const ampliar = useCallback((src: string) => {
+    const i = todas.findIndex((g) => g.src === src);
+    if (i < 0) return;
+    setAberta(i);
+    rastrear("getesp_galeria", { acao: "ampliar" });
+  }, [todas]);
   if (!primeira && depoimentos.length === 0) return null;
   return (
     <section id="experiencias" aria-labelledby="exp-t" className={`bg-white ${PX} py-24 sm:py-28 lg:py-36`}>
@@ -67,10 +155,11 @@ export function Experiencias() {
           </Revela>
           {primeira && (
             <div className="lg:col-span-8">
-              <Destaque m={primeira} />
+              <Destaque m={primeira} ampliar={() => ampliar(primeira.src)} />
             </div>
           )}
         </div>
+        <Ampliacao midias={todas} indice={aberta} fechar={() => setAberta(null)} ir={setAberta} />
         {fotos.length > 0 && <ul className="mt-20 grid gap-5 lg:grid-cols-12 lg:gap-x-6 lg:gap-y-10">
           {fotos.map((m, i) => (
             <li key={m.src} className={`${formato(m, i).replace(/aspect-\[[^\]]+\]/, "")} ${i % 2 ? "ge-deriva" : ""}`}>

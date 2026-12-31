@@ -70,12 +70,35 @@
   }
   .ge-acao svg { transition: transform 0.45s var(--ease); }
   .ge-acao:hover svg { transform: translateX(4px); }
+  /* V10 · magnetismo (useMagnetismo), preenchimento que sobe no hover e resposta ao clique. */
+  .ge-acao, [data-magnetico] {
+    transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+    transition: background-color 0.35s var(--ease), color 0.35s var(--ease), box-shadow 0.35s var(--ease), transform 0.5s var(--ease);
+  }
+  .ge-acao::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; background: var(--preenche, transparent);
+    transform: translateY(101%); transition: transform 0.5s var(--ease);
+  }
+  .ge-acao:hover::before { transform: none; }
+  .ge-acao[data-tipo="principal"] { --preenche: var(--vermelho-2); }
+  .ge-acao[data-tipo="contorno"] { --preenche: rgb(255 255 255 / 0.08); }
+  .ge-acao[data-tipo="branco"] { --preenche: var(--papel); }
+  .ge-acao:active { transform: translate3d(var(--mx, 0px), var(--my, 0px), 0) scale(0.97); transition-duration: 0.12s; }
+
+  /* V10 · tipografia cinética do H1: palavras sobem por trás da máscara, com escala e desfoque saindo. */
+  .ge-cinetico-linha { display: block; }
+  .ge-cinetico-mascara { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 0.02em 0.1em; margin: 0 -0.02em -0.1em; }
+  .ge-cinetico-mascara > span {
+    display: inline-block; transform-origin: 0 100%;
+    animation: ge-palavra 1.25s var(--ease) both; animation-delay: calc(var(--d0, 0.25s) + var(--k, 0) * 0.075s);
+  }
+  @keyframes ge-palavra { from { transform: translateY(108%) scale(1.06); filter: blur(5px); opacity: 0; } 60% { filter: blur(0); } }
   .ge-acao[data-tipo="principal"] { background: var(--vermelho); color: #fff; }
-  .ge-acao[data-tipo="principal"]:hover { background: var(--vermelho-2); }
+
   .ge-acao[data-tipo="contorno"] { color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); }
-  .ge-acao[data-tipo="contorno"]:hover { box-shadow: inset 0 0 0 1px #fff; background: rgb(255 255 255 / 0.06); }
+  .ge-acao[data-tipo="contorno"]:hover { box-shadow: inset 0 0 0 1px #fff; }
   .ge-acao[data-tipo="branco"] { background: #fff; color: var(--azul); }
-  .ge-acao[data-tipo="branco"]:hover { background: var(--papel); }
+
 
   .ge-link { position: relative; }
   .ge-link::after {
@@ -221,6 +244,96 @@
       animation-range: entry 5% cover 38%;
     }
     @keyframes ge-inst-cortina { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+  }
+
+  /* ───────── V10 · Catálogo: explorador editorial ───────── */
+  .ge-exp-gatilho { cursor: pointer; }
+  .ge-exp-nome, .ge-exp-item { transition: opacity 0.5s var(--ease), color 0.5s var(--ease), transform 0.6s var(--ease); }
+  .ge-exp-nome { transform-origin: 0 50%; }
+  .ge-exp-item[data-ativo="true"] .ge-exp-nome { transform: translateX(10px); }
+  .ge-exp[data-sobre="true"] .ge-exp-item[data-ativo="false"] { opacity: 0.32; }
+  .ge-exp-seta { box-shadow: inset 0 0 0 1px var(--linha); transition: background-color 0.45s var(--ease), color 0.45s var(--ease), box-shadow 0.45s var(--ease), transform 0.6s var(--ease); }
+  .ge-exp-item[data-ativo="true"] .ge-exp-seta { background: var(--vermelho); color: #fff; box-shadow: none; transform: rotate(-45deg); }
+  .ge-exp-gatilho:focus-visible { outline: 2px solid var(--vermelho); outline-offset: -2px; }
+  .ge-exp-quadro { animation: ge-exp-mascara 0.9s var(--ease-io) both; }
+  @keyframes ge-exp-mascara { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  .ge-exp-texto > * { animation: ge-entra 0.7s var(--ease) both; }
+  .ge-exp-texto > *:nth-child(2) { animation-delay: 0.05s; }
+  .ge-exp-texto > *:nth-child(3) { animation-delay: 0.1s; }
+  .ge-exp-texto > *:nth-child(4) { animation-delay: 0.15s; }
+  .ge-exp-previa .ge-painel-paralaxe { transform: scale(1.06) translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -12px), 0); }
+
+  /* ───────── V10 · Encontre sua próxima capacitação ───────── */
+  .ge-desc-opcao {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 52px; padding: 12px 16px;
+    text-align: left; font-size: 15px; font-weight: 600; color: #fff; border-radius: 2px;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    transition: background-color 0.4s var(--ease), box-shadow 0.4s var(--ease), color 0.4s var(--ease);
+  }
+  .ge-desc-opcao:hover { box-shadow: inset 0 0 0 1px #fff; }
+  .ge-desc-opcao[aria-pressed="true"] { background: #fff; color: var(--azul); box-shadow: none; }
+  .ge-desc-opcao:focus-visible { outline: 2px solid var(--ouro); outline-offset: 3px; }
+  .ge-desc-marca { width: 10px; height: 10px; border-radius: 999px; flex: none; box-shadow: inset 0 0 0 1.5px currentColor; opacity: 0.6; transition: background-color 0.4s var(--ease); }
+  .ge-desc-opcao[aria-pressed="true"] .ge-desc-marca { background: var(--vermelho); box-shadow: none; opacity: 1; }
+  .ge-desc-etapa { animation: ge-entra 0.7s var(--ease) both; }
+  .ge-desc-resultado { animation: ge-entra 0.7s var(--ease) both; animation-delay: calc(var(--k, 0) * 0.06s); }
+
+  /* ───────── V10 · Galeria: ampliação ───────── */
+  .ge-ampliavel { cursor: zoom-in; }
+  .ge-ampliavel-zoom { transition: transform 1.1s var(--ease); }
+  .ge-ampliavel:hover .ge-ampliavel-zoom { transform: scale(1.045); }
+  .ge-ampliavel-selo {
+    position: absolute; right: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 13px; font-size: 13px; font-weight: 600; color: var(--azul); background: #fff; border-radius: 2px;
+    transform: translateY(6px); opacity: 0; transition: opacity 0.4s var(--ease), transform 0.5s var(--ease);
+  }
+  .ge-ampliavel:hover .ge-ampliavel-selo, .ge-ampliavel:focus-visible .ge-ampliavel-selo { opacity: 1; transform: none; }
+  @media (hover: none) { .ge-ampliavel-selo { opacity: 1; transform: none; } }
+  .ge-amplia {
+    width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 72px 20px 32px;
+    background: rgb(5 15 38 / 0.96); color: #fff; border: 0; display: none; place-items: center;
+  }
+  .ge-amplia[open] { display: grid; animation: ge-amplia 0.5s var(--ease) both; }
+  .ge-amplia::backdrop { background: transparent; }
+  @keyframes ge-amplia { from { opacity: 0; } }
+  .ge-amplia-figura { width: min(100%, 1100px, calc((100dvh - 190px) * 1072 / 751)); animation: ge-amplia-foto 0.7s var(--ease) both; touch-action: pan-y; }
+  @keyframes ge-amplia-foto { from { transform: scale(0.94); opacity: 0; } }
+  .ge-amplia-botao { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 2px; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); }
+  .ge-amplia-botao:hover { box-shadow: inset 0 0 0 1px #fff; }
+
+  /* ───────── V10 · Marcelo: papéis em sequência ───────── */
+  .ge-js .ge-revela .ge-papel { opacity: 0; transform: translateY(14px); transition: opacity 0.7s var(--ease), transform 0.8s var(--ease); transition-delay: calc(0.15s + var(--k, 0) * 0.09s); }
+  .ge-js .ge-revela.ge-visivel .ge-papel { opacity: 1; transform: none; }
+
+  /* ───────── V10 · Fluxo corporativo ───────── */
+  .ge-fluxo-no { background: var(--vermelho-2); color: rgb(255 255 255 / 0.5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); transition: background-color 0.5s var(--ease), color 0.5s var(--ease), box-shadow 0.5s var(--ease), transform 0.6s var(--ease); }
+  .ge-fluxo-no[data-aceso="true"] { background: #fff; color: var(--vermelho); box-shadow: 0 0 0 6px rgb(255 255 255 / 0.12); transform: scale(1.04); }
+  .ge-fluxo-gatilho { cursor: pointer; }
+  .ge-fluxo-gatilho:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .ge-fluxo-gatilho:hover .ge-faq-icone { box-shadow: inset 0 0 0 1px #fff; }
+  .ge-inst .ge-faq-icone { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); }
+  .ge-inst .ge-faq-icone[data-aberto="true"] { background: #fff; color: var(--vermelho); }
+
+  /* ───────── V10 · Agenda: cidades, linha do tempo e holofote ───────── */
+  .ge-ag-cidade { color: var(--tinta-suave); transition: color 0.35s var(--ease); }
+  .ge-ag-cidade:hover, .ge-ag-cidade[aria-pressed="true"] { color: var(--tinta); }
+  .ge-ag-cidade:focus-visible, .ge-ag-mes-no:focus-visible { outline: 2px solid var(--vermelho); outline-offset: 4px; }
+  .ge-ag-cidades, .ge-ag-meses { scrollbar-width: none; }
+  .ge-ag-mes-no { min-height: 48px; color: var(--tinta-suave); transition: color 0.35s var(--ease); }
+  .ge-ag-mes-no:hover, .ge-ag-mes-no[aria-pressed="true"] { color: var(--tinta); }
+  .ge-ag-mes-ponto { background: #fff; box-shadow: inset 0 0 0 1.5px var(--tinta-suave); transition: background-color 0.35s var(--ease), box-shadow 0.35s var(--ease), transform 0.5s var(--ease); }
+  .ge-ag-mes-no:hover .ge-ag-mes-ponto { box-shadow: inset 0 0 0 1.5px var(--azul); }
+  .ge-ag-mes-no[aria-pressed="true"] .ge-ag-mes-ponto { background: var(--vermelho); box-shadow: 0 0 0 5px rgb(192 0 0 / 0.14); transform: scale(1.1); }
+  .ge-ag-painel, .ge-ag-holofote { animation: ge-entra 0.6s var(--ease) both; }
+
+  /* ───────── V10 · Hero: janela documental ───────── */
+  .ge-hero-janela-quadro { clip-path: inset(100% 0 0 0); animation: ge-janela 1.5s var(--ease-io) both 0.55s; }
+  @keyframes ge-janela { to { clip-path: inset(0 0 0 0); } }
+  .ge-hero-janela-foto { animation: ge-janela-foto 2.4s var(--ease) both 0.55s; }
+  @keyframes ge-janela-foto { from { transform: scale(1.28); } }
+  .ge-hero-janela-quadro::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
   }
 
   /* ───────── Galeria: parallax discreto ───────── */

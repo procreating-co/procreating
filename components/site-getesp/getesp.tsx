@@ -7,6 +7,7 @@ import { MENSAGEM_CORPORATIVA, classificar, diaSP, linkWhatsapp } from "./cronog
 import { CtaMovel, type AcaoMovel } from "./cta-movel";
 import { Agenda } from "./agenda";
 import { Cursos } from "./cursos";
+import { Descobridor } from "./descobridor";
 import { Escola } from "./escola";
 import { Contato, Instituicoes, Rodape, temCanal, type ItemNav } from "./fechamento";
 import { Hero } from "./hero";
@@ -16,6 +17,7 @@ import { Faq } from "./faq";
 import { Marcelo } from "./marcelo";
 import { Experiencias } from "./pratica";
 import { useRevelar } from "./primitivos";
+import { useMagnetismo } from "./movimento";
 import "./getesp.css";
 
 /**
@@ -48,10 +50,12 @@ export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string
 
   const raiz = useRef<HTMLDivElement>(null);
   useRevelar(raiz);
+  useMagnetismo(raiz);
 
   const nav: ItemNav[] = [
     { href: "#agenda", rotulo: "Próximas turmas" },
     { href: "#cursos", rotulo: "Cursos" },
+    { href: "#encontre", rotulo: "Encontre seu curso" },
     { href: "#metodologia", rotulo: "Metodologia" },
     { href: "#sobre", rotulo: "A GETESP" },
     { href: "#marcelo", rotulo: "Marcelo Gomes" },
@@ -72,6 +76,7 @@ export function SiteGetesp({ hojeServidor, classeFonte }: { hojeServidor: string
         <Hero />
         <Agenda classificacao={classificacao} />
         <Cursos classificacao={classificacao} />
+        <Descobridor classificacao={classificacao} />
         <Metodologia />
         <Escola />
         <Marcelo />

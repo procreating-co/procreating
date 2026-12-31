@@ -5,9 +5,17 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CATEGORIAS, CURSOS, EQUIPE, INSTITUICAO, ROTA, TURMAS, equipePublicada, paginaPronta, type Curso, type DetalhesCurso } from "./dados";
 import { acaoDaTurma, classificar, diaSP, linkWhatsapp, mensagemCurso, periodo, quandoFrase } from "./cronograma";
 import { CtaMovel, type AcaoMovel } from "./cta-movel";
+import { TituloCinetico, useMagnetismo } from "./movimento";
 import { Rodape } from "./fechamento";
 import { Acao, Marca, Marcador, Midia, PX, Placa, Revela, Seta, WRAP, rastrear, useRevelar } from "./primitivos";
 import "./getesp.css";
+
+/** Diferenciação por área: o acento muda, a identidade não. */
+const ACENTO: Record<string, string> = {
+  "urgencia-emergencia": "#ff5a4f",
+  "procedimentos-pratica-clinica": "#f0a900",
+  "primeiros-socorros": "#9fc3ff",
+};
 
 const juntar = (itens: string[]) => (itens.length < 2 ? itens.join("") : `${itens.slice(0, -1).join(", ")} e ${itens[itens.length - 1]}`);
 
@@ -86,6 +94,7 @@ export function PaginaCurso({ curso, classeFonte, hojeServidor }: { curso: Curso
   const d = curso.detalhes!;
   const raiz = useRef<HTMLDivElement>(null);
   useRevelar(raiz);
+  useMagnetismo(raiz);
 
   // Regenerada de hora em hora; no navegador, o dia (São Paulo) é conferido de novo.
   const [hoje, setHoje] = useState(hojeServidor);
@@ -112,7 +121,6 @@ export function PaginaCurso({ curso, classeFonte, hojeServidor }: { curso: Curso
   if (d.formato) info.push(["Formato", d.formato]);
   if (d.cargaHoraria) info.push(["Carga horária", d.cargaHoraria]);
   if (d.requisitos) info.push(["Pré-requisitos", d.requisitos]);
-  if (d.certificacao) info.push(["Certificação", d.certificacao]);
   if (cidades.length) info.push(["Local", `${juntar(cidades)} (RS). Endereço informado no atendimento.`]);
   info.push(["Investimento", <Investimento key="inv" d={d} />]);
 
@@ -134,7 +142,7 @@ export function PaginaCurso({ curso, classeFonte, hojeServidor }: { curso: Curso
 
   return (
     <MotionConfig reducedMotion="user">
-      <div ref={raiz} className={`ge overflow-x-clip ${classeFonte}`}>
+      <div ref={raiz} className={`ge overflow-x-clip ${classeFonte}`} style={{ ["--acento" as string]: ACENTO[curso.categoria] } as React.CSSProperties}>
         <a href="#conteudo" className="ge-pular">
           Pular para o conteúdo
         </a>
@@ -166,14 +174,21 @@ export function PaginaCurso({ curso, classeFonte, hojeServidor }: { curso: Curso
                   </span>
                 )}
               </p>
-              <h1 className="ge-t mt-5 max-w-[14ch] text-[clamp(2.5rem,1.4rem+4.4vw,5.4rem)] !leading-[0.95]">{curso.titulo}</h1>
+              <TituloCinetico className="ge-t mt-5 max-w-[14ch] text-[clamp(2.5rem,1.4rem+4.4vw,5.4rem)] !leading-[0.95]" linhas={[curso.titulo]} atraso={0.15} />
               {d.apresentacao && <p className="ge-corpo mt-7 max-w-[52ch] text-white/85">{d.apresentacao}</p>}
               {d.publico && (
-                <p className="mt-6 max-w-[56ch] border-l-2 border-[var(--ouro)] pl-4 text-[15px] leading-relaxed text-white/75">
+                <p className="mt-6 max-w-[56ch] border-l-2 border-[var(--acento)] pl-4 text-[15px] leading-relaxed text-white/75">
                   <span className="font-semibold text-white">Para quem é:</span> {d.publico}
                 </p>
               )}
-              <div className="mt-10 flex flex-wrap gap-3">
+              {turmas[0] && (
+                <p className="ge-entra mt-8 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-t border-white/15 pt-5 text-[15px]" style={{ ["--i" as string]: 4 } as React.CSSProperties}>
+                  <span className="ge-rotulo !text-[11px] text-[var(--acento)]">Próxima turma</span>
+                  <span className="font-semibold text-white">{periodo(turmas[0])}</span>
+                  <span className="text-white/65">· {turmas[0].city} / {turmas[0].state}</span>
+                </p>
+              )}
+              <div className="mt-8 flex flex-wrap gap-3">
                 {turmas.length > 0 && (
                   <Acao href="#turmas" seta="baixo" evento={["getesp_course_cta_click", { curso: curso.id, local: "hero", destino: "turmas" }]}>
                     Ver próximas datas
@@ -204,6 +219,25 @@ export function PaginaCurso({ curso, classeFonte, hojeServidor }: { curso: Curso
               {d.metodologia && <p className="text-[clamp(1.1rem,1rem+0.4vw,1.35rem)] !leading-[1.5] text-[var(--tinta)]">{d.metodologia}</p>}
               {d.formato && <p className="mt-5">{d.formato}</p>}
             </Bloco>
+          )}
+
+          {d.certificacao && (
+            <section aria-labelledby="cert-t" className={`bg-[var(--azul)] text-white ${PX} py-16 sm:py-20 lg:py-24`}>
+              <div className={`${WRAP} grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-x-8`}>
+                <Revela as="header" className="lg:col-span-4">
+                  <p aria-hidden="true" className="ge-num text-[13px] font-semibold text-[var(--acento)]">
+                    {n()}
+                  </p>
+                  <h2 id="cert-t" className="ge-t mt-3 text-[clamp(1.7rem,1.3rem+1.4vw,2.6rem)] !leading-[1.02]">
+                    Certificação
+                  </h2>
+                </Revela>
+                <Revela atraso={0.08} className="lg:col-span-7 lg:col-start-6">
+                  <p className="ge-rotulo !text-[11px] text-white/55">Ao concluir, o aluno recebe</p>
+                  <p className="ge-t mt-4 text-[clamp(2rem,1.3rem+2.6vw,3.8rem)] !leading-[0.98]">{d.certificacao}</p>
+                </Revela>
+              </div>
+            </section>
           )}
 
           {professores.length > 0 && (
